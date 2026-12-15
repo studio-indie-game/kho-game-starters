@@ -1,0 +1,48 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đi chợ nhớ đồ</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
+/*@ {"title":"Đi chợ nhớ đồ","scene":"sun-y"} */
+const W=L.pool({need:7});
+const SIZES=[2,2,3,3,3,4];
+const css=`
+.note{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-2deg);background:#fffaf2;border-radius:26px;box-shadow:0 1vmin 0 rgba(42,47,122,.18);padding:3vmin 3vmin 2.4vmin;text-align:center;transition:transform .45s cubic-bezier(.5,0,.5,1.4),opacity .3s}
+.note.gone{transform:translate(-50%,-160%) rotate(-12deg);opacity:0}
+.note h3{margin:0 0 1.6vmin;font-size:min(4.4vmin,26px);font-weight:900}
+.note .list{display:flex;gap:2vmin;justify-content:center;flex-wrap:wrap;max-width:70vw}
+.note .it{width:min(17vmin,18vw);display:flex;flex-direction:column;align-items:center;gap:.6vmin;font-weight:900;font-size:min(3.2vmin,20px)}
+.note .it .pic{width:100%;aspect-ratio:1;box-shadow:none;background:#fff1cf}
+.note .btn{margin-top:2.4vmin}
+.shelf{position:absolute;left:0;right:0;top:2%;display:grid;grid-template-columns:repeat(3,1fr);gap:2vmin 2.4vmin;padding:2vmin 2.4vmin 3.4vmin;background:#c98a4b;border-radius:28px;box-shadow:0 1vmin 0 #a36a33;max-width:min(100%,76vmin);margin:auto}
+.shelf::before{content:"";position:absolute;left:0;right:0;top:50%;height:1.6vmin;background:#a36a33;margin-top:-.8vmin}
+.shelf .pic{aspect-ratio:1;position:relative;z-index:1;transition:transform .2s,opacity .3s}
+.shelf .pic.got{opacity:.25;transform:scale(.8);pointer-events:none}
+.basket{position:absolute;right:2vmin;bottom:0;width:min(30vmin,32vw);aspect-ratio:1.4;display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center;padding:0 6% 14%}
+.basket::before{content:"";position:absolute;inset:34% 0 0 0;background:#ff7a1f;border-radius:10% 10% 34% 34%;box-shadow:inset 0 -2vmin 0 #d4471a}
+.basket::after{content:"";position:absolute;left:18%;right:18%;top:0;height:60%;border:1.4vmin solid #d4471a;border-bottom:0;border-radius:50% 50% 0 0}
+.basket .mini{width:30%;aspect-ratio:1;position:relative;z-index:1;margin:-4% -2%}
+.basket .mini .art{width:100%;height:100%}
+.fly{position:fixed;z-index:50;pointer-events:none}
+@media (orientation:portrait){.shelf{max-width:100%}.basket{bottom:auto;top:62%;right:50%;transform:translateX(50%)}}
+@media (orientation:landscape){.shelf{right:calc(min(30vmin,32vw) + 2vmin)}}
+`;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+let P;
+const and=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+L.game({title:'Đi chợ nhớ đồ',scene:'sun-y',rounds:6,tags:['v Từ vựng','v Ghi nhớ'],
+ how:'Sư tử đưa bạn danh sách đồ cần mua. Nhớ thật kỹ, rồi chọn đúng các món trên kệ bỏ vào giỏ.',
+ setup(){P=L.el('play')},
+ async round(i){const n=Math.min(SIZES[i],W.length-2);const want=L.pickN(W,n);
+  const note=L.el('note',`<h3>Shopping list</h3><div class="list">${want.map(w=>`<div class="it"><div class="pic">${L.art(w)}</div>${w.word}</div>`).join('')}</div><button class="btn teal">Nhớ rồi!</button>`,P);
+  note.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:0},{transform:'translate(-50%,-50%) rotate(-2deg)',opacity:1}],{duration:450,easing:'cubic-bezier(.3,1.6,.5,1)'});L.say('I want '+and(want.map(w=>L.an(w.word).replace(/^an? (?=[A-Z])/,'')))+'.','wave',{show:'Remember!'});
+  await new Promise(r=>note.querySelector('.btn').onclick=()=>{L.sfx('pop');r()});
+  note.classList.add('gone');await L.wait(400);note.remove();
+  const shelf=L.el('shelf','',P);const basket=L.el('basket','',P);
+  const items=L.shuffle([...want,...L.pickN(W,6-n,want)]);let got=0;
+  L.say('What do we need?','think',{show:'What was on the list?'});
+  return new Promise(res=>{items.forEach(w=>{const c=L.el('pic',L.art(w),shelf);c._ok=want.includes(w);L.tap(c,async()=>{
+    if(want.includes(w)&&!c.classList.contains('got')){c.classList.add('got');got++;L.sfx('pick');L.speak(w.word);
+      const r=c.getBoundingClientRect();const f=L.el('fly',L.art(w),document.body);Object.assign(f.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+      const m=L.el('mini',L.art(w),basket);m.style.visibility='hidden';await L.flyTo(f,m,450);f.remove();m.style.visibility='';L.sfx('drop');
+      if(got===n){L.lock(true);L.hit(basket);await L.wait(1000);shelf.remove();basket.remove();L.lock(false);res()}}
+    else L.miss(c)})})})}
+});
+
+})();</script></body></html>

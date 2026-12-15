@@ -1,0 +1,33 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đâu rồi nhỉ?</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
+/*@ {"title":"Đâu rồi nhỉ?","scene":"sun-y"} */
+let W=L.pool().filter(o=>!/^(desk|chair|board|poster|table|box)$/.test(o.word));if(W.length<3)W=L.pool();
+const css=`
+.grid{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2.4vmin;place-items:center;padding:1vmin}
+.opt{width:min(100%,34vmin);aspect-ratio:1;background:#fffaf2;border-radius:26px;box-shadow:0 1vmin 0 rgba(42,47,122,.18);transition:transform .2s}
+.opt svg.sc{width:100%;height:100%}
+.opt.right{background:#dff5d2}
+@media (orientation:landscape){.grid{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}.opt{width:min(100%,30vmin)}}
+`;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+const ink='#3a2f5a';
+const BOXB=`<rect x="26" y="54" width="48" height="34" rx="3" fill="#c98a4b"/>`,BOXF=`<rect x="24" y="64" width="52" height="26" rx="3" fill="#e0a25e" stroke="${ink}" stroke-width="1.6"/><path d="M24 64l6-10h40l6 10" fill="#b5773b" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>`;
+const BOX=(dx=0)=>`<g transform="translate(${dx} 0)">${BOXB}<rect x="24" y="56" width="52" height="34" rx="3" fill="#e0a25e" stroke="${ink}" stroke-width="1.6"/><path d="M30 56h40" stroke="#b5773b" stroke-width="3"/></g>`;
+const TABLE=(dx=0)=>`<g transform="translate(${dx} 0)"><rect x="18" y="50" width="64" height="7" rx="2" fill="#ff7a1f" stroke="${ink}" stroke-width="1.6"/><rect x="23" y="57" width="5" height="33" fill="#d4471a" stroke="${ink}" stroke-width="1.4"/><rect x="72" y="57" width="5" height="33" fill="#d4471a" stroke="${ink}" stroke-width="1.4"/></g>`;
+const IT=(o,x,y,s)=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100">${E.ART[o.k]}</svg>`;
+const FL=`<ellipse cx="50" cy="91" rx="40" ry="3" fill="#2a2f7a" opacity=".12"/>`;
+const SETS={
+ box:{in:o=>FL+BOXB+IT(o,32,30,36)+BOXF,on:o=>FL+BOX()+IT(o,33,22,34),'next to':o=>FL+BOX(-14)+IT(o,62,56,32),behind:o=>FL+IT(o,36,30,42)+BOX(-4)},
+ table:{on:o=>FL+TABLE()+IT(o,34,18,32),under:o=>FL+TABLE()+IT(o,34,60,30),'next to':o=>FL+TABLE(-12)+IT(o,70,58,30)}
+};
+let P;
+L.game({title:'Đâu rồi nhỉ?',scene:'sun-y',rounds:8,tags:['g Ngữ pháp','g Giới từ'],
+ how:'Nghe sư tử nói đồ vật ở đâu: in, on, under, next to, behind. Chạm vào bức tranh đúng.',
+ setup(){P=L.el('play')},
+ async round(i){const objn=i%2?'table':'box';const set=SETS[objn];const o=L.pick(W);const preps=Object.keys(set);const t=L.pick(preps);
+  const g=L.el('grid','',P);const s=`The ${o.word} is ${t} the ${objn}.`;
+  L.say(s,'think');
+  return new Promise(res=>{L.shuffle(preps).forEach(p=>{const c=L.el('opt pop',`<svg class="sc" viewBox="0 0 100 100">${set[p](o)}</svg>`,g);c._ok=p===t;L.tap(c,async()=>{
+    if(p===t){L.lock(true);c.classList.add('right');L.hit(c);L.speak(s);await L.wait(1500);g.remove();L.lock(false);res()}else L.miss(c)})})})}
+});
+
+})();</script></body></html>

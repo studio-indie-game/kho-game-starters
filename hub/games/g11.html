@@ -1,0 +1,42 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Lật thẻ</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
+/*@ {"title":"Lật thẻ","scene":"garden"} */
+const W=L.pool({need:6});
+const PAIRS=[3,4,6];
+const css=`
+.board{position:absolute;inset:0;display:grid;gap:1.8vmin;place-content:center}
+.cd{width:var(--s);height:var(--s);perspective:600px}
+.cd .in{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.4,1.4,.5,1);transform-style:preserve-3d}
+.cd.open .in,.cd.done .in{transform:rotateY(180deg)}
+.cd .f,.cd .b{position:absolute;inset:0;border-radius:20%;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center}
+.cd .b{background:#ff7a1f;box-shadow:0 .8vmin 0 #d4471a}
+.cd .b::after{content:"";width:46%;height:46%;border-radius:50%;background:#ffc531;box-shadow:0 0 0 1.2vmin #ffd86b}
+.cd .f{background:#fffaf2;box-shadow:0 .8vmin 0 rgba(42,47,122,.18);transform:rotateY(180deg)}
+.cd .f .art{width:84%;height:84%}
+.cd .f b{font-size:calc(var(--s)*.22);font-weight:900;text-align:center;line-height:1.05;padding:0 6%}
+.cd.done .f{background:#dff5d2}
+.cd.done{animation:popin .4s}
+`;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+let P,flips=0,best=0;
+L.game({title:'Lật thẻ',scene:'garden',rounds:3,gap:700,tags:['v Từ vựng','v Ghi nhớ'],
+ how:'Lật hai thẻ một lượt. Tìm cặp hình và chữ giống nhau. Sư tử sẽ đọc từ khi bạn ghép đúng.',
+ stars:()=>{const r=best/flips;return r>=.6?3:r>=.4?2:1},
+ endText:()=>'Bạn lật '+flips+' lượt để tìm '+best+' cặp.',
+ setup(){P=L.el('play')},
+ async round(i){const n=Math.min(PAIRS[i],W.length);const ws=L.pickN(W,n);best+=n;
+  const cards=L.shuffle(ws.flatMap(w=>[{w,pic:1},{w,pic:0}]));
+  const pw=P.clientWidth,ph=P.clientHeight;let cols=Math.ceil(Math.sqrt(cards.length*pw/ph));cols=Math.min(cards.length,Math.max(2,cols));const rws=Math.ceil(cards.length/cols);
+  const s=Math.min((pw-cols*20)/cols,(ph-rws*20)/rws,L.vmin()*24);
+  const b=L.el('board','',P);b.style.gridTemplateColumns=`repeat(${cols},${s}px)`;b.style.setProperty('--s',s+'px');
+  L.say('Find the pairs!','wave',{show:'Tìm các cặp giống nhau'});
+  let open=[],left=n;
+  return new Promise(res=>{cards.forEach((c,k)=>{const d=L.el('cd',`<div class="in"><div class="b"></div><div class="f">${c.pic?L.art(c.w):'<b>'+c.w.word+'</b>'}</div></div>`,b);d.style.animation=`popin .4s ${k*40}ms both`;d._w=c.w.word;
+   L.tap(d,async()=>{if(d.classList.contains('open')||d.classList.contains('done')||open.length>1)return;d.classList.add('open');L.sfx('tap');open.push({d,c});
+    if(!c.pic)L.speak(c.w.word);
+    if(open.length===2){flips++;const[a,z]=open;
+     if(a.c.w===z.c.w){await L.wait(380);a.d.classList.add('done');z.d.classList.add('done');L.sfx('good');L.speak(a.c.w.word);L.lion('happy',1200);L.hop();open=[];left--;
+       if(left===0){L.lock(true);L.hit(b);await L.wait(1100);b.remove();L.lock(false);res()}}
+     else{await L.wait(950);a.d.classList.remove('open');z.d.classList.remove('open');L.lion('think',900);open=[]}}})})})}
+});
+
+})();</script></body></html>

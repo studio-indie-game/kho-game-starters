@@ -1,0 +1,32 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Xếp câu</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
+/*@ {"title":"Xếp câu","scene":"sky"} */
+const W=L.pool();const order=L.shuffle(W);
+const css=`
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:2vmin}
+.wrap .pic{width:min(26vmin,26vw);aspect-ratio:1}
+.line{display:flex;flex-wrap:wrap;gap:1.2vmin;justify-content:center;min-height:min(11vmin,64px);padding:1.4vmin 2vmin;border-radius:22px;background:rgba(255,255,255,.4);max-width:96%}
+.chip2{font-weight:900;font-size:min(5vmin,34px);padding:.25em .6em;border-radius:16px;background:#fffaf2;box-shadow:0 .8vmin 0 rgba(42,47,122,.18);transition:transform .15s,opacity .2s}
+.chip2.slot{background:transparent;box-shadow:inset 0 0 0 .4vmin rgba(42,47,122,.25);color:transparent}
+.chip2.set{background:#ffc531}
+.chip2.used{opacity:0;pointer-events:none;transform:scale(.6)}
+.line.done .chip2{background:#5cc84a;color:#fff}
+.bank{display:flex;flex-wrap:wrap;gap:1.6vmin;justify-content:center;max-width:96%}
+`;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+let P;
+function toks(s){let t=s.split(/\s+/);if(t.length>7){const q=s.indexOf('? ');if(q>0)t=s.slice(0,q+1).split(/\s+/)}return t}
+L.game({title:'Xếp câu',scene:'sky',rounds:6,tags:['g Ngữ pháp','v Câu'],
+ how:'Nhìn hình rồi chạm các từ theo đúng thứ tự để xếp thành câu hoàn chỉnh.',
+ setup(){P=L.el('play')},
+ async round(i){const o=order[i%order.length];const s=L.sentence(o,i);const t=toks(s);const full=t.join(' ');
+  const wr=L.el('wrap','',P);L.el('pic pop',L.art(o),wr);const line=L.el('line','',wr);const slots=t.map(x=>L.el('chip2 slot',x,line));const bank=L.el('bank','',wr);
+  L.say('Make the sentence!','wave',{show:'Xếp câu về hình này',voice:o.word});
+  let pos=0;
+  let mix=L.shuffle(t.map((x,k)=>({x,k})));if(mix.every((m,k)=>m.k===k))mix=mix.reverse();
+  return new Promise(res=>{mix.forEach(m=>{const c=L.el('chip2',m.x,bank);L.tap(c,async()=>{
+    if(m.x===t[pos]){c.classList.add('used');slots[pos].textContent=m.x;slots[pos].className='chip2 set pop';L.sfx('pick');pos++;
+      if(pos===t.length){L.lock(true);line.classList.add('done');L.hit(line);await L.wait(500);L.say(full,'cheer',{keep:false});await L.wait(Math.max(1600,full.length*80));wr.remove();L.lock(false);res()}}
+    else L.miss(c)})})})}
+});
+
+})();</script></body></html>

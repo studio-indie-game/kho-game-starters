@@ -1,0 +1,65 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Mê cung ăn chấm</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
+/*@ {"title":"Mê cung ăn chấm","scene":"studio"} */
+const W=L.pool();
+const MAP=['#############','#.....#.....#','#.###.#.###.#','#...........#','#.#.##.##.#.#','#.#.......#.#','#.###.#.###.#','#.....#.....#','#############'];
+const TALL=innerHeight>innerWidth*1.05;const M=TALL?[...MAP[0]].map((_,c)=>MAP.map(row=>row[c]).join('')):MAP;const T=([r,c])=>TALL?[c,r]:[r,c];
+window._M=M;const RW=M.length,CL=M[0].length,open=(r,c)=>M[r]&&M[r][c]==='.';
+const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
+.wrap{position:absolute;left:0;right:0;bottom:0;top:calc(clamp(40px,8vmin,64px) + 1.4vmin);display:grid;place-items:center}
+.mz{position:relative;width:calc(var(--c)*${CL});height:calc(var(--c)*${RW});touch-action:none}
+.mz svg.wl{position:absolute;inset:0;width:100%;height:100%}
+.dt{position:absolute;width:calc(var(--c)*.2);height:calc(var(--c)*.2);margin:calc(var(--c)*-.1) 0 0 calc(var(--c)*-.1);border-radius:50%;background:#ffd84d}
+.dt.e{transform:scale(0);transition:transform .15s}
+.it{position:absolute;z-index:5;width:calc(var(--c)*1.04);height:calc(var(--c)*1.04);margin:calc(var(--c)*-.52) 0 0 calc(var(--c)*-.52);border-radius:28%;box-shadow:0 .5vmin 0 rgba(0,0,0,.25);animation:popin .45s cubic-bezier(.3,1.7,.5,1) backwards,bob 1.6s ease-in-out infinite;}
+@keyframes bob{50%{translate:0 -6%}}
+.it .lb{position:absolute;left:50%;top:-38%;transform:translateX(-50%);background:#2a2f7a;color:#fff;font-weight:900;border-radius:999px;padding:.1em .6em;font-size:calc(var(--c)*.3);white-space:nowrap;opacity:0;transition:opacity .2s}
+.it.say .lb{opacity:1}
+.it.got{animation:boom .4s forwards}@keyframes boom{to{transform:scale(1.6);opacity:0}}
+.me,.gh{position:absolute;left:0;top:0;width:calc(var(--c)*.92);height:calc(var(--c)*.92);will-change:transform;z-index:4}
+.me i{position:absolute;inset:0;border-radius:50%;background:#ff7a1f;overflow:hidden;box-shadow:0 0 0 .4vmin #ffc531}
+.me i img{position:absolute;width:160%;left:-30%;top:-17%}
+.me.dz i{animation:dz .3s linear infinite}@keyframes dz{to{transform:rotate(360deg)}}
+.gh svg{width:100%;height:100%;animation:wig .5s ease-in-out infinite alternate}@keyframes wig{to{transform:translateY(-6%)}}
+.tip{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);background:rgba(42,47,122,.75);color:#fff;font-weight:900;padding:.4em 1em;border-radius:999px;font-size:clamp(15px,2.8vmin,24px);pointer-events:none;white-space:nowrap;z-index:9}
+`;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+const GH=c=>`<svg viewBox="0 0 40 40"><path d="M9 33a7 7 0 0 1-1-14 9 9 0 0 1 12-9 9 9 0 0 1 13 7 8 8 0 0 1-1 16z" fill="${c}"/><circle cx="11" cy="27" r="3" fill="#ff9aa8" opacity=".6"/><circle cx="29" cy="27" r="3" fill="#ff9aa8" opacity=".6"/><circle cx="14" cy="18" r="5" fill="#fff"/><circle cx="26" cy="18" r="5" fill="#fff"/><circle cx="15" cy="19" r="2.4" fill="#2a2f7a"/><circle cx="27" cy="19" r="2.4" fill="#2a2f7a"/></svg>`;
+let mz,cell=40,me={r:5,c:6,x:TALL?5:6,y:TALL?6:5,d:[0,0],q:[0,0],dz:0},ghosts=[],dots=[],items=[],target=null,cb=null,last=0,tip;
+const SPOTS=[[1,1],[1,11],[7,1],[7,11],[5,3],[5,9],[1,5],[1,7],[7,5],[7,7]].map(T);
+function dims(){const p=mz.parentNode.getBoundingClientRect();cell=Math.floor(Math.min(p.width/CL,p.height/RW));mz.style.setProperty('--c',cell+'px')}
+function walls(){let s='';const t=.12;for(let r=0;r<RW;r++)for(let c=0;c<CL;c++)if(!open(r,c)){s+=`<rect x="${c+t}" y="${r+t}" width="${1-2*t}" height="${1-2*t}" rx=".28" fill="#2a2f7a"/>`;if(!open(r,c+1)&&c+1<CL)s+=`<rect x="${c+.5}" y="${r+t}" width="1" height="${1-2*t}" fill="#2a2f7a"/>`;if(r+1<RW&&!open(r+1,c))s+=`<rect x="${c+t}" y="${r+.5}" width="${1-2*t}" height="1" fill="#2a2f7a"/>`}
+ return `<svg class="wl" viewBox="0 0 ${CL} ${RW}">${s}</svg>`}
+function fillDots(){dots.forEach(d=>d.el.remove());dots=[];for(let r=0;r<RW;r++)for(let c=0;c<CL;c++)if(open(r,c)){const el=L.el('dt','',mz);el.style.left=(c+.5)*100/CL+'%';el.style.top=(r+.5)*100/RW+'%';dots.push({r,c,el})}}
+function put(el,x,y){el.style.transform=`translate(${(x+.04)*cell}px,${(y+.04)*cell}px)`}
+function setQ(d){me.q=d;if(tip){tip.remove();tip=null}}
+function stepEnt(e,sp,dt,choose){const cx=Math.round(e.x),cy=Math.round(e.y),near=Math.abs(e.x-cx)+Math.abs(e.y-cy)<sp*dt+1e-6;
+ if(near){const nd=choose(cx,cy);if(nd){e.x=cx;e.y=cy;e.d=nd}}
+ if(e.d[0]||e.d[1]){const nx=Math.round(e.x)+e.d[0],ny=Math.round(e.y)+e.d[1];const ahead=open(ny,nx);if(!ahead&&Math.abs(e.x-Math.round(e.x))+Math.abs(e.y-Math.round(e.y))<sp*dt+1e-6){e.x=Math.round(e.x);e.y=Math.round(e.y);e.d=[0,0]}else{e.x+=e.d[0]*sp*dt;e.y+=e.d[1]*sp*dt}}}
+function loop(t){const dt=Math.min(.04,(t-(last||t))/1000);last=t;
+ if(me.dz>0){me.dz-=dt;if(me.dz<=0)mz.querySelector('.me').classList.remove('dz')}
+ else stepEnt(me,3.4,dt,(cx,cy)=>{if((me.q[0]||me.q[1])&&open(cy+me.q[1],cx+me.q[0]))return me.q;if(!open(cy+me.d[1],cx+me.d[0]))return[0,0];return null});
+ for(const g of ghosts)stepEnt(g,1.8,dt,(cx,cy)=>{if(g.lc===cx+','+cy)return null;g.lc=cx+','+cy;const ds=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>open(cy+d[1],cx+d[0]));let ok=ds.filter(d=>!(d[0]===-g.d[0]&&d[1]===-g.d[1]));if(!ok.length)ok=ds;return L.pick(ok)});
+ put(meEl,me.x,me.y);ghosts.forEach(g=>{put(g.el,g.x,g.y);if(me.dz<=0&&Math.hypot(g.x-me.x,g.y-me.y)<.62){me.dz=1.2;meEl.classList.add('dz');L.sfx('boing');L.lion('wow',900);g.x=g.hx;g.y=g.hy;g.d=[0,0];g.lc=null}});
+ const mr=Math.round(me.y),mc=Math.round(me.x);if(Math.abs(me.x-mc)+Math.abs(me.y-mr)<.3){const d=dots.find(d=>d.r===mr&&d.c===mc&&!d.e);if(d){d.e=1;d.el.classList.add('e');if(Math.random()<.5)L.sfx('tap');if(dots.every(d=>d.e)){setTimeout(fillDots,600)}}
+  const it=items.find(i=>i.r===mr&&i.c===mc&&!i.used);if(it&&cb)cb(it)}
+ window._mz={r:mr,c:mc,x:me.x,y:me.y,tr:target&&target.r,tc:target&&target.c,items:items.filter(i=>!i.used).map(i=>[i.r,i.c])};requestAnimationFrame(loop)}
+let meEl;
+L.game({title:'Mê cung ăn chấm',scene:'studio',rounds:6,tags:['v Từ vựng','v Nghe'],
+ how:'Vuốt hoặc chạm để sư tử chạy trong mê cung, ăn chấm vàng. Nghe từ rồi tìm đến hình đúng. Gặp mây nghịch ngợm thì sư tử chóng mặt một chút thôi.',
+ setup(){const p=L.el('play');const wr=L.el('wrap','',p);mz=L.el('mz',walls(),wr);dims();addEventListener('resize',dims);fillDots();
+  meEl=L.el('me','<i><img src="../img/lion/happy.webp" alt=""></i>',mz);
+  [['#21bcc0',...T([1,1])],['#9b7bff',...T([7,11])]].forEach(([c,r,cc])=>{const el=L.el('gh',GH(c),mz);ghosts.push({el,x:cc,y:r,hx:cc,hy:r,d:[0,0]})});
+  addEventListener('keydown',e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();setQ(m)}});
+  let sx=null,sy=null,mv=false;mz.addEventListener('pointerdown',e=>{e.preventDefault();sx=e.clientX;sy=e.clientY;mv=false});
+  mz.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>26){setQ(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]);mv=true;sx=null}});
+  mz.addEventListener('pointerup',e=>{if(sx!=null&&!mv){const r=mz.getBoundingClientRect();const dx=(e.clientX-r.left)/cell-me.x-.5,dy=(e.clientY-r.top)/cell-me.y-.5;setQ(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)])}sx=null});
+  tip=L.el('tip','Vuốt hoặc chạm để chạy',mz);requestAnimationFrame(loop)},
+ async round(i){items.forEach(it=>it.el.remove());const mr=Math.round(me.y),mc=Math.round(me.x);
+  const sp=L.shuffle(SPOTS.filter(([r,c])=>Math.abs(r-mr)+Math.abs(c-mc)>=4)).slice(0,3);const ws=L.pickN(W,3,[window._prev]);const tw=ws[0];window._prev=tw;
+  items=sp.map(([r,c],k)=>{const el=L.el('it pic',L.art(ws[k])+'<div class="lb">'+ws[k].word+'</div>',mz);el.style.left=(c+.5)*100/CL+'%';el.style.top=(r+.5)*100/RW+'%';el.style.animationDelay=k*90+'ms,0s';return{r,c,w:ws[k],el}});
+  target=items[0];L.say('Find the '+tw.word+'!','wave',{show:tw.word});
+  await new Promise(res=>{cb=it=>{if(it===target){cb=null;it.used=true;it.el.classList.add('got');L.hit(it.el);L.speak(tw.word);target=null;setTimeout(res,900)}
+   else if(!it.used){it.used=true;it.el.classList.add('say');L.miss(it.el);L.speak(it.w.word);setTimeout(()=>{it.used=false;it.el.classList.remove('say')},1800);setTimeout(()=>L.say('Find the '+tw.word+'!','think',{show:tw.word}),900)}}})}
+});
+
+})();</script></body></html>

@@ -1,0 +1,49 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bay qua cổng</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
+/*@ {"title":"Bay qua cổng","scene":"sky"} */
+const W=L.pool();
+const css=`
+.host{display:none}.bub{left:2vmin;bottom:3vmin}
+.sky2{position:absolute;inset:0;overflow:hidden;touch-action:none}
+.flyer{position:absolute;left:0;top:0;width:var(--f);will-change:transform;z-index:4;pointer-events:none}
+.flyer img{width:100%;display:block}
+.flyer .bal{position:absolute;left:58%;top:-58%;width:44%;aspect-ratio:.85;border-radius:50%;background:#f0442c}
+.flyer .bal::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:70%;background:#2a2f7a}
+.flyer .bal::before{content:"";position:absolute;left:20%;top:16%;width:22%;height:20%;border-radius:50%;background:rgba(255,255,255,.6)}
+.gate{position:absolute;top:0;bottom:0;width:var(--gw);will-change:transform}
+.pil{position:absolute;left:12%;right:12%;background:#2a9b4a;border-radius:2vmin;box-shadow:inset -1.4vmin 0 0 #22813c}
+.pil.t{top:-2%}.pil.b{bottom:-2%}
+.hole{position:absolute;left:0;right:0;display:grid;place-items:center}
+.hole .pic{width:78%;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 .9vmin #fff}
+.hole.ok .pic{box-shadow:0 0 0 1.2vmin #5cc84a}
+.tap{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:900;color:#fff;font-size:min(4.4vmin,26px);background:rgba(42,47,122,.55);padding:.4em 1em;border-radius:999px;pointer-events:none;white-space:nowrap}
+`;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+let A,fl,Hs=0,Ws=0,y=0,vy=0,x=0,run=false,gates=[],cb=null,tapHint;
+const GAP=[.08,.36],GAP2=[.56,.84];
+function dims(){Ws=A.clientWidth;Hs=A.clientHeight;A.style.setProperty('--f',Math.min(L.vmin()*15,Hs*.16)+'px');A.style.setProperty('--gw',Math.min(L.vmin()*22,Ws*.2)+'px')}
+function flap(){if(!run)return;vy=-L.vmin()*.95;L.sfx('pop');if(tapHint){tapHint.remove();tapHint=null}}
+function mkGate(t){const g=L.el('gate','',A);const wrong=L.pick(W.filter(w=>w!==t))||t;const up=Math.random()<.5;const top=up?t:wrong,bot=up?wrong:t;
+ g.innerHTML=`<div class="pil t" style="height:${GAP[0]*100+2}%"></div><div class="hole" style="top:${GAP[0]*100}%;height:${(GAP[1]-GAP[0])*100}%"><div class="pic">${L.art(top)}</div></div><div class="pil" style="top:${GAP[1]*100}%;height:${(GAP2[0]-GAP[1])*100}%"></div><div class="hole" style="top:${GAP2[0]*100}%;height:${(GAP2[1]-GAP2[0])*100}%"><div class="pic">${L.art(bot)}</div></div><div class="pil b" style="height:${(1-GAP2[1])*100+2}%"></div>`;
+ const o={g,gx:Ws+20,okTop:up,t,passed:false};gates.push(o);return o}
+function tick(){if(!run)return;const fw=Math.min(L.vmin()*15,Hs*.16),fh=fw*1.27,gw=Math.min(L.vmin()*22,Ws*.2);
+ vy+=L.vmin()*.04;vy=Math.min(vy,L.vmin()*1.1);y+=vy;if(y<fh*.3){y=fh*.3;vy=0}if(y>Hs-fh){y=Hs-fh;vy=0}
+ const sp=Ws/420;
+ for(const o of gates){o.gx-=sp;o.g.style.transform=`translateX(${o.gx}px)`;
+  const fx0=x+fw*.2,fx1=x+fw*.8,fy0=y+fh*.12,fy1=y+fh*.9;const px0=o.gx+gw*.12,px1=o.gx+gw*.88;
+  if(fx1>px0&&fx0<px1){const segs=[[-1e9,GAP[0]*Hs],[GAP[1]*Hs,GAP2[0]*Hs],[GAP2[1]*Hs,1e9]];
+   for(const[a,b]of segs){if(fy1>a&&fy0<b){/* bump a pillar: push back gently */const mid=(a+b)/2;if(mid<fy0){y+=L.vmin()*.6;vy=Math.abs(vy)*.3}else{y-=L.vmin()*.6;vy=-Math.abs(vy)*.3}if(!o.bonk){o.bonk=1;L.sfx('boing')}}}}
+  if(!o.passed&&fx0>px1){o.passed=true;const mid=y+fh/2;const inTop=mid<(GAP[1]+GAP2[0])/2*Hs;const ok=inTop===o.okTop;cb&&cb(o,ok)}}
+ gates=gates.filter(o=>{if(o.gx<-gw-20){o.g.remove();return false}return true});
+ fl.style.transform=`translate(${x}px,${y}px) rotate(${Math.max(-14,Math.min(18,vy*3))}deg)`;requestAnimationFrame(tick)}
+L.game({title:'Bay qua cổng',scene:'sky',rounds:8,gap:0,tags:['v Từ vựng','v Nghe'],
+ how:'Chạm vào màn hình để sư tử bay lên. Nghe từ sư tử đọc và bay qua cổng có hình đúng. Va vào cột cũng không sao đâu!',
+ setup(){const p=L.el('play');A=L.el('sky2','',p);fl=L.el('flyer','<div class="bal"></div><img src="../img/lion/happy.webp" alt="">',A);dims();addEventListener('resize',dims);x=Ws*.12;y=Hs*.4;
+  A.addEventListener('pointerdown',e=>{e.preventDefault();flap()});addEventListener('keydown',e=>{if(e.code==='Space')flap()});
+  tapHint=L.el('tap','Chạm để bay lên',A);run=true;tick()},
+ async round(i){const t=L.pick(W);await L.wait(i?600:1200);const o=mkGate(t);window._gate=o;window._fl=()=>({y,Hs,fh:Math.min(L.vmin()*15,Hs*.16)*1.27});L.say('Fly through the '+t.word+'!','wave',{show:t.word});
+  const rep=setTimeout(()=>L.speak(t.word),2600);
+  return new Promise(res=>{cb=(g,ok)=>{if(g!==o)return;clearTimeout(rep);const h=g.g.querySelectorAll('.hole')[g.okTop?0:1];h.classList.add('ok');
+   if(ok){L.hit(h);L.speak(t.word)}else{L.miss();L.speak(t.word)}res()}})}
+});
+
+})();</script></body></html>

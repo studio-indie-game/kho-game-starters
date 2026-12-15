@@ -1,0 +1,68 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đua thuyền ngữ pháp</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
+/*@ {"title":"Đua thuyền ngữ pháp","scene":"sea"} */
+const W=L.pool();
+const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:2.6vmin;padding-top:calc(clamp(40px,8vmin,64px) + 1vmin)}
+.river{position:relative;flex:1 1 44%;min-height:0;max-height:58vw;border-radius:3vmin;overflow:hidden;background:#3fb6e0}
+.lane{position:absolute;left:0;right:0;height:33.4%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 6vmin,transparent 6vmin 14vmin) 0 70%/100% 8% no-repeat;animation:flow 1.6s linear infinite}
+.lane:nth-child(2){background-color:rgba(255,255,255,.05)}
+@keyframes flow{to{background-position:-14vmin 70%}}
+.fin{position:absolute;right:4%;top:0;bottom:0;width:2.4vmin;background:repeating-linear-gradient(#2a2f7a 0 2.4vmin,#fffaf2 2.4vmin 4.8vmin);opacity:.9}
+.fin::before{content:"";position:absolute;left:-1.2vmin;right:-1.2vmin;top:0;bottom:0;background:repeating-linear-gradient(#fffaf2 0 2.4vmin,#2a2f7a 2.4vmin 4.8vmin);clip-path:inset(0 0 0 50%)}
+.boat{position:absolute;left:0;width:var(--bw);bottom:8%;transition:left 1s cubic-bezier(.25,.9,.3,1);will-change:left}
+.boat .rower{position:absolute;left:28%;bottom:40%;width:44%}
+.boat .rower img{width:100%;display:block}
+.boat svg{position:relative;display:block;width:100%}
+.boat .oar{position:absolute;left:46%;bottom:30%;width:6%;height:70%;background:#8a5a2b;border-radius:99px;transform-origin:50% 20%;transform:rotate(35deg)}
+.boat.row .oar{animation:row .33s ease-in-out 3}
+@keyframes row{50%{transform:rotate(-35deg)}}
+.boat .spl{position:absolute;right:-8%;bottom:4%;width:30%;height:40%;border-radius:50%;background:radial-gradient(#fff 30%,transparent 65%);opacity:0}
+.boat.row .spl{animation:spl .9s}
+@keyframes spl{20%{opacity:.9}100%{opacity:0;transform:translateX(-80%) scale(1.6)}}
+.qa{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2vmin;padding-bottom:1vmin}
+.qrow{display:flex;align-items:center;gap:2.4vmin;background:#fffaf2;border-radius:3vmin;padding:1.4vmin 2.6vmin 1.4vmin 1.4vmin;box-shadow:0 .8vmin 0 rgba(42,47,122,.2);max-width:100%}
+.qrow .pic{width:min(15vmin,17vw);aspect-ratio:1;flex:none;box-shadow:none;background:#fff3dc}
+.sent{font-weight:900;font-size:clamp(20px,4.2vmin,38px);color:#2a2f7a;line-height:1.25}
+.gap{display:inline-block;min-width:2.6em;border-bottom:.18em solid #ff7a1f;text-align:center;color:#ff7a1f;transition:color .2s}
+.gap.ok{color:#3a9a2c;border-color:#5cc84a}
+.opts{display:flex;gap:2vmin;flex-wrap:wrap;justify-content:center}
+.op{text-align:center;background:#2a2f7a;color:#fff;font-weight:900;border-radius:999px;padding:.4em 1.2em;font-size:clamp(20px,4vmin,34px);box-shadow:0 .8vmin 0 #1b1f5a;min-width:4em}
+.op:active{transform:translateY(.6vmin)}
+.op.ok{background:#5cc84a;box-shadow:0 .8vmin 0 #3a9a2c}.op.no{background:#f0442c;box-shadow:0 .8vmin 0 #b8301d;opacity:.7}
+.place{position:absolute;right:1.4vmin;top:1.4vmin;background:#fffaf2;border-radius:999px;padding:.2em .8em;font-weight:900;color:#2a2f7a;font-size:clamp(15px,2.6vmin,22px);z-index:5}
+.place b{color:#ff7a1f}
+`;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+const HULL=(c,d)=>`<svg viewBox="0 0 120 40"><path d="M2 8h116l-14 26q-3 5-9 5H25q-6 0-9-5z" fill="${c}"/><path d="M8 20h104l-8 14q-3 5-9 5H25q-6 0-9-5z" fill="${d}"/><circle cx="36" cy="14" r="3.4" fill="#fffaf2"/><circle cx="84" cy="14" r="3.4" fill="#fffaf2"/></svg>`;
+const HEAD=c=>`<svg viewBox="0 0 40 46"><rect x="10" y="22" width="20" height="24" rx="8" fill="${c}"/><circle cx="20" cy="16" r="13" fill="${c}"/><rect x="9" y="11" width="22" height="8" rx="4" fill="#2a2f7a" opacity=".85"/></svg>`;
+const RULES={"a":["an","am"],"an":["a","and"],"It's":["It","Is"],"is":["are","am"],"Is":["Are","Am"],"I've":["I","I'm"],"got":["get","gets"],"This":["These","Those"],"this":["these","those"],"my":["me","I"],"your":["you","you're"],"like":["likes","liking"],"Do":["Does","Are"],"do":["does","am"],"Who's":["Who","Whose"],"What's":["What","What are"],"He's":["He","His"],"She's":["She","Her"],"isn't":["aren't","not"],"don't":["doesn't","not"],"I'm":["I","I is"],"are":["is","am"]};
+function makeGap(o,i){const s=L.sentence(o,i);const toks=s.split(' ');const cand=[];toks.forEach((t,k)=>{const m=t.match(/^([A-Za-z']+)([?.!,]*)$/);if(m&&RULES[m[1]]&&m[1].toLowerCase()!==o.word)cand.push([k,m[1],m[2]])});
+ if(!cand.length||i%4===3){const k=toks.findIndex(t=>t.replace(/[?.!,]/g,'')===o.word.split(' ')[0]);if(k>=0&&!o.word.includes(' ')){const p=toks[k].match(/[?.!,]*$/)[0];return{toks,k,ans:o.word,punc:p,opts:L.shuffle([o.word,...L.pickN(W,2,[o]).map(x=>x.word)]),s,vocab:true}}}
+ if(!cand.length&&L.unc(o.word)){const ws=L.pickN(W,2,[o]).map(x=>x.word);return{toks:['It\'s',o.word+'.'],k:1,ans:o.word,punc:'.',opts:L.shuffle([o.word,...ws]),s:"It's "+o.word+'.',vocab:true}}
+ if(!cand.length)return{toks:['It\'s',L.an(o.word).split(' ')[0],o.word+'.'],k:1,ans:L.an(o.word).split(' ')[0],punc:'',opts:L.shuffle(['a','an','am']),s:"It's "+L.an(o.word)+'.'};
+ const[k,w,p]=L.pick(cand);return{toks,k,ans:w,punc:p,opts:L.shuffle([w,...RULES[w]]),s}}
+let river,boats=[],P,placeEl;
+function rank(){const me=boats[0].p;return 1+boats.slice(1).filter(b=>b.p>me+.001).length}
+function show(){const bw=parseFloat(river.style.getPropertyValue("--bw"))||river.clientWidth*.17;boats.forEach(b=>{b.el.style.left=`calc(${Math.min(1,b.p)} * (96% - ${bw}px))`});placeEl.innerHTML='Hạng <b>'+rank()+'</b>/3'}
+L.game({title:'Đua thuyền ngữ pháp',scene:'sea',rounds:8,tags:['g Ngữ pháp','v Đọc hiểu'],
+ how:'Chọn từ đúng điền vào chỗ trống. Mỗi câu đúng, thuyền của sư tử chèo vượt lên. Về đích trước các thuyền khác nhé!',
+ setup(){P=L.el('play');const wr=L.el('wrap','',P);river=L.el('river','<div class="lane" style="top:0"></div><div class="lane" style="top:33.3%"></div><div class="lane" style="top:66.6%"></div><div class="fin"></div>',wr);placeEl=L.el('place','',river);
+  const lanes=river.querySelectorAll('.lane');const set=(i,html)=>{const b=L.el('boat','<div class="rower">'+html+'</div><div class="oar"></div>'+HULL(...[['#ff7a1f','#d4471a'],['#21bcc0','#14898d'],['#9b7bff','#6a49de']][i])+'<div class="spl"></div>',lanes[[2,0,1][i]]);return{el:b,p:0}};
+  boats=[set(0,'<img src="../img/lion/happy.webp" alt="">'),set(1,HEAD('#ffc531')),set(2,HEAD('#f0442c'))];
+  const sz=()=>{const lh=river.clientHeight/3;river.style.setProperty('--bw',Math.min(river.clientWidth*.2,lh*1.15)+'px');show()};sz();addEventListener('resize',sz);
+  P._qa=L.el('qa','',wr)},
+ async round(i){const o=L.pick(W.filter(w=>w!==window._prev));window._prev=o;const g=makeGap(o,i);window._ans=g.ans;
+  const qa=P._qa;qa.innerHTML='';const q=L.el('qrow pop','<div class="pic">'+L.art(o)+'</div>',qa);
+  const st=L.el('sent','',q);st.innerHTML=g.toks.map((t,k)=>k===g.k?'<span class="gap">?</span>'+g.punc:t).join(' ');
+  const opts=L.el('opts','',qa);L.say(g.vocab?'Which word fits?':'Choose the right word!','wave',{show:'Chọn từ đúng nhé!',voice:g.vocab?'Which word fits?':'Choose the right word!'});
+  let tries=0;
+  await new Promise(res=>{g.opts.forEach((w,k)=>{const b=L.el('op pop',w,opts);b.style.animationDelay=k*80+'ms';b._ok=w===g.ans;L.tap(b,async()=>{
+   if(w===g.ans){L.lock(true);b.classList.add('ok');const gp=st.querySelector('.gap');gp.textContent=w;gp.classList.add('ok');L.hit(b);
+    const me=boats[0];me.p+=tries?.07:.125;me.el.classList.remove('row');void me.el.offsetWidth;me.el.classList.add('row');L.sfx('splash');
+    boats.slice(1).forEach(b=>{b.p+=.082+Math.random()*.036;b.el.classList.remove('row');void b.el.offsetWidth;b.el.classList.add('row')});show();
+    L.say(g.s,'cheer',{keep:false});await L.wait(Math.max(1900,g.s.length*80));L.lock(false);res()}
+   else{tries++;b.classList.add('no','off');L.miss(b)}})})})},
+ endText(){const r=rank();return 'Thuyền sư tử về '+(r===1?'nhất':'hạng '+r)+'. Bạn điền đúng ngay lần đầu '+document.querySelectorAll('.prog b.ok').length+'/8 câu.'}
+});
+
+})();</script></body></html>

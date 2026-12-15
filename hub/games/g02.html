@@ -1,0 +1,43 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Sư tử qua suối</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
+/*@ {"title":"Sư tử qua suối","scene":"sea"} */
+const W=L.pool();
+const css=`
+.host{display:none}.bub{left:2vmin;bottom:3vmin}
+.river{position:absolute;inset:0}
+.pad{position:absolute;width:min(20vmin,19vw);aspect-ratio:1;border-radius:50%;background:#5cc84a;box-shadow:0 1.2vmin 0 #3a9a2c;display:grid;place-items:center;transition:left .7s cubic-bezier(.4,0,.2,1),top .7s,transform .4s,opacity .4s;transform:translate(-50%,-50%)}
+.pad::before{content:"";position:absolute;right:8%;top:6%;width:30%;height:30%;background:#4cc3e8;clip-path:polygon(0 0,100% 0,0 100%);transform:rotate(30deg);border-radius:4px}
+.pad .pic{width:66%;aspect-ratio:1;border-radius:50%}
+.pad.rock{background:#c9b89a;box-shadow:0 1.2vmin 0 #9c8a6a}.pad.rock::before{display:none}
+.pad.sink{transform:translate(-50%,-50%) scale(.2);opacity:0}
+.pad.rise{animation:rise .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes rise{from{transform:translate(-50%,-50%) scale(.2);opacity:0}}
+.jumper{position:absolute;width:min(17vmin,16vw);transform:translate(-50%,-92%);transition:left .7s cubic-bezier(.4,0,.2,1),top .7s;z-index:5;pointer-events:none}
+.jumper img{width:100%;display:block}
+.ripple{position:absolute;width:10vmin;height:4vmin;border:.6vmin solid #fff;border-radius:50%;transform:translate(-50%,-50%);animation:rip .8s ease-out forwards;pointer-events:none}
+@keyframes rip{to{width:26vmin;height:9vmin;opacity:0}}
+@media (orientation:portrait){.pad{width:min(22vmin,24vw)}.jumper{width:20vmin}}
+`;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+let rv,jp,stone,pads=[];
+const X=()=>innerWidth>innerHeight?[16,42,64,86]:[14,38,62,86];
+function at(el,x,y){el.style.left=x+'%';el.style.top=y+'%'}
+async function jumpTo(x,y){const a=jp.getBoundingClientRect();const host=rv.getBoundingClientRect();const tx=host.left+host.width*x/100,ty=host.top+host.height*y/100;
+ const dx=tx-(a.left+a.width/2),dy=ty-(a.bottom-a.height*.08);
+ jp.style.transition='none';const an=jp.animate([{transform:'translate(-50%,-92%)'},{transform:`translate(calc(-50% + ${dx/2}px),calc(-92% + ${dy/2-L.vmin()*18}px)) rotate(8deg)`},{transform:`translate(calc(-50% + ${dx}px),calc(-92% + ${dy}px))`}],{duration:620,easing:'ease-in-out'});
+ jp.querySelector('img').src='../img/lion/wow.webp';L.sfx('boing');await new Promise(r=>an.onfinish=r);at(jp,x,y);void jp.offsetWidth;jp.style.transition='';jp.querySelector('img').src='../img/lion/happy.webp';const r=L.el('ripple','',rv);at(r,x,y+6);setTimeout(()=>r.remove(),900);L.sfx('splash')}
+L.game({title:'Sư tử qua suối',scene:'sea',rounds:8,tags:['v Từ vựng','v Nghe'],
+ how:'Nghe sư tử đọc từ, rồi chạm vào lá sen có hình đúng để sư tử nhảy qua suối.',
+ setup(){const p=L.el('play');rv=L.el('river','',p);stone=L.el('pad rock','',rv);at(stone,X()[0],56);jp=L.el('jumper','<img src="../img/lion/idle.webp" alt="">',rv);at(jp,X()[0],56)},
+ async round(i){const opts=L.pickN(W,3,[window._prev]),t=L.pick(opts);window._prev=t;
+  pads=opts.map((w,k)=>{const d=L.el('pad rise','<div class="pic">'+L.art(w)+'</div>',rv);d.w=w;at(d,X()[k+1],k===1?42:66);return d});
+  L.say('Jump to the '+t.word+'!','wave',{show:t.word,voice:t.word+'! Jump to the '+t.word+'!'});
+  jp.querySelector('img').src='../img/lion/idle.webp';
+  return new Promise(res=>{let ok=false;pads.forEach(d=>L.tap(d,async()=>{if(ok)return;
+   if(d.w===t){ok=true;L.lock(true);await jumpTo(parseFloat(d.style.left),parseFloat(d.style.top));L.hit(d);L.speak(t.word);
+     await L.wait(500);pads.forEach(x=>{if(x!==d)x.classList.add('sink')});stone.classList.add('sink');
+     await L.wait(350);stone.remove();d.classList.remove('rise');d.classList.add('rock');d.querySelector('.pic').remove();stone=d;at(d,X()[0],56);at(jp,X()[0],56);
+     await L.wait(750);pads.forEach(x=>{if(x!==d)x.remove()});L.lock(false);res()}
+   else{L.miss(d);const r=L.el('ripple','',rv);at(r,parseFloat(d.style.left),parseFloat(d.style.top)+6);setTimeout(()=>r.remove(),900)}}))})}
+});
+
+})();</script></body></html>

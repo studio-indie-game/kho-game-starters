@@ -1,0 +1,55 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Tàu chữ</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
+/*@ {"title":"Tàu chữ","scene":"sky"} */
+let W=L.pool({single:true,max:7,need:5}).filter(o=>o.word.length>=3);if(W.length<4)W=E.words({single:true}).filter(o=>o.word.length>=3&&o.word.length<=8);
+const order=L.shuffle(W);
+const css=`
+.rail{position:absolute;left:-5%;right:-5%;top:58%;height:1.6vmin;background:#8a5a3b;border-radius:1vmin}
+.rail::after{content:"";position:absolute;left:0;right:0;top:1.6vmin;height:2.4vmin;background:repeating-linear-gradient(90deg,#b07a4f 0 1.6vmin,transparent 1.6vmin 5vmin)}
+.train{position:absolute;top:58%;left:0;display:flex;align-items:flex-end;transform:translateY(-100%);transition:transform 1.1s cubic-bezier(.5,0,.3,1)}
+.train.away{transform:translate(120vw,-100%)}.train.come{transform:translate(-120vw,-100%);transition:none}
+.eng{position:relative;width:var(--e);height:calc(var(--e)*.92);flex:none}
+.eng .cab{position:absolute;left:0;top:0;width:62%;height:80%;background:#f0442c;border-radius:16% 16% 6% 6%}
+.eng .win{position:absolute;left:9%;top:8%;width:82%;height:58%;border-radius:18%;background:#fffaf2;display:grid;place-items:center;overflow:hidden}
+.eng .win .art{width:94%;height:94%}
+.eng .boil{position:absolute;left:58%;top:40%;width:42%;height:40%;background:#ff7a1f;border-radius:0 40% 40% 0}
+.eng .chim{position:absolute;left:74%;top:16%;width:14%;height:24%;background:#2a2f7a;border-radius:3px 3px 0 0}
+.wh{position:absolute;bottom:0;width:calc(var(--e)*.3);aspect-ratio:1;border-radius:50%;background:#2a2f7a;box-shadow:inset 0 0 0 calc(var(--e)*.07) #3b40a0}
+.wagon{position:relative;width:var(--w);height:calc(var(--w)*1.05);margin-left:calc(var(--w)*.1);flex:none}
+.wagon .box{position:absolute;left:0;right:0;top:0;bottom:22%;border-radius:16%;background:var(--c);display:grid;place-items:center}
+.wagon .slot{width:72%;height:72%;border-radius:20%;background:rgba(255,255,255,.45);display:grid;place-items:center;font-weight:900;font-size:calc(var(--w)*.55);color:#2a2f7a}
+.wagon .slot.on{background:#fffaf2}
+.wagon .slot.next{box-shadow:0 0 0 .5vmin #fff inset;animation:pulse .7s infinite alternate}
+.puff{position:absolute;width:5vmin;height:5vmin;border-radius:50%;background:#fff;opacity:.9;animation:puff 1.2s ease-out forwards;pointer-events:none}
+@keyframes puff{to{transform:translate(-4vmin,-12vmin) scale(2);opacity:0}}
+.keys{position:absolute;left:0;right:0;bottom:2%;display:flex;flex-wrap:wrap;gap:1.6vmin;justify-content:center}
+.key{width:min(11vmin,13vw);aspect-ratio:1;border-radius:24%;background:#fffaf2;box-shadow:0 .8vmin 0 rgba(42,47,122,.18);font-weight:900;font-size:min(7vmin,8vw);display:grid;place-items:center;transition:transform .15s,opacity .2s}
+.key:active{transform:translateY(.6vmin)}.key.used{opacity:0;transform:scale(.5);pointer-events:none}
+.tw{position:absolute;left:0;right:0;top:4%;text-align:center}
+@media (orientation:portrait){.rail,.train{top:46%}}
+`;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+const COLS=['#ffc531','#21bcc0','#9b7bff','#ff8fb3','#3fa9f5','#5cc84a','#ff7a1f'];
+let P;
+L.game({title:'Tàu chữ',scene:'sky',rounds:6,tags:['v Từ vựng','v Đánh vần'],
+ how:'Nhìn hình trên đầu tàu, chạm các chữ cái theo đúng thứ tự để ghép thành từ và cho tàu chạy.',
+ setup(){P=L.el('play');L.el('rail','',P)},
+ async round(i){const t=order[i%order.length],w=t.word.toLowerCase(),n=w.length;
+  const pw=P.clientWidth;const e=Math.min(L.vmin()*20,pw*.24);const wg=Math.min(L.vmin()*12.5,(pw*.95-e)/(n*1.1));
+  const tr=L.el('train come','',P);tr.style.setProperty('--e',e+'px');tr.style.setProperty('--w',wg+'px');
+  tr.innerHTML=`<div class="eng"><div class="cab"><div class="win">${L.art(t)}</div></div><div class="boil"></div><div class="chim"></div><div class="wh" style="left:6%"></div><div class="wh" style="left:62%"></div></div>`;
+  const wag=[...w].map((c,k)=>{const d=L.el('wagon',`<div class="box" style="--c:${COLS[k%COLS.length]}"><div class="slot"></div></div><div class="wh" style="left:8%;width:${wg*.3}px"></div><div class="wh" style="right:8%;width:${wg*.3}px"></div>`,tr);return d.querySelector('.slot')});
+  tr.style.left=Math.max(0,(pw-(e+n*wg*1.1))/2)+'px';
+  void tr.offsetWidth;tr.classList.remove('come');L.sfx('whoosh');await L.wait(900);
+  L.say(t.word,'wave',{show:'Spell: '+t.word,voice:t.word+'. Spell '+t.word+'.'});
+  const extra=L.shuffle('abcdefghijklmnoprstuwy'.split('').filter(c=>!w.includes(c))).slice(0,n<=4?2:1);
+  const keys=L.el('keys','',P);const letters=L.shuffle([...w,...extra]);
+  let pos=0;wag[0].classList.add('next');
+  return new Promise(res=>{letters.forEach(c=>{const k=L.el('key',c,keys);L.tap(k,async()=>{
+    if(c===w[pos]){k.classList.add('used');const s=wag[pos];s.classList.remove('next');s.textContent=c;s.classList.add('on','pop');L.sfx('pick');L.speak(c);pos++;
+      if(pos<n)wag[pos].classList.add('next');
+      else{L.lock(true);await L.wait(350);L.hit(tr.querySelector('.eng'));L.speak(t.word+'!');for(let q=0;q<3;q++)setTimeout(()=>{const pf=L.el('puff','',tr);pf.style.left=e*.74+'px';pf.style.top=-e*.1+'px';setTimeout(()=>pf.remove(),1300)},q*250);
+        L.sfx('bell');await L.wait(1100);tr.classList.add('away');keys.remove();await L.wait(1100);tr.remove();L.lock(false);res()}}
+    else L.miss(k)})})})}
+});
+
+})();</script></body></html>

@@ -1,0 +1,39 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đúng hay sai</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
+/*@ {"title":"Đúng hay sai","scene":"garden"} */
+const W=L.pool();
+const css=`
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vmin}
+.tf{width:min(46vmin,70vw);background:#fffaf2;border-radius:30px;box-shadow:0 1vmin 0 rgba(42,47,122,.18);padding:3vmin 3vmin 2.6vmin;text-align:center;touch-action:none;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.tf .pic{width:72%;aspect-ratio:1;margin:0 auto 2vmin;box-shadow:none;background:#eef9e6}
+.tf .s{font-weight:900;font-size:min(4.8vmin,32px);line-height:1.2}
+.tf.dragging{transition:none}
+.tf .tag{position:absolute;top:6%;padding:.2em .6em;border-radius:14px;font-weight:900;font-size:min(5vmin,30px);color:#fff;opacity:0}
+.tf .tag.y{right:6%;background:#5cc84a;transform:rotate(10deg)}.tf .tag.n{left:6%;background:#f0442c;transform:rotate(-10deg)}
+.tf{position:relative}
+.ans{display:flex;gap:8vmin}
+.ans button{width:min(16vmin,20vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;transition:transform .1s}
+.ans button svg{width:52%;height:52%}
+.ans .no{background:#f0442c;box-shadow:0 .9vmin 0 #b8301d}.ans .yes{background:#5cc84a;box-shadow:0 .9vmin 0 #3a9a2c}
+.ans button:active{transform:translateY(.8vmin)}
+`;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+const CK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',CX='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+let P,plan;
+L.game({title:'Đúng hay sai',scene:'garden',rounds:10,tags:['g Ngữ pháp','v Đọc hiểu'],
+ how:'Nghe câu sư tử đọc. Câu đúng với hình thì chọn dấu tích, sai thì chọn dấu chéo. Bạn cũng có thể quẹt thẻ sang phải hoặc trái.',
+ setup(){P=L.el('play');plan=L.shuffle([1,1,1,1,1,0,0,0,0,0])},
+ async round(i){const o=L.pick(W),truth=!!plan[i];const other=L.pick(W.filter(x=>x!==o))||o;const s=L.sentence(truth?o:other,i);
+  const wr=L.el('wrap','',P);const card=L.el('tf pop',`<span class="tag n">No</span><span class="tag y">Yes</span><div class="pic">${L.art(o)}</div><div class="s">${s}</div>`,wr);
+  card._truth=truth;const ans=L.el('ans',`<button class="no" aria-label="Sai">${CX}</button><button class="yes" aria-label="Đúng">${CK}</button>`,wr);
+  L.say(s,'think',{show:'Đúng hay sai?'});
+  return new Promise(res=>{let over=false;
+   const decide=async v=>{if(over)return;if(v===truth){over=true;L.lock(true);card.style.transform=`translateX(${v?120:-120}vw) rotate(${v?20:-20}deg)`;L.hit(v?ans.lastChild:ans.firstChild);if(!truth)L.speak('It\'s '+L.an(o.word)+'.');await L.wait(truth?700:1400);wr.remove();L.lock(false);res()}
+     else{L.miss(card);card.style.transform=''}};
+   L.tap(ans.firstChild,()=>decide(false));L.tap(ans.lastChild,()=>decide(true));
+   let sx=null;card.addEventListener('pointerdown',e=>{sx=e.clientX;card.classList.add('dragging');card.setPointerCapture(e.pointerId)});
+   card.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx;card.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;card.querySelector('.y').style.opacity=Math.max(0,dx/120);card.querySelector('.n').style.opacity=Math.max(0,-dx/120)});
+   const up=e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;card.classList.remove('dragging');card.querySelectorAll('.tag').forEach(t=>t.style.opacity=0);if(Math.abs(dx)>L.vmin()*14)decide(dx>0);else card.style.transform=''};
+   card.addEventListener('pointerup',up);card.addEventListener('pointercancel',up)})}
+});
+
+})();</script></body></html>

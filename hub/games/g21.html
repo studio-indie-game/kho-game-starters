@@ -1,0 +1,48 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Sút phạt đền</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
+/*@ {"title":"Sút phạt đền","scene":"garden"} */
+const W=L.pool();
+const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
+.ar{position:absolute;left:0;right:0;bottom:0;top:calc(clamp(40px,8vmin,64px) + 1.4vmin);overflow:hidden;border-radius:3vmin;background:linear-gradient(#5cbf3a 0 100%);touch-action:manipulation}
+.ar::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 10%,transparent 10% 20%)}
+.goalb{position:absolute;left:6%;right:6%;top:4%;height:40%;border:1.4vmin solid #fffaf2;border-bottom:none;border-radius:1.4vmin 1.4vmin 0 0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 2px,transparent 2px 18px),repeating-linear-gradient(-45deg,rgba(255,255,255,.18) 0 2px,transparent 2px 18px);background-color:#4aa52f}
+.goalb.net{animation:net .5s}@keyframes net{40%{transform:scale(1.03,1.05)}}
+.zn{position:absolute;bottom:6%;z-index:2;width:31%;display:grid;place-items:center}
+.zn button{width:94%;min-height:5.2em;border-radius:2vmin;background:#fffaf2;color:#2a2f7a;font-weight:900;font-size:clamp(15px,2.8vmin,24px);padding:.4em .5em;box-shadow:0 .8vmin 0 rgba(42,47,122,.25);line-height:1.15}
+.zn button.ok{background:#5cc84a;color:#fff}.zn button.no{background:#f0442c;color:#fff;opacity:.8}
+.kp{position:absolute;left:50%;top:3%;width:var(--kw);margin-left:calc(var(--kw)*-.5);transition:transform .45s cubic-bezier(.3,.9,.3,1);z-index:1;pointer-events:none}
+.kp svg{display:block;width:100%}
+.pk{position:absolute;left:50%;bottom:2%;width:min(46%,52vmin);transform:translateX(-50%);display:flex;align-items:center;gap:1.6vmin;background:rgba(255,255,255,.92);border-radius:2.4vmin;padding:1vmin 1.6vmin 1vmin 1vmin;z-index:2}
+.pk .pic{width:min(12vmin,16vw);aspect-ratio:1;flex:none;box-shadow:none;background:#fff3dc}
+.pk .q{font-weight:900;color:#2a2f7a;font-size:clamp(18px,3.6vmin,32px)}
+.ball{position:absolute;left:50%;bottom:24%;width:var(--bw);height:var(--bw);margin-left:calc(var(--bw)*-.5);z-index:4;will-change:transform}
+.ball svg{display:block;width:100%;height:100%}
+.me{position:absolute;left:calc(50% + var(--bw)*.7);bottom:18%;width:var(--lw);z-index:4;pointer-events:none}
+.me img{display:block;width:100%;position:relative}.me::before{content:"";position:absolute;left:16%;right:16%;bottom:-2.5%;height:8%;border-radius:50%;background:rgba(24,80,30,.28)}
+@media (orientation:landscape){.pk{left:3%;transform:none;width:min(40%,48vmin)}.ball{bottom:13%}.me{bottom:7%}}
+@media (orientation:portrait){.pk{width:90%}.goalb{top:3%;height:44%}.ball{bottom:20%}.me{bottom:15%}}
+`;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+const KEEP=`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="60" rx="30" ry="34" fill="#ffc531"/><ellipse cx="50" cy="66" rx="18" ry="20" fill="#ffe08a"/><circle cx="40" cy="44" r="5" fill="#2a2f7a"/><circle cx="60" cy="44" r="5" fill="#2a2f7a"/><path d="M42 56q8 6 16 0" stroke="#2a2f7a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="14" cy="50" r="11" fill="#21bcc0"/><circle cx="86" cy="50" r="11" fill="#21bcc0"/><path d="M22 54l10 4M78 54l-10 4" stroke="#ffc531" stroke-width="7" stroke-linecap="round"/></svg>`;
+const BALL=`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#fffaf2" stroke="#2a2f7a" stroke-width="2"/><path d="M20 11l7 5-3 8h-8l-3-8z" fill="#2a2f7a"/><path d="M20 11V3M27 16l7-3M24 24l4 7M16 24l-4 7M13 16l-7-3" stroke="#2a2f7a" stroke-width="2"/></svg>`;
+function qa(o,i){const other=L.pick(W.filter(w=>w!==o))||o;const A=w=>L.an(w.word);
+ if(i%2===0){const yes=Math.random()<.5,x=yes?o:other;const q='Is it '+A(x)+'?';const ok=yes?'Yes, it is.':"No, it isn't.";const opp=yes?"No, it isn't.":'Yes, it is.';const bad=yes?'Yes, it are.':'No, it not.';return{q,ok,opts:[ok,opp,bad]}}
+ const q="What's this?",ok="It's "+A(o)+'.';const wrongA=(/^[aeiou]/i.test(o.word)?'a ':'an ')+o.word;return{q,ok,opts:[ok,"It's "+A(other)+'.',L.pick(['It '+A(o)+'.',"It's "+wrongA+'.'])]}}
+let ar,goalb,kp,ball,zones=[],pk;
+function dims(){const h=ar.clientHeight,w=ar.clientWidth;ar.style.setProperty('--kw',Math.min(w*.1,h*.15)+'px');ar.style.setProperty('--bw',Math.min(w*.07,h*.1)+'px');ar.style.setProperty('--lw',Math.min(w*.12,h*.2)+'px')}
+L.game({title:'Sút phạt đền',scene:'garden',rounds:8,tags:['g Ngữ pháp','v Hỏi đáp'],
+ how:'Sư tử hỏi về bức hình. Chạm vào câu trả lời đúng trong khung thành để sút bóng. Trả lời đúng là vào lưới!',
+ setup(){const p=L.el('play');ar=L.el('ar','',p);goalb=L.el('goalb','',ar);for(let k=0;k<3;k++){const z=L.el('zn','',goalb);z.style.left=(1.5+k*32.8)+'%';zones.push(z)}
+  kp=L.el('kp',KEEP,goalb);ball=L.el('ball',BALL,ar);L.el('me','<img src="../img/lion/cheer.webp" alt="">',ar);pk=L.el('pk','',ar);dims();addEventListener('resize',dims)},
+ async round(i){const o=L.pick(W.filter(w=>w!==window._prev));window._prev=o;const Q=qa(o,i);const opts=L.shuffle(Q.opts);
+  pk.innerHTML='<div class="pic pop">'+L.art(o)+'</div><div class="q">'+Q.q+'</div>';kp.style.transform='';ball.style.transition='none';ball.style.transform='';ball.style.opacity=1;
+  L.say(Q.q,'wave',{show:'Chọn câu trả lời đúng!',voice:Q.q});
+  await new Promise(res=>{opts.forEach((t,k)=>{zones[k].innerHTML='';const b=document.createElement('button');b.className='pop';b.style.animationDelay=k*90+'ms';b.textContent=t;b._ok=t===Q.ok;zones[k].appendChild(b);
+   L.tap(b,async()=>{L.lock(true);const zr=zones[k].getBoundingClientRect(),br=ball.getBoundingClientRect();const dx=zr.left+zr.width/2-(br.left+br.width/2),dy=zr.top+zr.height*.3-(br.top+br.height/2);
+    const good=t===Q.ok;const kpr=kp.getBoundingClientRect(),kx=kpr.left+kpr.width/2;
+    const away=[0,1,2].filter(j=>j!==k);const dive=good?L.pick(away):k;const dz=zones[dive].getBoundingClientRect();kp.style.transform=`translate(${dz.left+dz.width/2-kx}px,${dz.top-kpr.top+dz.height*.05}px) rotate(${dive<1?-25:dive>1?25:0}deg)`;
+    L.sfx('whoosh');ball.style.transition='transform .55s cubic-bezier(.2,.7,.4,1)';ball.style.transform=`translate(${dx}px,${dy}px) scale(.6) rotate(540deg)`;await L.wait(560);
+    if(good){b.classList.add('ok');goalb.classList.remove('net');void goalb.offsetWidth;goalb.classList.add('net');L.hit(b);L.flash('GOAL!');L.say(Q.ok,'cheer',{keep:false});await L.wait(1800);L.lock(false);res()}
+    else{b.classList.add('no');L.miss(b);L.speak('Saved!');await L.wait(900);ball.style.transition='transform .4s';ball.style.transform='';kp.style.transform='';b.classList.add('off');L.lock(false)}})})})}
+});
+
+})();</script></body></html>

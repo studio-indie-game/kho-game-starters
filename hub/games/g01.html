@@ -1,0 +1,39 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Chũi nghe lời</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
+/*@ {"title":"Chũi nghe lời","scene":"garden"} */
+const W=L.pool();const order=L.shuffle(W);
+const css=`
+.field{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:2vmin;align-items:end;justify-items:center}
+@media (orientation:portrait){.field{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}}
+.hole{position:relative;width:min(100%,25vmin);aspect-ratio:1/1.05}
+.pit{position:absolute;left:4%;right:4%;bottom:4%;height:26%;border-radius:50%;background:#4a3a2a}
+.well{position:absolute;left:0;right:0;top:-30%;bottom:17%;overflow:hidden}
+.mole{position:absolute;left:12%;right:12%;bottom:0;aspect-ratio:1;transform:translateY(110%);transition:transform .32s cubic-bezier(.3,1.5,.5,1)}
+.mole.up{transform:translateY(4%)}
+.mole .pic{width:100%;height:100%;border-radius:26%}
+.mole .paws{position:absolute;left:-8%;right:-8%;bottom:-4%;height:20%;display:flex;justify-content:space-between}
+.mole .paws i{width:28%;height:100%;border-radius:50%;background:#a0673a}
+.lip{position:absolute;left:0;right:0;bottom:0;height:22%;border-radius:0 0 50% 50%/0 0 100% 100%;background:#6b4f33;clip-path:inset(45% 0 0 0)}
+.mound{position:absolute;left:-4%;right:-4%;bottom:-3%;height:16%;border-radius:50%;background:#7cc83e;z-index:-1}
+`;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+let holes=[];
+L.game({title:'Chũi nghe lời',scene:'garden',rounds:8,tags:['v Từ vựng','v Nghe'],
+ how:'Sư tử đọc một từ. Hình nào nhô lên đúng từ đó thì chạm vào thật nhanh nhé!',
+ setup(){const p=L.el('play');const f=L.el('field','',p);for(let i=0;i<6;i++){const h=L.el('hole','<div class="mound"></div><div class="pit"></div><div class="well"><div class="mole"><div class="pic"></div><div class="paws"><i></i><i></i></div></div></div><div class="lip"></div>',f);h.m=h.querySelector('.mole');holes.push(h)}},
+ async round(i){const t=order[i%order.length];let solved=false,shown=0;
+  L.say('Find '+(t.word.includes(' ')?'the ':'the ')+t.word+'!','wave',{show:t.word});
+  return new Promise(res=>{
+   const handlers=[];
+   holes.forEach(h=>{h.onpointerdown=e=>{if(!h.m.classList.contains('up')||solved)return;e.preventDefault();
+     if(h.w===t){solved=true;L.hit(h.m);L.speak(t.word);h.m.querySelector('.pic').animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:400});setTimeout(()=>{holes.forEach(x=>{x.m.classList.remove('up');clearTimeout(x.tm)});clearInterval(iv);setTimeout(res,500)},550)}
+     else{L.miss(h.m);clearTimeout(h.tm);h.tm=setTimeout(()=>h.m.classList.remove('up'),250)}}});
+   const pop=()=>{if(solved)return;const free=holes.filter(h=>!h.m.classList.contains('up'));if(!free.length)return;const h=L.pick(free);
+     const up=holes.filter(x=>x.m.classList.contains('up')).map(x=>x.w);const tUp=up.includes(t);
+     const w=(!tUp&&(shown%2===1||Math.random()<.45))?t:L.pick(W.filter(x=>x!==t&&!up.includes(x)))||t;
+     shown++;h.w=w;h.m.querySelector('.pic').innerHTML=L.art(w);h.m.classList.add('up');L.sfx('pop');
+     clearTimeout(h.tm);h.tm=setTimeout(()=>h.m.classList.remove('up'),w===t?2600:2000)};
+   pop();setTimeout(pop,450);const iv=setInterval(pop,950);
+  })}
+});
+
+})();</script></body></html>

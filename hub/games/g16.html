@@ -1,0 +1,66 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Rắn săn chữ</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
+/*@ {"title":"Rắn săn chữ","scene":"garden"} */
+let W=L.pool({single:true,max:6,need:4}).filter(o=>/^[a-z]{3,6}$/.test(o.word));if(W.length<3)W=E.words({single:true}).filter(o=>/^[a-z]{3,6}$/.test(o.word));
+const order=L.shuffle(W);
+const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vmin;padding-top:calc(clamp(40px,8vmin,64px) + 1vmin)}
+.goal{display:flex;align-items:center;gap:1.6vmin;background:#fffaf2;border-radius:999px;padding:.8vmin 2.2vmin .8vmin .8vmin;box-shadow:0 .7vmin 0 rgba(42,47,122,.2)}
+.goal .pic{width:min(9vmin,11vw);aspect-ratio:1;box-shadow:none;background:#fff3dc;border-radius:50%}
+.slots{display:flex;gap:.8vmin}
+.sl{width:min(6.4vmin,8vw);height:min(7.4vmin,9vw);border-radius:1.4vmin;background:#ece7ff;display:grid;place-items:center;font-weight:900;font-size:min(5vmin,6vw);color:#2a2f7a;text-transform:lowercase}
+.sl.f{background:#ffc531;animation:popin .4s cubic-bezier(.3,1.7,.5,1)}
+.sl.next{box-shadow:inset 0 0 0 .5vmin #ff7a1f}
+.board{position:relative;width:var(--bw);height:var(--bh);border-radius:2.4vmin;background:#9fdc55;background-image:linear-gradient(45deg,#93d24a 25%,transparent 25% 75%,#93d24a 75%),linear-gradient(45deg,#93d24a 25%,transparent 25% 75%,#93d24a 75%);background-size:calc(var(--c)*2) calc(var(--c)*2);background-position:0 0,var(--c) var(--c);box-shadow:0 1vmin 0 #6fae33;touch-action:none;overflow:hidden;flex:none}
+.sg{position:absolute;left:0;top:0;width:var(--c);height:var(--c);will-change:transform;transition:transform var(--t) linear}
+.sg.nt{transition:none}
+.sg i{position:absolute;inset:8%;border-radius:34%;background:#ffb21f;box-shadow:inset 0 -.5vmin 0 #e8890e}
+.sg:nth-child(even) i{background:#ff9a3c;box-shadow:inset 0 -.5vmin 0 #e0701c}
+.sg.hd{z-index:5}
+.sg.hd i{inset:-12%;border-radius:50%;background:#ff7a1f;box-shadow:none;overflow:hidden}
+.sg.hd i img{position:absolute;width:160%;left:-30%;top:-17%}
+.lt{position:absolute;left:0;top:0;width:var(--c);height:var(--c);display:grid;place-items:center;z-index:3}
+.lt b{width:86%;height:86%;border-radius:30%;background:#fffaf2;display:grid;place-items:center;font-weight:900;font-size:calc(var(--c)*.6);color:#2a2f7a;box-shadow:0 .5vmin 0 rgba(42,47,122,.25);animation:popin .4s cubic-bezier(.3,1.7,.5,1) backwards}
+.lt.gone b{animation:eat .3s forwards}
+@keyframes eat{to{transform:scale(0);opacity:0}}
+.lt.bad b{background:#f0442c;color:#fff}
+.tip{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);background:rgba(42,47,122,.6);color:#fff;font-weight:900;padding:.4em 1em;border-radius:999px;font-size:clamp(15px,2.8vmin,24px);pointer-events:none;white-space:nowrap;z-index:9}
+`;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+let wr,board,goalEl,C=8,R=8,cell=40,snake=[],dir=[1,0],nd=[1,0],tiles=[],timer=null,step=240,tip,onEat=null;
+const DIRS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+function dims(){const p=wr.parentNode.getBoundingClientRect();const availH=p.height-Math.max(54,L.vmin()*11)-L.vmin()*15,availW=p.width;const land=availW>availH;C=land?12:9;R=land?7:10;cell=Math.floor(Math.min(availW/C,availH/R));board.style.setProperty('--c',cell+'px');board.style.setProperty('--bw',cell*C+'px');board.style.setProperty('--bh',cell*R+'px')}
+let paused=true;
+function setDir(d){if(!paused&&d[0]===-dir[0]&&d[1]===-dir[1])return;nd=d;if(paused){dir=d;paused=false}if(tip){tip.remove();tip=null}}
+function pos(el,x,y){el.style.transform=`translate(${x*cell}px,${y*cell}px)`}
+function draw(wrapList){snake.forEach((s,k)=>{s.el.classList.toggle('nt',!!(wrapList&&wrapList[k]));pos(s.el,s.x,s.y)})}
+function free(){const busy=new Set([...snake.map(s=>s.x+','+s.y),...tiles.map(t=>t.x+','+t.y)]);const hd=snake[0];let c;for(let k=0;k<200;k++){const x=Math.floor(Math.random()*C),y=Math.floor(Math.random()*R);if(busy.has(x+','+y))continue;if(Math.abs(x-hd.x)+Math.abs(y-hd.y)<3)continue;if((dir[0]&&y===hd.y&&Math.sign(x-hd.x)===dir[0])||(dir[1]&&x===hd.x&&Math.sign(y-hd.y)===dir[1]))continue;c=[x,y];break}return c||[0,0]}
+function addTile(ch){const[x,y]=free();const el=L.el('lt','<b>'+ch+'</b>',board);pos(el,x,y);const t={x,y,ch,el};tiles.push(t);return t}
+function grow(){const t=snake[snake.length-1];const el=L.el('sg','<i></i>',board);board.insertBefore(el,snake[0].el);snake.push({x:t.x,y:t.y,el});pos(el,t.x,t.y)}
+function tick(){if(paused)return;dir=nd;const hd=snake[0];let x=hd.x+dir[0],y=hd.y+dir[1];const wrapped=x<0||y<0||x>=C||y>=R;x=(x+C)%C;y=(y+R)%R;
+ window._sn=null;const old=snake.map(s=>[s.x,s.y]);const wl=[wrapped];for(let k=snake.length-1;k>0;k--){snake[k].x=old[k-1][0];snake[k].y=old[k-1][1];wl[k]=Math.abs(old[k][0]-old[k-1][0])+Math.abs(old[k][1]-old[k-1][1])>1}
+ hd.x=x;hd.y=y;draw(wl);hd.el.querySelector('i').style.transform=`rotate(${dir[0]<0?-8:dir[0]>0?8:0}deg)`;
+ const t=tiles.find(t=>t.x===x&&t.y===y);if(t&&onEat)onEat(t);window._sn={hx:x,hy:y,dir,C,R,tiles:tiles.map(t=>({x:t.x,y:t.y,ch:t.ch}))}}
+L.game({title:'Rắn săn chữ',scene:'garden',rounds:5,tags:['v Từ vựng','v Đánh vần'],
+ how:'Vuốt hoặc chạm để rắn sư tử đổi hướng. Ăn các chữ cái theo đúng thứ tự để ghép thành từ. Đi qua mép bảng sẽ sang phía bên kia.',
+ setup(){const p=L.el('play');wr=L.el('wrap','',p);goalEl=L.el('goal','',wr);board=L.el('board','',wr);dims();
+  for(let k=0;k<3;k++){const el=L.el('sg'+(k?'':' hd'),k?'<i></i>':'<i><img src="../img/lion/happy.webp" alt=""></i>',board);snake.push({x:3-k,y:Math.floor(R/2),el})}draw();
+  addEventListener('resize',()=>{dims();draw();tiles.forEach(t=>pos(t.el,Math.min(t.x,C-1),Math.min(t.y,R-1)))});
+  addEventListener('keydown',e=>{if(DIRS[e.key]){e.preventDefault();setDir(DIRS[e.key])}});
+  let sx=null,sy=null,moved=false;
+  board.addEventListener('pointerdown',e=>{e.preventDefault();sx=e.clientX;sy=e.clientY;moved=false});
+  board.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>28){setDir(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]);moved=true;sx=null}});
+  board.addEventListener('pointerup',e=>{if(sx!=null&&!moved){const r=board.getBoundingClientRect(),hd=snake[0];const dx=(e.clientX-r.left)/cell-hd.x-.5,dy=(e.clientY-r.top)/cell-hd.y-.5;
+   const opts=Math.abs(dx)>Math.abs(dy)?[[Math.sign(dx),0],[0,Math.sign(dy)||1]]:[[0,Math.sign(dy)],[Math.sign(dx)||1,0]];for(const d of opts){if(!(d[0]===-dir[0]&&d[1]===-dir[1])&&(d[0]||d[1])){setDir(d);break}}}sx=null});
+  },
+ async round(i){const o=order[i%order.length];const w=o.word;window._word=w;let k=0;
+  goalEl.innerHTML='<div class="pic">'+L.art(o)+'</div><div class="slots">'+[...w].map(()=>'<span class="sl"></span>').join('')+'</div>';const sl=goalEl.querySelectorAll('.sl');sl[0].classList.add('next');
+  tiles.forEach(t=>t.el.remove());tiles=[];[...w].forEach(c=>addTile(c));const dec=L.shuffle([...'abcdefghijklmnoprstuwy'].filter(c=>!w.includes(c))).slice(0,i<2?2:3);dec.forEach(c=>addTile(c));
+  paused=true;if(!tip&&i<2)tip=L.el('tip','Vuốt hoặc chạm để rắn chạy',board);
+  L.say('Spell '+w+'!','wave',{show:w,voice:w});step=i<2?300:i<4?260:230;board.style.setProperty('--t',step+'ms');
+  clearInterval(timer);timer=setInterval(tick,step);const hd0=snake[0];window._sn={hx:hd0.x,hy:hd0.y,dir,C,R,tiles:tiles.map(t=>({x:t.x,y:t.y,ch:t.ch}))};
+  await new Promise(res=>{onEat=t=>{if(t.ch===w[k]){L.sfx('coin');sl[k].textContent=t.ch;sl[k].classList.remove('next');sl[k].classList.add('f');k++;if(sl[k])sl[k].classList.add('next');tiles=tiles.filter(x=>x!==t);t.el.classList.add('gone');setTimeout(()=>t.el.remove(),320);grow();L.speak(t.ch);
+     if(k===w.length){onEat=null;clearInterval(timer);timer=null;L.hit(goalEl);setTimeout(()=>{L.say(w,'cheer',{keep:false});setTimeout(res,1500)},300)}}
+    else{L.miss(t.el);t.el.classList.add('bad');tiles=tiles.filter(x=>x!==t);setTimeout(()=>{t.el.remove();addTile(t.ch)},420);L.say(w[k]+'!','think',{show:'Tìm chữ '+w[k],voice:'Find '+w[k]})}}})}
+});
+
+})();</script></body></html>

@@ -1,0 +1,37 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đố vui sân khấu</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
+/*@ {"title":"Đố vui sân khấu","scene":"studio"} */
+const W=L.pool();
+const css=`
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6vmin}
+.scr{width:min(30vmin,34vw);aspect-ratio:1;border-radius:26px;background:#2a2f7a;padding:1.4vmin;box-shadow:0 0 0 1vmin #ffc531,0 1.6vmin 0 1vmin #d49b10}
+.scr .pic{width:100%;height:100%;border-radius:18px;box-shadow:none}
+.q{font-weight:900;color:#fff;font-size:min(3.6vmin,22px);background:rgba(42,47,122,.45);padding:.35em 1em;border-radius:999px}
+.ansl{display:flex;flex-direction:column;gap:1.6vmin;width:min(92%,70vmin)}
+.an{display:flex;align-items:center;gap:1em;background:#2a2f7a;color:#fff;border-radius:999px;padding:.5em .9em .5em .5em;font-weight:900;font-size:min(4.2vmin,28px);text-align:left;box-shadow:0 .8vmin 0 #1b1f5a;transition:background .2s,transform .1s}
+.an i{font-style:normal;flex:none;width:1.7em;height:1.7em;border-radius:50%;background:#ffc531;color:#2a2f7a;display:grid;place-items:center}
+.an:active{transform:translateY(.6vmin)}
+.an.ok{background:#5cc84a;box-shadow:0 .8vmin 0 #3a9a2c}.an.no{background:#f0442c;box-shadow:0 .8vmin 0 #b8301d;opacity:.8}
+`;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+const RULES=[
+ [/\bIt's (an?) /,(m,a)=>"It's "+(a==='a'?'an':'a')+' '],
+ [/\bIt's /,()=>'It '],[/\bThis is\b/,()=>'This are'],[/\bThis is my\b/,()=>'This my'],[/\bYes, it is\b/,()=>'Yes, it are'],[/\bYes, he is\b/,()=>'Yes, he are'],
+ [/\bI've got\b/,()=>'I has got'],[/\bI like\b/,()=>'I likes'],[/\bDo you\b/,()=>'Does you'],[/\bYes, I do\b/,()=>'Yes, I does'],[/^Is it\b/,()=>'Are it'],[/^Is this\b/,()=>'Are this'],
+ [/\bWho's\b/,()=>'Who'],[/\bHe's\b/,()=>'He are'],[/\bShe's\b/,()=>'She are'],[/\b(a|an) (\w)/,(m,a,c)=>(a==='a'?'an ':'a ')+c],[/\bis\b/,()=>'are'],[/\bam\b/,()=>'is']
+];
+function wrongs(s,o){const out=new Set();for(const[re,f]of L.shuffle(RULES)){if(re.test(s)){const t=s.replace(re,f);if(t!==s)out.add(t)}if(out.size>=2)break}
+ if(out.size<2){const other=L.pick(W.filter(x=>x!==o));if(other)out.add(s.replace(o.word,other.word))}
+ if(out.size<2)out.add(s.replace(/\.$/,'').split(' ').reverse().join(' ')+'.');return[...out].slice(0,2)}
+let P;
+L.game({title:'Đố vui sân khấu',scene:'studio',rounds:8,tags:['g Ngữ pháp','v Đọc hiểu'],
+ how:'Sư tử là người dẫn chương trình. Nhìn hình rồi chọn câu viết đúng ngữ pháp và đúng với hình.',
+ setup(){P=L.el('play')},
+ async round(i){const o=L.pick(W),s=L.sentence(o,i);const opts=L.shuffle([s,...wrongs(s,o)]);
+  const wr=L.el('wrap','',P);L.el('scr pop','<div class="pic">'+L.art(o)+'</div>',wr);L.el('q','Câu nào đúng?',wr);const al=L.el('ansl','',wr);
+  L.say('Which sentence is right?','wave',{show:'Câu nào đúng?'});
+  return new Promise(res=>{opts.forEach((t,k)=>{const b=L.el('an pop','<i>'+'ABC'[k]+'</i><span>'+t+'</span>',al);b.style.animationDelay=k*90+'ms';b._ok=t===s;L.tap(b,async()=>{
+    if(t===s){L.lock(true);b.classList.add('ok');L.hit(b);L.say(s,'cheer',{keep:false});await L.wait(Math.max(1700,s.length*75));wr.remove();L.lock(false);res()}
+    else{b.classList.add('no');L.miss(b);b.classList.add('off')}})})})}
+});
+
+})();</script></body></html>
