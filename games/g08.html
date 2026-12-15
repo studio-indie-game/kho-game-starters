@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ếch nhảy lá sen</title>
+<meta name="claude:search" content="A listening game for young English learners where a little frog in a scarf hops across a river on lily pads. A duck says a word such as Jump to the hat, and the player taps the lily pad with that picture; later rounds use sound pairs like cat and hat or box and fox. The river is drawn in bright cartoon style with ripples, reeds, dragonflies, fish shadows, fireflies for a jar and a frog family waiting on the far bank.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600;1,700&family=Patrick+Hand&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/engine.css">
+<style>
+:root{--bgA:#c9f3ec;--bgB:#9fdccf;--bgC:#effcf8;--glow:230,255,246}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+#scene [data-pad]{cursor:pointer}
+.trk{width:100%;max-width:660px;height:auto;display:block}
+.fidle{transform-box:fill-box;transform-origin:50% 100%;animation:kidbob 2.4s ease-in-out infinite}
+.fe{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+.thr{transform-box:fill-box;transform-origin:50% 20%;animation:thr 1.7s ease-in-out infinite}
+.stail{transform-box:fill-box;transform-origin:0 0;animation:stail 1.1s ease-in-out infinite alternate}
+.legsO{display:none}
+.air .legsO{display:inline}
+.air .legs{display:none}
+.pbob{animation:pbob 3.2s ease-in-out infinite}
+.picb{animation:picb 2.6s ease-in-out infinite}
+.rip{animation:rip 5.5s ease-in-out infinite}
+.tw{transform-box:fill-box;transform-origin:center;animation:tw 2.8s ease-in-out infinite}
+.ring8{transform-box:fill-box;transform-origin:center;animation:ring8 .8s ease-out forwards}
+.hglow{animation:hglow 1s ease-in-out infinite}
+.glow8{transform-box:fill-box;transform-origin:center;animation:glow8 1.3s ease-in-out infinite}
+.dfly{animation:dfly 11s ease-in-out infinite}
+.dw{transform-box:fill-box;transform-origin:50% 100%;animation:dw .09s linear infinite alternate}
+.rsw{transform-box:fill-box;transform-origin:50% 100%;animation:sway 3.8s ease-in-out infinite}
+.bpop{transform-box:fill-box;transform-origin:50% 100%;animation:land .55s cubic-bezier(.3,1.5,.5,1)}
+.jarb{transform-box:fill-box;transform-origin:50% 100%}
+.jarb.pop{animation:jig .5s cubic-bezier(.3,1.6,.5,1)}
+.fam{transform-box:fill-box;transform-origin:50% 100%}
+.fam.famhop{animation:kidhop .6s ease-out 3}
+.fam.famwave{animation:kidhop .5s ease-out 1}
+.turt{transform-box:fill-box;transform-origin:50% 100%;animation:kidbob 3.4s ease-in-out infinite}
+@keyframes thr{50%{transform:scale(1.12,1.2)}}
+@keyframes stail{from{transform:rotate(-10deg)}to{transform:rotate(14deg)}}
+@keyframes pbob{50%{transform:translateY(2.5px)}}
+@keyframes picb{50%{transform:translateY(-3px)}}
+@keyframes rip{0%{transform:translateX(0);opacity:0}35%{opacity:.85}100%{transform:translateX(28px);opacity:0}}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.3)}50%{opacity:.95;transform:scale(1)}}
+@keyframes ring8{from{transform:scale(.4);opacity:.95}to{transform:scale(1.9);opacity:0}}
+@keyframes hglow{50%{opacity:.25}}
+@keyframes glow8{50%{transform:scale(1.35);opacity:.45}}
+@keyframes dfly{0%,100%{transform:translate(0,0)}18%,30%{transform:translate(34px,-16px)}48%,58%{transform:translate(70px,8px)}76%,86%{transform:translate(24px,22px)}}
+@keyframes dw{to{transform:scaleY(.35)}}
+@keyframes jig{30%{transform:scale(1.25,.8)}60%{transform:scale(.9,1.12) translateY(-6%)}}
+</style>
+<style id="v7calm">/* v7: large looping scenery made still so the game stays smooth on iPad */.rsw,.rip{animation:none!important}</style></head>
+<body>
+<div class="skybg" id="skybg"></div>
+<canvas id="fx"></canvas>
+<header class="top">
+  <button class="ib press" id="back" aria-label="Về menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1>Ếch nhảy lá sen</h1>
+  <button class="ib press" id="txt" aria-label="Ẩn hoặc hiện chữ tiếng Anh" aria-pressed="true">Aa</button>
+  <button class="ib press" id="snd" aria-label="Bật hoặc tắt âm hiệu ứng" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></svg></button>
+</header>
+<main>
+<section class="screen" id="game">
+  <div class="hud"><div class="avatar"></div><div class="bubble"><span class="txt"></span><span class="listen"><i></i><i></i><i></i><i></i></span></div><button class="ear press" aria-label="Nghe lại"></button></div>
+  <div class="meter"></div>
+  <div class="stage" id="stage" style="--ar:1.7333">
+    <svg id="scene" data-wc viewBox="0 0 520 300" aria-label="Màn chơi: dòng sông và lá sen"></svg>
+    <div class="layer" id="layer"></div>
+    <div class="flash"></div>
+    <div class="start"><div class="sc"><div class="who" data-k="mouse"></div><p>Giúp ếch con nhảy qua sông về với gia đình! Nghe bạn vịt nói tiếng Anh, rồi chạm vào lá sen có hình đúng.</p><button class="play" aria-label="Bắt đầu"><svg viewBox="0 0 24 24"><path d="M6 3.5l14 8.5-14 8.5z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button><b>Bắt đầu</b></div></div>
+  </div>
+  <div class="tray" id="ctl"></div>
+</section>
+</main>
+<div id="end" hidden><div class="endcard"><div class="badge"></div><h3></h3><p></p><div class="stars3"></div><div class="row"><button class="btn green" id="again">Chơi lại</button><button class="btn ghosty" id="toMenu">Về menu</button></div></div></div>
+<script src="../shared/engine.js"></script>
+<script>
+{
+const {$,$$,ART,SFX,say,say0,meter,oops,cheer,flash,burst,ending,init,wait,pick,shuffle,st,shine,OL,note,noise}=E;
+const NS='http://www.w3.org/2000/svg';
+const W=520,H=300,ROW=100,STEPS=10;
+const rowY=k=>240-k*ROW;
+const BANK=rowY(11);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=t=>t<0?0:t>1?1:t;
+const easeIO=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const backOut=t=>{const c=1.6;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
+const R=(a,b)=>a+Math.random()*(b-a);
+const stage=$('#stage'),scene=$('#scene');
+function svgEl(tag,attrs={},html){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e}
+function tween(ms,fn,ease){return new Promise(res=>{const t0=performance.now(),d=E.RM?0:ms;const step=()=>{const t=d?clamp((performance.now()-t0)/d):1;fn(ease?ease(t):t);if(t<1)requestAnimationFrame(step);else res()};requestAnimationFrame(step)})}
+
+/* ---------- art ---------- */
+function frogG(o={}){const c=o.c||'#5cc95a',d=o.d||'#3a9a48',b=o.b||'#e4f7a6';
+ let s=`<g class="fidle"><g class="legs"><ellipse cx="-19" cy="-8" rx="10" ry="8" fill="${c}" ${st(2.5)}/><ellipse cx="19" cy="-8" rx="10" ry="8" fill="${c}" ${st(2.5)}/><ellipse cx="-25" cy="-1.5" rx="9" ry="3.6" fill="${d}" ${st(2.2)}/><ellipse cx="25" cy="-1.5" rx="9" ry="3.6" fill="${d}" ${st(2.2)}/></g>`;
+ s+=`<g class="legsO"><path d="M-13 -9L-23 9M13 -9L23 9" stroke="${OL}" stroke-width="10" stroke-linecap="round"/><path d="M-13 -9L-23 9M13 -9L23 9" stroke="${c}" stroke-width="5.5" stroke-linecap="round"/><ellipse cx="-25" cy="11" rx="7" ry="3.4" fill="${d}" ${st(2)}/><ellipse cx="25" cy="11" rx="7" ry="3.4" fill="${d}" ${st(2)}/></g>`;
+ s+=`<ellipse cx="0" cy="-17" rx="22" ry="17" fill="${c}" ${st(3)}/><ellipse class="thr" cx="0" cy="-9" rx="12" ry="7" fill="${b}"/>`;
+ s+=`<ellipse cx="-8" cy="-2" rx="6" ry="3.4" fill="${c}" ${st(2.2)}/><ellipse cx="8" cy="-2" rx="6" ry="3.4" fill="${c}" ${st(2.2)}/>`;
+ if(o.scarf)s+=`<g class="stail"><path d="M9 -9L24 -3L20 6L7 -2Z" fill="#ff6b57" ${st(2.2)}/><path d="M15 -5.5l-2.5 6" stroke="#ffd93d" stroke-width="2.4" stroke-linecap="round"/></g><path d="M-19 -14Q0 -6 19 -14L19 -8Q0 1 -19 -8Z" fill="#ff6b57" ${st(2.2)}/><path d="M-11 -10.5v4M-3 -8.5v4M5 -8.5v4M13 -10.5v4" stroke="#ffd93d" stroke-width="2.4" stroke-linecap="round"/>`;
+ if(o.tie)s+=`<path d="M0 -10l-8 -5v10zM0 -10l8 -5v10z" fill="#2f80ed" ${st(2)}/><circle cx="0" cy="-10" r="2.6" fill="#2f80ed" ${st(1.8)}/>`;
+ s+=`<circle cx="-11" cy="-33" r="10" fill="${c}" ${st(3)}/><circle cx="11" cy="-33" r="10" fill="${c}" ${st(3)}/>`;
+ s+=`<g class="fe"><circle cx="-11" cy="-33" r="7" fill="#fff"/><circle cx="11" cy="-33" r="7" fill="#fff"/><circle cx="-9.8" cy="-32" r="4" fill="${OL}"/><circle cx="12.2" cy="-32" r="4" fill="${OL}"/><circle cx="-8.4" cy="-33.8" r="1.5" fill="#fff"/><circle cx="13.6" cy="-33.8" r="1.5" fill="#fff"/></g>`;
+ s+=`<path d="M-8 -22Q0 -15 8 -22" fill="none" ${st(2.2)}/><circle cx="-15" cy="-20" r="3.3" fill="#ff8fab" opacity=".7"/><circle cx="15" cy="-20" r="3.3" fill="#ff8fab" opacity=".7"/>${shine(-14,-38,2.4,3.4,-20)}`;
+ if(o.hat)s+=`<ellipse cx="0" cy="-41" rx="15" ry="3.6" fill="#f3c969" ${st(2)}/><path d="M-9 -42l2 -9h14l2 9z" fill="#f3c969" ${st(2)}/><path d="M-8 -45h16" stroke="#ff6b57" stroke-width="2.6"/>`;
+ if(o.flower)s+=`<g transform="translate(14 -43)"><circle cx="0" cy="-4" r="3.6" fill="#ff8fab" ${st(1.4)}/><circle cx="4" cy="0" r="3.6" fill="#ff8fab" ${st(1.4)}/><circle cx="0" cy="4" r="3.6" fill="#ff8fab" ${st(1.4)}/><circle cx="-4" cy="0" r="3.6" fill="#ff8fab" ${st(1.4)}/><circle r="2.6" fill="#ffd93d" ${st(1.2)}/></g>`;
+ if(o.bow)s+=`<g transform="translate(-13 -43)"><path d="M0 0l-6 -4v8zM0 0l6 -4v8z" fill="#2f80ed" ${st(1.6)}/><circle r="2" fill="#2f80ed" ${st(1.4)}/></g>`;
+ return s+'</g>'}
+const PIC={
+ hat:`<ellipse cx="50" cy="70" rx="40" ry="12" fill="#2f80ed" ${st()}/><path d="M28 70C28 42 34 28 50 28S72 42 72 70Z" fill="#2f80ed" ${st()}/><path d="M28.6 60Q50 67 71.4 60L71 51Q50 58 29 51Z" fill="#ff6b57" ${st(2.2)}/><circle cx="64" cy="57" r="5" fill="#ffd93d" ${st(2)}/><path d="M10 70A40 12 0 0 0 90 70Q50 80 10 70Z" fill="#2f80ed" ${st()}/>${shine(38,40,4,8,20)}`,
+ dog:`<path d="M28 92c-4-22 6-36 22-36s26 14 22 36z" fill="#c8874a" ${st()}/><ellipse cx="50" cy="80" rx="11" ry="10" fill="#f0d2a8"/><ellipse cx="38" cy="92" rx="8" ry="4.5" fill="#c8874a" ${st(2.5)}/><ellipse cx="62" cy="92" rx="8" ry="4.5" fill="#c8874a" ${st(2.5)}/><path d="M34 60q16 8 32 0" fill="none" stroke="#ef4444" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="65" r="4" fill="#ffd93d" ${st(1.8)}/><circle cx="50" cy="40" r="22" fill="#c8874a" ${st()}/><ellipse cx="58" cy="34" rx="7" ry="6" fill="#8a5a2b" opacity=".55"/><ellipse cx="28" cy="44" rx="8" ry="16" fill="#8a5a2b" ${st(2.5)} transform="rotate(18 28 44)"/><ellipse cx="72" cy="44" rx="8" ry="16" fill="#8a5a2b" ${st(2.5)} transform="rotate(-18 72 44)"/><ellipse cx="50" cy="51" rx="11" ry="8" fill="#f0d2a8" ${st(2)}/><ellipse cx="50" cy="46.5" rx="4.6" ry="3.2" fill="${OL}"/><path d="M50 50v3M45 55q5 3 10 0" fill="none" ${st(2)}/><path d="M48 56q2 6 5 0z" fill="#ff7aa2" ${st(1.4)}/><circle cx="42" cy="37" r="3.5" fill="${OL}"/><circle cx="58" cy="37" r="3.5" fill="${OL}"/><circle cx="43.2" cy="35.8" r="1.3" fill="#fff"/><circle cx="59.2" cy="35.8" r="1.3" fill="#fff"/>`,
+ frog:`<g transform="translate(50 90) scale(1.45)">${frogG({c:'#7bd65e',d:'#4caa3e'})}</g>`,
+ ten:`<path d="M20 34L36 22H46V80H32V42L24 46Z" fill="#ff9f1c" ${st(3.5)}/><path d="M68 20c12 0 20 13 20 31s-8 31-20 31-20-13-20-31 8-31 20-31zM68 34c-4 0-6 8-6 17s2 17 6 17 6-8 6-17-2-17-6-17z" fill="#ff9f1c" fill-rule="evenodd" ${st(3.5)}/>${shine(57,36,3,7,10)}<path d="M36 28v8" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>`,
+ pen:`<g transform="rotate(-38 50 52)"><rect x="42" y="12" width="16" height="58" rx="5" fill="#8a5cf6" ${st()}/><rect x="42" y="12" width="16" height="14" rx="5" fill="#6a3fd0" ${st(2.5)}/><rect x="56" y="16" width="5" height="26" rx="2.5" fill="#d7d7e6" ${st(2)}/><path d="M42 68H58L50 90Z" fill="#ffe3b0" ${st(2.5)}/><path d="M47.6 83.5H52.4L50 90Z" fill="${OL}"/><path d="M46 30v32" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/></g>`,
+ box:`<path d="M18 44L40 32L84 40L62 52Z" fill="#e8b97f" ${st()}/><path d="M18 44L62 52V90L18 82Z" fill="#d9a066" ${st()}/><path d="M62 52L84 40V76L62 90Z" fill="#b97f45" ${st()}/><path d="M40 48L62 36" stroke="#fff3c4" stroke-width="6"/><path d="M40 48V86" stroke="#fff3c4" stroke-width="6"/><path d="M18 44L62 52V90L18 82Z M62 52L84 40" fill="none" ${st(3)}/><path d="M26 58l8 1.5" stroke="#8a5a2b" stroke-width="2.4" stroke-linecap="round"/>`,
+ fox:`<path d="M66 88c20 2 28-14 20-30-4 10-12 14-20 14z" fill="#ff8a1c" ${st()}/><path d="M80 66c6-2 8-6 6-8-2 6-8 8-12 8z" fill="#fff"/><path d="M30 92c-4-20 6-34 20-34s24 14 20 34z" fill="#ff8a1c" ${st()}/><path d="M42 92c-2-12 2-22 8-24 6 2 10 12 8 24z" fill="#fff"/><path d="M27 34L23 8L45 25Z" fill="#ff8a1c" ${st()}/><path d="M73 34L77 8L55 25Z" fill="#ff8a1c" ${st()}/><path d="M29 28L27 15L38 24Z" fill="${OL}" opacity=".75"/><path d="M71 28L73 15L62 24Z" fill="${OL}" opacity=".75"/><path d="M24 34Q50 18 76 34Q78 52 50 70Q22 52 24 34Z" fill="#ff8a1c" ${st()}/><path d="M28 44Q40 46 50 68Q30 58 28 44ZM72 44Q60 46 50 68Q70 58 72 44Z" fill="#fff"/><ellipse cx="50" cy="66" rx="4.4" ry="3.2" fill="${OL}"/><circle cx="40" cy="40" r="3.5" fill="${OL}"/><circle cx="60" cy="40" r="3.5" fill="${OL}"/><circle cx="41.2" cy="38.8" r="1.3" fill="#fff"/><circle cx="61.2" cy="38.8" r="1.3" fill="#fff"/>${shine(38,28,3,6,60)}`,
+ bed:`<rect x="10" y="34" width="13" height="56" rx="5" fill="#a86a32" ${st()}/><rect x="80" y="52" width="11" height="38" rx="4" fill="#a86a32" ${st()}/><rect x="18" y="58" width="68" height="16" rx="5" fill="#fff" ${st(2.5)}/><ellipse cx="32" cy="54" rx="11" ry="7" fill="#fff" ${st(2.5)}/><path d="M40 54Q62 48 86 55V74H40Z" fill="#2f80ed" ${st(2.5)}/><g fill="#ffd93d"><circle cx="52" cy="62" r="2.6"/><circle cx="64" cy="66" r="2.6"/><circle cx="76" cy="61" r="2.6"/><circle cx="58" cy="70" r="2"/></g><path d="M20 74V90M84 74V90" ${st(3.5)}/><circle cx="16.5" cy="40" r="3" fill="#ffd93d" ${st(1.6)}/>`,
+ red:`<path d="M50 16c6 0 8 9 13 8s12-5 14 2-6 9-3 13 13 6 9 13-13 2-15 7 4 13-3 16-11-6-15-3-6 11-13 9-4-11-8-14-13 2-15-5 9-9 6-14-13-6-10-12 11-2 14-6-2-12 4-14 10 4 13 3 4-12 11-13z" fill="#ef4444" ${st()}/><circle cx="84" cy="28" r="5" fill="#ef4444" ${st(2.5)}/><circle cx="16" cy="74" r="4" fill="#ef4444" ${st(2.5)}/><circle cx="82" cy="78" r="3" fill="#ef4444" ${st(2)}/>${shine(40,40,5,9,30)}`
+};
+const pic=k=>PIC[k]||ART[k];
+const BUD=`<path d="M0 6q2 -6 0 -9" stroke="#3a9a48" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M0 -3c-6 -4 -5 -12 0 -16 5 4 6 12 0 16z" fill="#ff9ec4" ${st(2)}/>`;
+const FLOWER=`<g class="bpop">${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-15" rx="4.5" ry="8" fill="#ffc2dc" ${st(1.6)} transform="rotate(${a} 0 -9)"/>`).join('')}<circle cx="0" cy="-9" r="4" fill="#ffd93d" ${st(1.6)}/></g>`;
+const FLY=`<circle class="glow8" r="11" fill="url(#g8glow)"/><ellipse cx="-2" cy="-5" rx="3.5" ry="6" fill="#fff" opacity=".85" ${st(1.2)} transform="rotate(-25 -2 -5)"/><ellipse cx="2" cy="-5" rx="3.5" ry="6" fill="#fff" opacity=".85" ${st(1.2)} transform="rotate(25 2 -5)"/><ellipse cx="0" cy="0" rx="3.4" ry="4.6" fill="#5b4a2e" ${st(1.4)}/><circle cx="0" cy="4" r="3.4" fill="#fff27a" ${st(1.2)}/><circle cx="0" cy="-4.6" r="2.4" fill="#4b3a2e"/>`;
+const DUCK=cls=>`<svg class="critter ${cls}" viewBox="0 0 120 152" aria-hidden="true"><ellipse cx="60" cy="148" rx="30" ry="4" fill="#000" opacity=".14"/><g class="bob"><ellipse cx="47" cy="145" rx="11" ry="5" fill="#ff9f1c" ${st(3)}/><ellipse cx="73" cy="145" rx="11" ry="5" fill="#ff9f1c" ${st(3)}/><path d="M30 140c-6-26 8-46 30-46s36 20 30 46c-2 6-58 6-60 0z" fill="#ffd93d" ${st(3)}/><ellipse cx="60" cy="124" rx="17" ry="14" fill="#fff1a8"/><g class="armL"><path d="M35 106q-18 8-12 28 12-4 16-20z" fill="#ffc400" ${st(3)}/></g><path d="M55 28q2-12 12-10-6 3-4 10" fill="#ffd93d" ${st(2.5)}/><circle cx="60" cy="62" r="34" fill="#ffd93d" ${st(3)}/><ellipse cx="68" cy="31" rx="20" ry="7" fill="#2f80ed" ${st(2.5)} transform="rotate(8 68 31)"/><circle cx="84" cy="27" r="5" fill="#ff6b57" ${st(2)}/>${shine(40,48,4,8,-30)}<g class="eyes"><ellipse cx="47" cy="58" rx="8" ry="9.5" fill="#fff" ${st(2.5)}/><ellipse cx="73" cy="58" rx="8" ry="9.5" fill="#fff" ${st(2.5)}/><circle cx="48" cy="60" r="5" fill="${OL}"/><circle cx="74" cy="60" r="5" fill="${OL}"/><circle cx="50" cy="57.5" r="1.9" fill="#fff"/><circle cx="76" cy="57.5" r="1.9" fill="#fff"/></g><circle cx="35" cy="76" r="6" fill="#ff8fab" opacity=".55"/><circle cx="85" cy="76" r="6" fill="#ff8fab" opacity=".55"/><g class="mouth"><path d="M48 82q12 10 24 0q-12 3-24 0z" fill="#e07f00" ${st(2.2)}/></g><path d="M44 76q16-9 32 0q-4 8-16 8t-16-8z" fill="#ff9f1c" ${st(2.5)}/><circle cx="54" cy="76" r="1.3" fill="${OL}"/><circle cx="66" cy="76" r="1.3" fill="${OL}"/><g class="armR"><path d="M85 106q18 8 12 28-12-4-16-20z" fill="#ffc400" ${st(3)}/></g></g></svg>`;
+ART.g08frog=`<g transform="translate(50 86) scale(1.45)">${frogG({scarf:1})}</g>`;
+
+function reeds(x,y,s=1,flip){const f=flip?-1:1;return `<g transform="translate(${x} ${y}) scale(${s*f} ${s})"><g class="rsw" style="animation-delay:${-R(0,3).toFixed(2)}s"><path d="M-6 0Q-10 -26 -18 -44M0 0Q0 -30 4 -56M6 0Q12 -22 20 -36" fill="none" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="M-6 0Q-10 -26 -18 -44M0 0Q0 -30 4 -56M6 0Q12 -22 20 -36" fill="none" stroke="#4fb35a" stroke-width="3.5" stroke-linecap="round"/><rect x="0" y="-62" width="8" height="18" rx="4" fill="#8a5a2b" ${st(2.2)} transform="rotate(4 4 -53)"/><path d="M-12 0Q-20 -14 -26 -18" fill="none" stroke="${OL}" stroke-width="6" stroke-linecap="round"/><path d="M-12 0Q-20 -14 -26 -18" fill="none" stroke="#7cd46a" stroke-width="2.8" stroke-linecap="round"/></g></g>`}
+const rock=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="20" ry="6" fill="#0b4f73" opacity=".2"/><path d="M-18 2c-2-12 8-18 18-18s20 6 18 18z" fill="#a9a9c4" ${st(2.5)}/><path d="M-8 -9q6-4 12-2" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".7"/></g>`;
+const leaf=(x,y,s=1,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0L14 9A24 10 0 1 0 2 10Z" fill="#6fd47a" ${st(2.2)}/><path d="M0 0L-16 -2M0 0L6 -8" stroke="#3fae57" stroke-width="1.6"/></g>`;
+const lotus=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${leaf(0,4,.8,10)}<g transform="translate(0 2)">${[-40,-15,15,40].map(a=>`<ellipse cx="0" cy="-10" rx="4.6" ry="9" fill="#ffc2dc" ${st(1.6)} transform="rotate(${a} 0 0)"/>`).join('')}<ellipse cx="0" cy="-9" rx="4.4" ry="9" fill="#ff9ec4" ${st(1.6)}/></g></g>`;
+const turtle=(x,y)=>`<g transform="translate(${x} ${y})">${rock(0,0,1.3)}<g transform="translate(2 -16)"><g class="turt"><ellipse cx="14" cy="-2" rx="6" ry="5" fill="#8fd16a" ${st(2.2)}/><circle cx="16" cy="-3" r="1.4" fill="${OL}"/><path d="M-14 0c0-12 6-16 13-16s13 4 13 16z" fill="#3fae57" ${st(2.5)}/><path d="M-6 -9l5 -3 5 3-5 4z" fill="#8fd16a" ${st(1.4)}/></g></g></g>`;
+function dragonfly(x,y,c,d){return `<g transform="translate(${x} ${y})"><g class="dfly" style="animation-delay:${d}s"><g opacity=".9"><g transform="rotate(-24 -3 -9)"><ellipse class="dw" cx="-3" cy="-9" rx="3.6" ry="10" fill="#e6fbff" stroke="${OL}" stroke-width="1.3"/></g><g transform="rotate(24 5 -9)"><ellipse class="dw" cx="5" cy="-9" rx="3.6" ry="10" fill="#e6fbff" stroke="${OL}" stroke-width="1.3"/></g></g><rect x="-20" y="-2.4" width="28" height="4.8" rx="2.4" fill="${c}" ${st(1.8)}/><circle cx="11" cy="0" r="5" fill="${c}" ${st(1.8)}/><circle cx="13" cy="-1.5" r="1.6" fill="${OL}"/></g></g>`}
+
+/* ---------- static scene ---------- */
+const SLOTS=[[12,42],[27,47],[20,31],[33,34],[13,54],[28,57],[21,45],[8,32],[35,50],[20,58]];
+function buildScene(){let bg='';
+ for(let i=0;i<14;i++)bg+=`<g transform="translate(${R(20,500).toFixed(0)} ${R(10,290).toFixed(0)})"><path class="tw" style="animation-delay:${-R(0,3).toFixed(2)}s" d="M0 -5L1.3 -1.3L5 0L1.3 1.3L0 5L-1.3 1.3L-5 0L-1.3 -1.3Z" fill="#fff"/></g>`;
+ [[70,30,-6],[175,38,-20],[268,46,-31]].forEach(([y,dur,dl])=>bg+=`<g transform="translate(0 ${y})"><g class="drift2" style="animation-duration:${dur}s;animation-delay:${dl}s"><path d="M0 0q14-9 30 0q-16 9-30 0zM30 0l9-7v14z" fill="#105a82" opacity=".26"/></g></g>`);
+ scene.innerHTML=`<defs><linearGradient id="g8w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#63d3f0"/><stop offset="1" stop-color="#2d9cd4"/></linearGradient><radialGradient id="g8glow"><stop offset="0" stop-color="#fffbc2" stop-opacity="1"/><stop offset=".5" stop-color="#fff27a" stop-opacity=".6"/><stop offset="1" stop-color="#fff27a" stop-opacity="0"/></radialGradient><clipPath id="g8clip" clipPathUnits="userSpaceOnUse"><rect id="g8cr" x="-60" y="-100" width="120" height="116"/></clipPath></defs>
+<rect id="g8water" width="520" height="300" fill="url(#g8w)"/><g id="g8bg" data-wc pointer-events="none">${bg}</g>
+<g id="g8world" data-wc><g id="g8deco" data-wc></g><g id="g8pads"></g><g id="g8top"></g></g>
+<g id="g8ov" pointer-events="none">${dragonfly(40,150,'#22c3c3',0)}${dragonfly(440,170,'#8a5cf6',-5)}<g transform="translate(468 8)"><g class="jarb" id="g8jar"><ellipse cx="21" cy="64" rx="22" ry="4" fill="#000" opacity=".15"/><path d="M6 10h30v4c6 4 8 10 8 18v20c0 8-6 12-12 12H10C4 64-2 60-2 52V32c0-8 2-14 8-18z" fill="#e3f6ff" fill-opacity=".6" ${st(2.5)}/><g id="g8dots"></g><path d="M3 30v20" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".85"/><rect x="3" y="2" width="36" height="10" rx="4" fill="#c0803f" ${st(2.5)}/><path d="M9 7h24" stroke="#e0a15a" stroke-width="2.4" stroke-linecap="round"/></g></g><g id="g8fly2"></g></g>`}
+
+/* ---------- world (per game) ---------- */
+let gen=0;const S={};const F={x:260,y:240,sx:1,sy:1,rot:0,gx:260,gy:240,shs:1,swim:false};
+let world,deco,pads,top,froot,fsq,fsh,tongue,swimR,clipR;
+function buildWorld(){world=$('#g8world');deco=$('#g8deco');pads=$('#g8pads');top=$('#g8top');let d='';
+ for(let k=-1;k<=12;k++)for(let i=0;i<7;i++){const x=R(10,480),y=rowY(k)-R(-10,90);d+=`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><path class="rip" style="animation-delay:${-R(0,5.5).toFixed(2)}s" d="M0 0q9-3.5 18 0" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/></g>`}
+ for(let k=1;k<=10;k++){const y=rowY(k);
+  const L=pick(['reed','rock','leaf','lotus','reed']),Rt=pick(['reed','leaf','lotus','rock','reed']);
+  const put=(t,x,fl)=>t==='reed'?reeds(x,y+18,R(.8,1.05),fl):t==='rock'?rock(x,y+8,R(.8,1.1)):t==='leaf'?leaf(x,y+R(-30,10),R(.8,1.1),R(-30,30)):lotus(x,y-R(20,40),R(.8,1));
+  d+=k===4?turtle(36,y+6):put(L,R(22,40),0);d+=put(Rt,R(478,500),1);
+  d+=leaf(R(60,460),y-50+R(-8,8),R(.5,.7),R(0,360));}
+ // near bank
+ d+=`<path d="M-10 230Q60 216 130 226T260 224T390 228T530 222V320H-10Z" fill="#5fa84a"/><path d="M-10 224Q60 210 130 220T260 218T390 222T530 216V320H-10Z" fill="#8fd66a" ${st(3)}/><path d="M-10 262Q130 250 260 258T530 254V320H-10Z" fill="#7cc95c" opacity=".6"/>`;
+ d+=`${reeds(24,262,1.1)}${reeds(498,258,1.15,1)}${[[90,250],[170,272],[350,268],[430,248]].map(([x,y])=>`<g transform="translate(${x} ${y})"><path d="M0 0v-9" ${st(2)}/><circle cy="-12" r="4.6" fill="${pick(['#ffd93d','#ff8fab','#fff'])}" ${st(2)}/><circle cy="-12" r="1.6" fill="#ff9f1c"/></g>`).join('')}`;
+ // far bank + family
+ const B=BANK;
+ d+=`<path d="M-10 ${B+30}Q70 ${B+18} 150 ${B+26}T300 ${B+22}T450 ${B+28}T530 ${B+20}V${B-420}H-10Z" fill="#5fa84a"/><path d="M-10 ${B+24}Q70 ${B+12} 150 ${B+20}T300 ${B+16}T450 ${B+22}T530 ${B+14}V${B-420}H-10Z" fill="#8fd66a" ${st(3)}/>`;
+ d+=[[40,B-90,46,'#4fb35a'],[110,B-110,38,'#5fc46a'],[420,B-100,44,'#4fb35a'],[490,B-80,36,'#5fc46a'],[260,B-150,50,'#4fb35a']].map(([x,y,r,c])=>`<g transform="translate(${x} ${y})"><g class="rsw" style="animation-duration:6s"><circle r="${r}" fill="${c}" ${st(3)}/><circle cx="${-r*.4}" cy="${-r*.3}" r="${r*.35}" fill="#7cd46a"/><circle cx="${r*.3}" cy="${r*.2}" r="4" fill="#ff6b57" ${st(1.6)}/><circle cx="${-r*.1}" cy="${r*.45}" r="4" fill="#ff6b57" ${st(1.6)}/></g></g>`).join('');
+ d+=`${reeds(22,B+24,1.2)}${reeds(500,B+22,1.2,1)}${reeds(130,B+20,.9,1)}${reeds(392,B+22,.9)}`;
+ d+=[[70,B-20],[160,B-40],[360,B-36],[450,B-18],[230,B-60],[300,B-56]].map(([x,y])=>`<g transform="translate(${x} ${y})"><path d="M0 0v-9" ${st(2)}/><circle cy="-12" r="4.6" fill="${pick(['#ffd93d','#ff8fab','#fff'])}" ${st(2)}/><circle cy="-12" r="1.6" fill="#ff9f1c"/></g>`).join('');
+ const fam=[[178,B+2,1.0,{c:'#4cb352',d:'#2f8a3c',hat:1,tie:1},0],[206,B+4,.62,{c:'#8be07a',bow:1},.3],[314,B+4,.6,{c:'#5fd0a0',d:'#36a07a'},.6],[344,B+2,.92,{c:'#6dd36b',flower:1},.9]];
+ d+=fam.map(([x,y,s,o,dl])=>`<g transform="translate(${x} ${y}) scale(${s*1.15})"><ellipse cx="0" cy="1" rx="22" ry="5" fill="#000" opacity=".15"/><g class="fam" style="animation-delay:${dl*.3}s">${frogG(o)}</g></g>`).join('');
+ deco.innerHTML=d;pads.innerHTML='';
+ top.innerHTML=`<ellipse id="g8fsh" rx="22" ry="6" fill="#0b3d5c" opacity=".25"/><line id="g8tongue" x1="0" y1="0" x2="0" y2="0" stroke="#ff6b8a" stroke-width="4.5" stroke-linecap="round" opacity="0"/><g id="g8frog"><g clip-path="url(#g8clip)"><g id="g8fsq">${frogG({scarf:1})}</g></g><ellipse id="g8swim" cx="0" cy="-22" rx="25" ry="7" fill="none" stroke="#fff" stroke-width="2.6" opacity="0"/><rect x="-30" y="-50" width="60" height="56" fill="#fff" fill-opacity="0" pointer-events="all"/></g>`;
+ froot=$('#g8frog');fsq=$('#g8fsq');fsh=$('#g8fsh');tongue=$('#g8tongue');swimR=$('#g8swim');clipR=$('#g8cr');
+ $('#g8dots').innerHTML='';}
+function drawFrog(){froot.setAttribute('transform',`translate(${F.x.toFixed(2)} ${F.y.toFixed(2)})`);fsq.setAttribute('transform',`rotate(${F.rot.toFixed(1)} 0 -20) scale(${F.sx.toFixed(3)} ${F.sy.toFixed(3)})`);
+ fsh.setAttribute('cx',F.gx.toFixed(1));fsh.setAttribute('cy',(F.gy+1).toFixed(1));fsh.setAttribute('rx',(22*F.shs).toFixed(1));fsh.setAttribute('ry',(6*F.shs).toFixed(1));fsh.setAttribute('opacity',F.swim?0:.25*F.shs)}
+function setCam(c){S.cam=c;world.setAttribute('transform',`translate(0 ${c.toFixed(2)})`)}
+function swimMode(on){F.swim=on;clipR.setAttribute('height',on?76:116);swimR.setAttribute('opacity',on?.9:0);drawFrog()}
+const scr=(x,y)=>E.toScreen(stage,x,y+S.cam,W,H);
+function ring(x,y,big=1,col='#fff'){const r=svgEl('ellipse',{cx:x,cy:y,rx:26*big,ry:9*big,fill:'none',stroke:col,'stroke-width':3,class:'ring8'});pads.append(r);setTimeout(()=>r.remove(),850)}
+function droplets(x,y){const ds=Array.from({length:9},(_,i)=>{const a=-Math.PI*(.15+.7*i/8),v=R(40,70);const c=svgEl('circle',{r:R(2.5,4.5).toFixed(1),fill:'#dff6ff',stroke:OL,'stroke-width':1.4});top.append(c);return {c,vx:Math.cos(a)*v,vy:Math.sin(a)*v}});
+ tween(650,t=>ds.forEach(d=>{d.c.setAttribute('cx',(x+d.vx*t*1.4).toFixed(1));d.c.setAttribute('cy',(y+d.vy*t*1.6+120*t*t).toFixed(1));d.c.setAttribute('opacity',(1-t).toFixed(2))})).then(()=>ds.forEach(d=>d.c.remove()))}
+const hopSnd=()=>note(260,0,.16,'sine',.16,640);
+const plip=()=>{note(620,0,.08,'sine',.14,1100);note(900,.06,.06,'sine',.08,1300)};
+const ribbit=()=>{note(190,0,.09,'square',.06,140);note(210,.12,.12,'square',.06,150)};
+
+/* ---------- jumping ---------- */
+async function jump(x1,y1,o={}){const h=o.h||52,dur=o.dur||520,spin=o.spin||0,x0=F.x,y0=F.y;
+ await tween(110,e=>{F.sx=1+.2*e;F.sy=1-.22*e;drawFrog()});
+ hopSnd();froot.classList.add('air');
+ await tween(dur,e=>{F.x=lerp(x0,x1,e);const base=lerp(y0,y1,e);F.y=base-h*4*e*(1-e);F.gx=F.x;F.gy=base;F.shs=1-.45*Math.sin(Math.PI*e);F.sx=.84+.16*e;F.sy=1.22-.22*e;F.rot=spin*e;drawFrog()});
+ froot.classList.remove('air');F.rot=0;F.x=x1;F.y=y1;F.gx=x1;F.gy=y1;F.shs=1;
+ await tween(80,e=>{F.sx=1+.3*e;F.sy=1-.28*e;drawFrog()});
+ await tween(300,e=>{const k=(1-e)*Math.cos(e*10);F.sx=1+.3*k;F.sy=1-.28*k;drawFrog()})}
+function padSquash(p){tween(420,e=>{const k=(1-e)*Math.cos(e*9);p.sq.setAttribute('transform',`translate(0 ${(3*k).toFixed(2)}) scale(${(1+.1*k).toFixed(3)} ${(1-.16*k).toFixed(3)})`)})}
+function setSink(p,s){p.sink.setAttribute('transform',`translate(0 ${s.toFixed(2)})`);p.sink.setAttribute('opacity',(1-s/16).toFixed(2))}
+
+/* ---------- data ---------- */
+let VOC=['apple','duck','kite','cake','book','ball','banana','teddy'];
+let PAIRS=[['cat','hat'],['dog','frog'],['ten','pen'],['box','fox'],['bed','red']];
+/* v4: first five leaves use the loaded lesson's words; sound pairs come from its phonics pairs, topped up with the built-in pairs */
+{const uw=E.needs({count:3});if(uw){VOC=uw.map(o=>o.k);const up=(E.U.phonics.pairs||[]).map(p=>p.map(w=>E.regWord({word:String(w)}).k));PAIRS=up.concat(PAIRS.filter(p=>!up.some(q=>q.join()===p.join()))).slice(0,5)}}
+const ph=k=>{const l=E.label(k);return k==='red'||k==='ten'||/^[A-Z]/.test(l)?l:'the '+l};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function makeSteps(){const st=[];const vs=shuffle(VOC);for(let i=0;i<5;i++){const t=vs[i%vs.length];const o=shuffle(VOC.filter(v=>v!==t)).slice(0,2);st.push({t,opts:shuffle([t,...o])})}
+ PAIRS.forEach(p=>{const t=pick(p),other=p[0]===t?p[1]:p[0];const pool=Math.random()<.5?PAIRS.filter(q=>q!==p).flat():VOC.filter(v=>!p.includes(v));st.push({t,opts:shuffle([t,other,pick(pool)])})});return st}
+
+/* ---------- tray ---------- */
+const trkX=k=>k<=0?34:k>=11?602:70+(k-1)*52;
+function buildTray(){let t=`<rect x="8" y="16" width="624" height="34" rx="17" fill="#bfe9fb" ${st(2.5)}/><path d="M8 33a17 17 0 0 1 17-17h30v34H25A17 17 0 0 1 8 33z" fill="#8fd66a" ${st(2.5)}/><path d="M575 16h40a17 17 0 0 1 0 34h-40z" fill="#8fd66a" ${st(2.5)}/>`;
+ for(let i=0;i<STEPS;i++)t+=`<ellipse id="g8tp${i}" cx="${70+i*52}" cy="34" rx="17" ry="7.5" fill="#5ccf6a" ${st(2)}/>`;
+ t+=[[588,'#4cb352',5],[604,'#8be07a',3.8],[618,'#6dd36b',5]].map(([x,c,r])=>`<g transform="translate(${x} 34)"><circle r="${r+2}" fill="${c}" ${st(1.6)}/><circle cx="${-r*.5}" cy="${-r-1}" r="${r*.55}" fill="#fff" ${st(1.2)}/><circle cx="${r*.5}" cy="${-r-1}" r="${r*.55}" fill="#fff" ${st(1.2)}/></g>`).join('');
+ t+=`<g id="g8tf" transform="translate(${trkX(0)} 36)"><g transform="scale(.42)">${frogG({scarf:1})}</g></g>`;
+ $('#ctl').innerHTML=`<p class="hint" id="g8hint">Nghe bạn vịt nói, rồi chạm vào lá sen có hình đúng. Bấm loa vàng để nghe lại.</p><svg class="trk" viewBox="0 0 640 60" aria-label="Đường về nhà">${t}</svg>`}
+function trackTo(k){const tf=$('#g8tf');if(!tf)return;const x0=trkX(k-1),x1=trkX(k);if(k>=1&&k<=STEPS){const p=$('#g8tp'+(k-1));if(p)p.setAttribute('fill','#ffc93c')}
+ tween(500,e=>tf.setAttribute('transform',`translate(${lerp(x0,x1,e).toFixed(1)} ${(36-14*Math.sin(Math.PI*e)).toFixed(1)})`))}
+
+/* ---------- rounds ---------- */
+const alive=g=>g===gen;
+function makePad(step,i,x,y,key){const g=svgEl('g',{transform:`translate(-90 ${y})`});
+ g.innerHTML=`<g class="pbob" style="animation-delay:${-R(0,3).toFixed(2)}s"><ellipse class="hglow" cx="0" cy="2" rx="60" ry="25" fill="none" stroke="#fff36b" stroke-width="5" style="display:none"/><g class="sink"><g class="psq"><ellipse cx="2" cy="7" rx="54" ry="18" fill="#0b4f73" opacity=".22"/><path d="M0 0L25 16.5A50 19 0 1 0 4.4 18.9Z" fill="#5ccf6a" ${st(3)}/><path d="M0 0L-38 -8M0 0L-30 10M0 0L10 -16M0 0L36 -10M0 0L42 8" stroke="#3fae57" stroke-width="2" stroke-linecap="round"/><ellipse cx="-20" cy="-9" rx="13" ry="3.6" fill="#fff" opacity=".35"/><g transform="translate(-40 -1)" class="budw">${BUD}</g><g class="picw"><g class="picb"><ellipse cx="0" cy="-34" rx="33" ry="29" fill="#fff" opacity=".72"/><svg x="-32" y="-68" width="64" height="64" viewBox="0 0 100 100">${pic(key)}</svg></g></g></g></g></g><rect x="-58" y="-80" width="116" height="106" fill="#fff" fill-opacity="0" pointer-events="all" data-pad="${step}-${i}" role="button" aria-label="lá sen ${i+1}"/>`;
+ return {g,x,y,key,i,sq:$('.psq',g),sink:$('.sink',g),bud:$('.budw',g),picw:$('.picw',g),hg:$('.hglow',g)}}
+async function presentRow(){const g0=gen,stp=S.steps[S.step],k=S.step+1,y=rowY(k);
+ const xs=[130,260,390].map(x=>x+Math.round(R(-12,12)));
+ const row=svgEl('g');pads.insertBefore(row,pads.firstChild);
+ const P=stp.opts.map((key,i)=>makePad(S.step,i,xs[i],y+(i===1?-5:4),key));P.forEach(p=>row.append(p.g));
+ S.cur={pads:P,t:stp.opts.indexOf(stp.t),row,wrong:0,stp,step:S.step};S.rows.push({row,k});
+ if(S.step===5){const h=$('#g8hint');if(h)h.textContent='Bây giờ hai từ nghe gần giống nhau. Nghe thật kỹ âm đầu tiên nhé!'}
+ SFX.water();
+ await tween(950,e=>P.forEach((p,i)=>{const q=clamp((e*950-i*150)/650);p.g.setAttribute('transform',`translate(${lerp(-90,p.x,backOut(q)).toFixed(1)} ${p.y})`)}));
+ if(!alive(g0))return;
+ say('game',(S.step===5?'Listen! ':'')+`Jump to ${ph(stp.t)}!`,'duck');
+ S.busy=false}
+function tapPad(step,i){if(S.busy||!S.cur||step!==S.step||!S.cur.pads[i])return false;S.busy=true;SFX.tap();const p=S.cur.pads[i];if(i===S.cur.t)goodJump(p);else badJump(p);return true}
+async function goodJump(p){const g0=gen,cur=S.cur;
+ await jump(p.x,p.y);if(!alive(g0))return;
+ padSquash(p);ring(p.x,p.y+2,1.3);plip();S.fx=p.x;S.fy=p.y;S.lastPad=p;S.k++;S.correct++;p.hg.style.display='none';
+ tween(380,e=>{p.picw.setAttribute('transform',`translate(0 ${(-34-20*e).toFixed(1)}) scale(${(1+.5*e).toFixed(3)}) translate(0 34)`);p.picw.setAttribute('opacity',(1-e).toFixed(2))});
+ const [sx,sy]=scr(p.x,p.y-40);
+ if(S.correct%2===0)cheer('game',sx,sy);else{SFX.good();burst(sx,sy,18);flash('game',pick(['Yes!','Great!','Super!']))}
+ say('game',`Yes! ${cap(ph(cur.stp.t))}!`,'duck');
+ p.bud.innerHTML=FLOWER;SFX.bloom();
+  await wait(650);if(!alive(g0))return;
+ if(S.fire.has(S.step))await catchFly(p);if(!alive(g0))return;
+ trackTo(S.k);
+ await tween(700,e=>setCam(lerp((S.k-1)*ROW,S.k*ROW,e)),easeIO);if(!alive(g0))return;
+ S.rows=S.rows.filter(r=>{if(r.k<S.k-2){r.row.remove();return false}return true});
+ S.step++;S.cur=null;
+ if(S.step<STEPS)presentRow();else finale()}
+async function badJump(p){const g0=gen,cur=S.cur;cur.wrong++;
+ await jump(p.x,p.y);if(!alive(g0))return;
+ ring(p.x,p.y+2);E.SFX.drop();
+ await tween(380,e=>{setSink(p,e*10);F.y=p.y+e*10;drawFrog()});if(!alive(g0))return;
+ swimMode(true);SFX.splash();droplets(p.x,p.y-6);ring(p.x,p.y+10,1.4);
+ oops('game');
+ say('game',`That is ${ph(p.key)}. Jump to ${ph(cur.stp.t)}!`,'duck');
+ await wait(400);if(!alive(g0))return;
+ const x0=F.x,y0=F.y,x1=S.fx,y1=S.fy+12;let lastR=0;SFX.water();
+ await tween(1150,e=>{F.x=lerp(x0,x1,e);F.y=lerp(y0,y1,e)+Math.sin(e*Math.PI*5)*1.5;F.rot=Math.sin(e*Math.PI*6)*9;F.gx=F.x;F.gy=F.y;drawFrog();if(e-lastR>.22&&e<.95){lastR=e;ring(F.x,F.y-20,.7)}},easeIO);
+ if(!alive(g0))return;F.rot=0;swimMode(false);ribbit();
+ await jump(S.fx,S.fy,{h:34,dur:420});if(!alive(g0))return;
+ if(S.k>0){const lp=S.lastPad;if(lp)padSquash(lp)}
+ tween(500,e=>setSink(p,10*(1-e)));note(420,0,.12,'sine',.12,760);
+ if(cur.wrong>=2){const c=cur.pads[cur.t];c.hg.style.display=''}
+ S.busy=false}
+async function catchFly(p){const g0=gen,bx=p.x-40,by=p.y-12;
+ const fl=svgEl('g',{},FLY);top.append(fl);SFX.star();
+ const tx=p.x-34,ty=p.y-78;
+ await tween(520,e=>fl.setAttribute('transform',`translate(${lerp(bx,tx,e)+Math.sin(e*12)*4} ${lerp(by,ty,easeIO(e))})`));
+ if(!alive(g0))return;await wait(220);
+ const mx=F.x-2,my=F.y-22;tongue.setAttribute('x1',mx);tongue.setAttribute('y1',my);tongue.setAttribute('opacity',1);note(380,0,.13,'square',.05,1400);
+ await tween(130,e=>{tongue.setAttribute('x2',lerp(mx,tx,e).toFixed(1));tongue.setAttribute('y2',lerp(my,ty,e).toFixed(1))});
+ await tween(160,e=>{const x=lerp(tx,mx,e),y=lerp(ty,my,e);tongue.setAttribute('x2',x.toFixed(1));tongue.setAttribute('y2',y.toFixed(1));fl.setAttribute('transform',`translate(${x} ${y})`)});
+ tongue.setAttribute('opacity',0);fl.remove();
+ tween(260,e=>{const k=Math.sin(Math.PI*e);F.sx=1+.18*k;F.sy=1-.12*k;drawFrog()});
+ if(!alive(g0))return;
+ const n=S.flies++;const [sx0,sy0]=[F.x,F.y-30+S.cam],sl=SLOTS[n%SLOTS.length],[jx,jy]=[468+sl[0],8+sl[1]];
+ const dot=svgEl('g',{},`<circle class="glow8" r="10" fill="url(#g8glow)"/><circle r="4" fill="#fff27a" ${st(1.4)}/>`);$('#g8fly2').append(dot);
+ await tween(750,e=>dot.setAttribute('transform',`translate(${lerp(sx0,jx,e).toFixed(1)} ${(lerp(sy0,jy,e)-90*Math.sin(Math.PI*e)).toFixed(1)})`));
+ dot.remove();if(!alive(g0))return;
+ $('#g8dots').append(svgEl('g',{transform:`translate(${sl[0]} ${sl[1]})`},`<circle class="glow8" style="animation-delay:${-R(0,1.3).toFixed(2)}s" r="7" fill="url(#g8glow)"/><circle r="3.4" fill="#fff27a" ${st(1.2)}/>`));
+ E.SFX.bell();const jar=$('#g8jar');jar.classList.remove('pop');jar.getBoundingClientRect();jar.classList.add('pop');
+ const [qx,qy]=E.toScreen(stage,jx,jy,W,H);burst(qx,qy,10,{colors:['#fff27a','#fffbc2'],shape:'circle',speed:3,size:6,up:1,life:40})}
+async function finale(){const g0=gen;S.busy=true;
+ $$('#g8deco .fam').forEach(f=>{f.classList.remove('famwave');f.getBoundingClientRect();f.classList.add('famwave')});
+ say('game','Look! There is your family!','duck');ribbit();
+ await wait(1600);if(!alive(g0))return;
+ SFX.whoosh();
+ await jump(260,BANK,{h:95,dur:900,spin:360});if(!alive(g0))return;
+ ring(260,BANK+4,1.6,'#ffd93d');trackTo(11);
+ $$('#g8deco .fam').forEach(f=>{f.classList.remove('famwave','famhop');f.getBoundingClientRect();f.classList.add('famhop')});
+ const [hx,hy]=scr(260,BANK-30);burst(hx,hy,26,{shape:'heart',colors:['#ff6b8a','#ff8fab','#ffc93c']});SFX.bloom();
+ say('game','Hooray! You are home!','duck');
+ const c0=S.cam;await tween(800,e=>setCam(lerp(c0,200-BANK,e)),easeIO);
+ await wait(1600);if(!alive(g0))return;
+ ending('game','g08frog','Về tới nhà rồi!',`Ếch con đã nghe đúng 10 từ, nhảy qua sông về với gia đình và bắt được ${S.flies} con đom đóm.`,'#38b26b')}
+async function tapFrog(){if(S.busy||!S.started)return;S.busy=true;const g0=gen;ribbit();await jump(F.x,F.y,{h:26,dur:340});if(alive(g0))S.busy=false}
+
+/* ---------- input ---------- */
+scene.addEventListener('pointerdown',e=>{const t=e.target;if(!t||!t.closest)return;const h=t.closest('[data-pad]');
+ if(h){e.preventDefault();const [s,i]=h.getAttribute('data-pad').split('-').map(Number);if(!tapPad(s,i)&&!S.busy&&S.started){/* old pad: just a splash */plip()}return}
+ if(t.closest('#g8frog')){tapFrog();return}
+ const pt=E.stagePt(stage,e.clientX,e.clientY,W,H);if(pt&&S.started){ring(pt[0],pt[1]-S.cam,.7);plip()}});
+
+/* ---------- life cycle ---------- */
+function installDuck(){const av=$('#game .avatar');av.dataset.k='duck';av.innerHTML=DUCK('in');$$('.start .who').forEach(w=>w.innerHTML=DUCK('in'))}
+function reset(){gen++;S.busy=true;S.started=false;S.step=0;S.k=0;S.correct=0;S.flies=0;S.cur=null;S.rows=[];S.fx=260;S.fy=240;S.lastPad=null;
+ S.steps=makeSteps();S.fire=new Set([1,...shuffle([0,2,3,4,5,6,7,8,9]).slice(0,4)]);
+ buildWorld();Object.assign(F,{x:260,y:240,sx:1,sy:1,rot:0,gx:260,gy:240,shs:1});swimMode(false);setCam(0);drawFrog();
+ meter('game',5);buildTray();
+ const av=$('#game .avatar');if(av.dataset.k!=='duck')installDuck();say0('game','duck')}
+async function start(){reset();S.started=true;const g0=gen;ribbit();
+ await jump(260,240,{h:24,dur:320});if(!alive(g0))return;presentRow()}
+buildScene();installDuck();
+window.__test={jumpCorrect(){return !!(S.cur&&tapPad(S.cur.step,S.cur.t))},jumpWrong(){return !!(S.cur&&tapPad(S.cur.step,(S.cur.t+1)%3))},get state(){return {step:S.step,busy:S.busy,flies:S.flies,correct:S.correct}}};
+init({start,reset});
+}
+</script>
+</body>
+</html>

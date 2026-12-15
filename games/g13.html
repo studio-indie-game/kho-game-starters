@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tô màu theo lời</title>
+<meta name="claude:search" content="A listening game for young English learners where a little frog in a scarf hops across a river on lily pads. A duck says a word such as Jump to the hat, and the player taps the lily pad with that picture; later rounds use sound pairs like cat and hat or box and fox. The river is drawn in bright cartoon style with ripples, reeds, dragonflies, fish shadows, fireflies for a jar and a frog family waiting on the far bank.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600;1,700&family=Patrick+Hand&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/engine.css">
+<style>
+:root{--bgA:#fdf0d8;--bgB:#f6d9b0;--bgC:#fffaf0;--glow:255,246,224}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.obj{cursor:pointer}
+.obj .po{transform-box:fill-box;transform-origin:50% 90%;animation:c3idle 3s ease-in-out infinite}
+.obj.pp .po{animation:c3pop .55s cubic-bezier(.3,1.6,.5,1)}
+.obj.done .tick{display:inline}.obj .tick{display:none}
+.obj.want .ring{display:inline}.obj .ring{display:none}
+.ring{transform-box:fill-box;transform-origin:center;animation:c3ring 1.4s ease-in-out infinite}
+.c3tray{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;width:100%}
+.pot{width:62px;height:96px;border:none;background:none;padding:0;cursor:pointer;transition:transform .2s;position:relative}
+.pot svg{width:62px;height:70px;display:block}
+.pot.sel{transform:translateY(-10px) scale(1.12)}
+.pot.sel::after{content:'';position:absolute;left:50%;bottom:-8px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--ink)}
+.pot .nm{position:absolute;left:0;right:0;bottom:0;font-size:16px;line-height:18px;text-align:center;font-family:var(--font-b);color:var(--ink)}
+.brush{position:absolute;width:46px;height:46px;pointer-events:none;z-index:7;transition:left .35s ease,top .35s ease;display:none}
+.brush.dab{animation:c3dab .35s ease-in-out}
+.frame{position:absolute;inset:6% 14%;z-index:6;border:14px solid #c98a4b;border-radius:6px;box-shadow:0 10px 24px rgba(75,58,46,.35),inset 0 0 0 4px #e8b97a;background:#fffaf0;display:none;overflow:hidden}
+.frame.on{display:block;animation:land .7s cubic-bezier(.3,1.5,.5,1)}
+.frame svg{width:100%;height:100%;display:block}
+@keyframes c3idle{50%{transform:translateY(-2px)}}
+@keyframes c3pop{0%{transform:scale(1)}35%{transform:scale(1.25,.85)}70%{transform:scale(.92,1.1)}100%{transform:scale(1)}}
+@keyframes c3ring{50%{transform:scale(1.08);opacity:.55}}
+@keyframes c3dab{50%{transform:translate(-6px,8px) rotate(-18deg)}}
+</style>
+</head>
+<body>
+<div class="skybg" id="skybg"></div>
+<canvas id="fx"></canvas>
+<header class="top">
+  <button class="ib press" id="back" aria-label="Về menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1>Tô màu theo lời</h1>
+  <button class="ib press" id="txt" aria-label="Ẩn hoặc hiện chữ tiếng Anh" aria-pressed="true">Aa</button>
+  <button class="ib press" id="snd" aria-label="Bật hoặc tắt âm hiệu ứng" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></svg></button>
+</header>
+<main>
+<section class="screen" id="game">
+  <div class="hud"><div class="avatar"></div><div class="bubble"><span class="txt"></span><span class="listen"><i></i><i></i><i></i><i></i></span></div><button class="ear press" aria-label="Nghe lại"></button></div>
+  <div class="meter"></div>
+  <div class="stage" id="stage" style="--ar:1.7333">
+    <svg id="scene" data-wc viewBox="0 0 520 300" aria-label="Màn chơi: bức tranh chưa tô màu trên bãi cỏ"></svg>
+    <div class="layer" id="layer"></div>
+    <div class="flash"></div>
+    <div class="start"><div class="sc"><div class="who" data-k="giraffe"></div><p>Bạn hươu cao cổ là họa sĩ nhí! Nghe bạn hươu nói tiếng Anh, chọn đúng hũ màu rồi chạm vào đồ vật để tô. Tô đúng cả bức tranh để treo lên tường nhé!</p><button class="play" aria-label="Bắt đầu"><svg viewBox="0 0 24 24"><path d="M6 3.5l14 8.5-14 8.5z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button><b>Bắt đầu</b></div></div>
+  </div>
+  <div class="tray" id="ctl"></div>
+</section>
+</main>
+<div id="end" hidden><div class="endcard"><div class="badge"></div><h3></h3><p></p><div class="stars3"></div><div class="row"><button class="btn green" id="again">Chơi lại</button><button class="btn ghosty" id="toMenu">Về menu</button></div></div></div>
+<script src="../shared/engine.js"></script>
+<script>
+{
+const {$,$$,mk,ART,art,critter,SFX,speak,burst,say,say0,react,meter,award,cheer,oops,center,ending,init,wait,pick,shuffle,OL,st,shine,stagePt,toScreen,RM}=E;
+const NS='http://www.w3.org/2000/svg';
+const S={K:1,busy:false,ready:false,i:0};const T=ms=>wait(Math.max(1,ms*S.K));
+const DEF=['apple','banana','orange','egg','cake','bread','lemon','cat','ball','duck','teddy','book','kite'];
+/* the words of the LOOK unit the menu picked, or the built-in set */
+function vocab(n,spec){const u=E.needs(Object.assign({count:n},spec||{}));return u?u.slice().sort((a,b)=>(b.drawn?1:0)-(a.drawn?1:0)).map(o=>o.k):DEF.slice()}
+const lb=k=>E.label(k);
+const the=k=>{const l=lb(k);return /^[A-Z]/.test(l)||(/s$/.test(l)&&!/ss$/.test(l))?l:'the '+l};
+const noArt=(()=>{const ps=(E.U.patterns||[]).filter(p=>/\{w\}/.test(p));return E.U.custom&&ps.length>0&&ps.every(p=>!/\b(a|an|it's|is|got|this is|that's)\s\{w\}/i.test(p))})();
+const aan=k=>{const l=lb(k);return noArt||/^[A-Z]/.test(l)||(/s$/.test(l)&&!/ss$/.test(l))?l:(/^[aeiou]/i.test(l)?'an ':'a ')+l};
+const pic=(k,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s/100})">${ART[k]}</g>`;
+const sv=(tag,a,html)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(html)e.innerHTML=html;return e};
+const scr=()=>$('#scene');
+const ptIn=(e)=>stagePt($('#stage'),e.clientX,e.clientY,520,300);
+const V=vocab(5);
+const COL={red:'#e0505a',blue:'#4a8fe0',green:'#4fb35a',yellow:'#f2c94c',pink:'#f08cb6',orange:'#f09a3e',purple:'#9a6ad8',brown:'#a0663a'};
+const CN=Object.keys(COL);
+const SP=[[92,176],[204,226],[318,186],[430,228],[262,118]];
+const N=5;
+function hex(c){const h=COL[c];return [1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255)}
+function filters(){const lum=[.3,.59,.11];
+ const unc=`<filter id="c3unc" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${[0,1,2].map(()=>lum.map(v=>(v*1.45).toFixed(3)).join(' ')+' 0 .02').join(' ')} 0 0 0 1 0"/></filter>`;
+ return unc+CN.map(c=>{const rgb=hex(c);return `<filter id="c3_${c}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${rgb.map(v=>lum.map(l=>(l*v*1.15).toFixed(3)).join(' ')+' 0 0').join(' ')} 0 0 0 1 0"/></filter>`}).join('')}
+function objSvg(i,k){const [x,y]=SP[i];return `<g class="obj" id="o${i}" data-i="${i}" transform="translate(${x} ${y})"><ellipse cx="0" cy="30" rx="34" ry="8" fill="#4b3a2e" opacity=".14"/>
+ <ellipse class="ring" cx="0" cy="0" rx="46" ry="44" fill="none" stroke="#e8a93a" stroke-width="4" stroke-dasharray="8 7"/>
+ <g class="po"><g class="pi" filter="url(#c3unc)">${pic(k,-34,-34,68)}</g></g>
+ <g class="tick" transform="translate(28 -30)"><circle r="11" fill="#4fb35a" ${st(2.5)}/><path d="M-5 0l4 4 7-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g></g>`}
+function scene(){
+ return `<defs>${filters()}<linearGradient id="c3sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe9f7"/><stop offset="1" stop-color="#fff6e2"/></linearGradient></defs>
+ <rect width="520" height="300" fill="url(#c3sky)"/>${E.cloud(110,40,.8)}${E.cloud(380,30,.65)}
+ <path d="M0 140 Q100 110 220 132 T520 124 V300 H0Z" fill="#cfe7b0" ${st(2.5)}/>
+ <path d="M0 160 Q140 146 300 158 T520 152 V300 H0Z" fill="#b5dc94"/>
+ <g transform="translate(470 150)"><rect x="-6" y="-60" width="12" height="62" fill="#b98656" ${st(2.5)}/><circle cx="0" cy="-74" r="34" fill="#9fd480" ${st(3)}/><circle cx="-16" cy="-84" r="5" fill="#ff9aa2"/><circle cx="12" cy="-66" r="5" fill="#ff9aa2"/></g>
+ <path d="M60 252 Q260 196 470 250 L500 296 H30Z" fill="#fde9c4" ${st(3)}/>
+ <path d="M60 252 L30 296 M140 236 L120 296 M220 226 L210 296 M300 224 L306 296 M380 232 L398 296 M470 250 L500 296" stroke="#f3b8a6" stroke-width="8" opacity=".6"/>
+ <g transform="translate(40 180)">${E.critter('giraffe','').replace('<svg ','<svg x="-36" y="-92" width="72" height="92" ')}</g>
+ ${SP.slice(0,N).map((_,i)=>objSvg(i,S.items[i])).join('')}`}
+const potSvg=c=>`<svg viewBox="0 0 62 70"><path d="M10 26 h42 l-4 36 q-1 6 -7 6 h-20 q-6 0 -7 -6z" fill="#fffaf0" ${st(3)}/><path d="M12 32 h38 l-3 30 q-1 4 -5 4 h-22 q-4 0 -5 -4z" fill="${COL[c]}"/><ellipse cx="31" cy="26" rx="23" ry="7" fill="${COL[c]}" ${st(3)}/><path d="M20 24 q8 -4 18 0" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/><path d="M44 30 q3 10 -1 14" stroke="${COL[c]}" stroke-width="5" stroke-linecap="round" fill="none"/></svg><span class="nm">${c}</span>`;
+function tray(){$('#ctl').innerHTML=`<div class="c3tray">${S.pots.map(c=>`<button class="pot press${S.sel===c?' sel':''}" data-c="${c}" aria-label="${c}">${potSvg(c)}</button>`).join('')}<p class="hint" style="flex-basis:100%;margin:2px 0 0">Chọn hũ màu, rồi chạm vào đồ vật cần tô. Có thể kéo hũ màu thả vào đồ vật.</p></div>`;
+ $$('.pot').forEach(b=>{b.onclick=()=>{S.sel=b.dataset.c;SFX.tap();$$('.pot').forEach(x=>x.classList.toggle('sel',x===b))};
+  E.draggable(b,`<div style="width:62px;height:70px">${potSvg(b.dataset.c)}</div>`,(cx,cy)=>{const p=stagePt($('#stage'),cx,cy,520,300);if(!p)return null;const i=SP.findIndex(([x,y])=>Math.hypot(x-p[0],y-p[1])<46);if(i<0||S.painted[i])return null;S.sel=b.dataset.c;paint(i,b.dataset.c);return true},$('#stage'))})}
+function reset(){S.busy=false;S.ready=false;S.i=0;S.sel=null;S.miss=0;S.items=shuffle(V).slice(0,N);while(S.items.length<N)S.items.push(pick(V));S.painted=[];S.plan=shuffle(SP.slice(0,N).map((_,i)=>i));S.cols=shuffle(CN).slice(0,N);
+ S.pots=shuffle(CN.slice()).slice(0,6);S.cols.forEach(c=>{if(!S.pots.includes(c))S.pots[S.pots.findIndex(p=>!S.cols.includes(p))]=c});S.pots=shuffle(S.pots);
+ scr().innerHTML=scene();$$('.obj').forEach(o=>o.addEventListener('pointerdown',e=>{e.preventDefault();if(S.sel)paint(+o.dataset.i,S.sel);else{say('game','Choose a colour first!','giraffe');SFX.tap()}}));
+ if(!$('#brush')){$('#stage').insertAdjacentHTML('beforeend',`<div class="brush" id="brush"><svg viewBox="0 0 46 46"><path d="M30 4 l10 10 -20 20 -10 -10z" fill="#c98a4b" ${st(2.5)}/><path d="M10 24 l10 10 q-6 10 -16 8 q-2 -10 6 -18z" fill="#e0505a" class="bt" ${st(2.5)}/></svg></div><div class="frame" id="frame"></div>`)}
+ $('#frame').classList.remove('on');$('#brush').style.display='none';meter('game',N);tray();say0('game','giraffe')}
+const cur=()=>({i:S.plan[S.i],k:S.items[S.plan[S.i]],c:S.cols[S.i]});
+function ask(again){const q=cur();$$('.obj').forEach(o=>o.classList.toggle('want',false));S.ready=true;
+ say('game',again?`Listen. Colour the ${lb(q.k)} ${q.c}.`:pick([`Colour the ${lb(q.k)} ${q.c}.`,`Can you colour the ${lb(q.k)} ${q.c}?`,`Now colour the ${lb(q.k)} ${q.c}.`]),'giraffe')}
+async function paint(i,c){if(!S.ready||S.busy||S.painted[i])return;const q=cur();const o=$('#o'+i);
+ const [sx,sy]=toScreen($('#stage'),SP[i][0],SP[i][1],520,300);const br=$('#brush');const r=$('#stage').getBoundingClientRect();
+ br.style.display='block';br.style.left=(sx-r.left-6)+'px';br.style.top=(sy-r.top-40)+'px';br.querySelector('.bt').setAttribute('fill',COL[c]);br.classList.remove('dab');void br.offsetWidth;br.classList.add('dab');
+ if(i===q.i&&c===q.c){S.busy=true;S.ready=false;S.painted[i]=c;o.querySelector('.pi').setAttribute('filter',`url(#c3_${c})`);o.classList.remove('pp');void o.getBoundingClientRect;o.classList.add('pp','done');SFX.splash();
+  burst(sx,sy,16,{shape:'circle',colors:[COL[c],'#ffffff',COL[c]],speed:5});cheer('game',sx,sy-30);
+  const ow=E.U.words.find(x=>x.k===q.k);say('game',`Yes! The ${lb(q.k)} is ${c}.`,'giraffe');
+  await T(1600);br.style.display='none';S.i++;S.busy=false;if(S.i>=N){finish();return}ask();return}
+ S.miss++;oops('game',o);SFX.bad();
+ if(i!==q.i)say('game',`That's the ${lb(S.items[i])}. Colour the ${lb(q.k)} ${q.c}.`,'giraffe');
+ else say('game',`That's ${c}. Colour the ${lb(q.k)} ${q.c}.`,'giraffe');
+ if(S.miss>=2){o.classList.toggle('want',false);$('#o'+q.i).classList.add('want')}
+ setTimeout(()=>{br.style.display='none'},500)}
+async function finish(){S.ready=false;$$('.obj').forEach(o=>o.classList.remove('want'));await T(400);
+ const f=$('#frame');f.innerHTML=`<svg viewBox="0 0 520 300">${scr().innerHTML.replace(/<g class="tick[\s\S]*?<\/g><\/g>/g,'</g>')}</svg>`;f.classList.add('on');SFX.fanfare&&SFX.fanfare();
+ say('game','What a beautiful picture! Well done!','giraffe');await T(2600);
+ ending('game','kite','Họa sĩ nhí!',`Em đã nghe và tô đúng ${N} đồ vật${S.miss?'':' ngay lần đầu'}. Bức tranh đã được treo lên tường!`,'#d0843a')}
+function start(){reset();ask()}
+init({start,reset});
+window.__test={fast(){S.K=.05},state(){return {busy:S.busy,ready:S.ready,i:S.i}},
+ right(){const q=cur();paint(q.i,q.c);return q},wrong(){const q=cur();paint(q.i,S.pots.find(c=>c!==q.c));return 1}};
+}
+</script>
+</body>
+</html>

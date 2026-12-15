@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sâu ăn chữ</title>
+<meta name="claude:search" content="A listening game for young English learners where a little frog in a scarf hops across a river on lily pads. A duck says a word such as Jump to the hat, and the player taps the lily pad with that picture; later rounds use sound pairs like cat and hat or box and fox. The river is drawn in bright cartoon style with ripples, reeds, dragonflies, fish shadows, fireflies for a jar and a frog family waiting on the far bank.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600;1,700&family=Patrick+Hand&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/engine.css">
+<style>
+:root{--bgA:#e3f5d0;--bgB:#bfe5a0;--bgC:#f6fdea;--glow:240,255,226}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.lf .lb{transform-box:fill-box;transform-origin:center;animation:s5bob 2.4s ease-in-out infinite}
+.lf.eat{transition:transform .25s,opacity .25s;opacity:0}
+.lf.bad .lb{animation:s5no .12s linear 4 alternate}
+.lf.next .lring{display:inline}.lf .lring{display:none}
+.lring{transform-box:fill-box;transform-origin:center;animation:s5ring 1s ease-in-out infinite}
+#head .eyesS{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+#head.chomp .jaw{animation:s5chomp .3s ease-in-out 2}
+#mark{animation:s5mark 1s ease-out infinite}
+.fly{transform-box:fill-box;transform-origin:center}
+.wing{transform-box:fill-box;animation:s5flap .25s ease-in-out infinite alternate}
+.wing.l{transform-origin:100% 50%}.wing.r{transform-origin:0 50%}
+.s5tray{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;width:100%}
+.s5pic{width:66px;height:66px;border:3px solid var(--ink);border-radius:16px;background:#fffaf0;display:grid;place-items:center}
+.s5pic svg{width:56px;height:56px}
+.s5slots{display:flex;gap:6px}
+.s5slots i{width:40px;height:48px;border-bottom:4px solid var(--ink);display:grid;place-items:center;font-style:normal;font-family:var(--font-b);font-size:34px;color:var(--ink)}
+.s5slots i.on{animation:land .35s}
+.s5grow{display:flex;gap:4px;align-items:center}
+.s5grow b{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);background:#fffaf0}
+.s5grow b.on{background:#8ee3a0}
+@keyframes s5bob{50%{transform:translateY(-3px) rotate(3deg)}}
+@keyframes s5no{from{transform:translateX(-4px)}to{transform:translateX(4px)}}
+@keyframes s5ring{50%{transform:scale(1.15);opacity:.4}}
+@keyframes s5chomp{50%{transform:scaleY(.4)}}
+@keyframes s5mark{from{r:4;opacity:.9}to{r:18;opacity:0}}
+@keyframes s5flap{from{transform:scaleX(1)}to{transform:scaleX(.35)}}
+</style>
+</head>
+<body>
+<div class="skybg" id="skybg"></div>
+<canvas id="fx"></canvas>
+<header class="top">
+  <button class="ib press" id="back" aria-label="Về menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1>Sâu ăn chữ</h1>
+  <button class="ib press" id="txt" aria-label="Ẩn hoặc hiện chữ tiếng Anh" aria-pressed="true">Aa</button>
+  <button class="ib press" id="snd" aria-label="Bật hoặc tắt âm hiệu ứng" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></svg></button>
+</header>
+<main>
+<section class="screen" id="game">
+  <div class="hud"><div class="avatar"></div><div class="bubble"><span class="txt"></span><span class="listen"><i></i><i></i><i></i><i></i></span></div><button class="ear press" aria-label="Nghe lại"></button></div>
+  <div class="meter"></div>
+  <div class="stage" id="stage" style="--ar:1.7333">
+    <svg id="scene" data-wc viewBox="0 0 520 300" aria-label="Màn chơi: bãi cỏ có các chữ cái trên lá"></svg>
+    <div class="layer" id="layer"></div>
+    <div class="flash"></div>
+    <div class="start"><div class="sc"><div class="who" data-k="owl"></div><p>Sâu con đói bụng và chỉ ăn chữ cái! Nhìn hình, chạm vào bãi cỏ để dẫn sâu ăn từng chữ cái theo đúng thứ tự để đánh vần. Ăn đủ 4 từ, sâu sẽ hóa thành bướm!</p><button class="play" aria-label="Bắt đầu"><svg viewBox="0 0 24 24"><path d="M6 3.5l14 8.5-14 8.5z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button><b>Bắt đầu</b></div></div>
+  </div>
+  <div class="tray" id="ctl"></div>
+</section>
+</main>
+<div id="end" hidden><div class="endcard"><div class="badge"></div><h3></h3><p></p><div class="stars3"></div><div class="row"><button class="btn green" id="again">Chơi lại</button><button class="btn ghosty" id="toMenu">Về menu</button></div></div></div>
+<script src="../shared/engine.js"></script>
+<script>
+{
+const {$,$$,mk,ART,art,critter,SFX,speak,burst,say,say0,react,meter,award,cheer,oops,center,ending,init,wait,pick,shuffle,OL,st,shine,stagePt,toScreen,RM}=E;
+const NS='http://www.w3.org/2000/svg';
+const S={K:1,busy:false,ready:false,i:0};const T=ms=>wait(Math.max(1,ms*S.K));
+const DEF=['apple','banana','orange','egg','cake','bread','lemon','cat','ball','duck','teddy','book','kite'];
+/* the words of the LOOK unit the menu picked, or the built-in set */
+function vocab(n,spec){const u=E.needs(Object.assign({count:n},spec||{}));return u?u.slice().sort((a,b)=>(b.drawn?1:0)-(a.drawn?1:0)).map(o=>o.k):DEF.slice()}
+const lb=k=>E.label(k);
+const the=k=>{const l=lb(k);return /^[A-Z]/.test(l)||(/s$/.test(l)&&!/ss$/.test(l))?l:'the '+l};
+const noArt=(()=>{const ps=(E.U.patterns||[]).filter(p=>/\{w\}/.test(p));return E.U.custom&&ps.length>0&&ps.every(p=>!/\b(a|an|it's|is|got|this is|that's)\s\{w\}/i.test(p))})();
+const aan=k=>{const l=lb(k);return noArt||/^[A-Z]/.test(l)||(/s$/.test(l)&&!/ss$/.test(l))?l:(/^[aeiou]/i.test(l)?'an ':'a ')+l};
+const pic=(k,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s/100})">${ART[k]}</g>`;
+const sv=(tag,a,html)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(html)e.innerHTML=html;return e};
+const scr=()=>$('#scene');
+const ptIn=(e)=>stagePt($('#stage'),e.clientX,e.clientY,520,300);
+const V0=vocab(4,{single:true,min:3,max:6});
+const V=V0.filter(k=>/^[a-z]{3,6}$/i.test(lb(k)));if(V.length<4)['cat','egg','duck','cake','ball','kite','book'].forEach(k=>{if(V.length<6&&!V.includes(k))V.push(k)});
+const GOALW=4,SEG0=4;
+function scene(){
+ const tufts=Array.from({length:26},(_,i)=>{const x=(i*97)%520,y=40+((i*53)%250);return `<path d="M${x} ${y} l-4 -9 M${x} ${y} l0 -11 M${x} ${y} l4 -9" stroke="#78b85c" stroke-width="2" stroke-linecap="round"/>`}).join('');
+ const fl=Array.from({length:9},(_,i)=>{const x=30+(i*61)%480,y=26+((i*89)%260);return `<g transform="translate(${x} ${y})">${[0,90,180,270].map(a=>`<circle cx="${(4*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(4*Math.sin(a*Math.PI/180)).toFixed(1)}" r="3.3" fill="${['#fff','#ffd166','#ff9aa2'][i%3]}" ${st(1)}/>`).join('')}<circle r="2" fill="#f2a93b"/></g>`}).join('');
+ return `<defs><radialGradient id="s5g" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#d7f0b8"/><stop offset="1" stop-color="#9fd27f"/></radialGradient></defs>
+ <rect width="520" height="300" fill="url(#s5g)"/>
+ <path d="M0 0 H520 V18 Q470 30 420 16 Q360 2 300 20 Q230 36 160 18 Q90 2 0 22Z" fill="#7cbf5c" ${st(2.5)}/>
+ <path d="M0 300 V280 Q60 262 130 282 Q210 300 300 278 Q400 258 520 284 V300Z" fill="#7cbf5c" ${st(2.5)}/>
+ <ellipse cx="74" cy="250" rx="34" ry="14" fill="#b98656" opacity=".5"/><ellipse cx="452" cy="70" rx="28" ry="12" fill="#b98656" opacity=".4"/>
+ ${tufts}${fl}
+ <circle id="mark" cx="-50" cy="-50" r="6" fill="none" stroke="#fff" stroke-width="3"/>
+ <g id="leaves"></g><g id="body"></g>
+ <g id="head"><circle r="15" fill="#8ee3a0" ${st(3)}/><path d="M6 -12 q6 -14 14 -16 M-6 -12 q-4 -14 -12 -18" stroke="${OL}" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="20" cy="-28" r="3.6" fill="#ff9aa2" ${st(1.5)}/><circle cx="-18" cy="-30" r="3.6" fill="#ff9aa2" ${st(1.5)}/>
+ <g class="eyesS"><circle cx="5" cy="-4" r="4.2" fill="#fff" ${st(1.6)}/><circle cx="6" cy="-4" r="2.2" fill="${OL}"/><circle cx="5" cy="6" r="4.2" fill="#fff" ${st(1.6)}/><circle cx="6" cy="6" r="2.2" fill="${OL}"/></g>
+ <g class="jaw"><path d="M10 -1 q5 2 0 5" stroke="${OL}" stroke-width="2" fill="#e0505a"/></g><circle cx="-2" cy="-9" r="3" fill="#ff9aa2" opacity=".6"/></g>
+ <g id="fly" style="display:none"><g class="fly"><path class="wing l" d="M0 0 C-30 -40 -60 -10 -40 10 C-50 30 -20 36 0 6Z" fill="#c6a8ff" ${st(2.5)}/><path class="wing r" d="M0 0 C30 -40 60 -10 40 10 C50 30 20 36 0 6Z" fill="#ffb86b" ${st(2.5)}/><ellipse cx="0" cy="6" rx="6" ry="20" fill="#8ee3a0" ${st(2.5)}/><circle cx="-2" cy="-14" r="2" fill="${OL}"/><circle cx="3" cy="-14" r="2" fill="${OL}"/></g></g>`}
+function tray(){const w=lb(S.word);$('#ctl').innerHTML=`<div class="s5tray"><div class="s5pic">${art(S.word)}</div><div class="s5slots">${[...w].map((c,i)=>`<i class="${i<S.n?'on':''}">${i<S.n?c:''}</i>`).join('')}</div><div class="s5grow">${Array.from({length:GOALW},(_,i)=>`<b class="${i<S.w?'on':''}"></b>`).join('')}</div><p class="hint" style="flex-basis:100%;margin:0">Chạm vào bãi cỏ để sâu bò tới. Ăn chữ cái theo đúng thứ tự của từ.</p></div>`}
+function reset(){S.on=false;S.busy=false;S.ready=false;S.w=0;S.n=0;S.bad=0;scr().innerHTML=scene();S.p={x:110,y:150,a:0};S.tx=null;S.trail=[];for(let i=0;i<200;i++)S.trail.push({x:110-i*1.5,y:150});S.segs=SEG0;S.word=V[0];drawBody();meter('game',GOALW);tray();say0('game','owl');
+ scr().onpointerdown=e=>{const p=ptIn(e);if(!p)return;S.tx=p[0];S.ty=p[1];const m=$('#mark');m.setAttribute('cx',p[0]);m.setAttribute('cy',p[1])};
+ scr().onpointermove=e=>{if(e.buttons!==1&&e.pointerType==='mouse')return;if(e.pointerType!=='mouse'&&!e.pressure)return;const p=ptIn(e);if(p){S.tx=p[0];S.ty=p[1]}}}
+function drawBody(){const b=$('#body');let h='';for(let i=S.segs;i>=1;i--){const q=S.trail[Math.min(S.trail.length-1,i*11)];h+=`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${13-i*.25}" fill="${i%2?'#bfe9a6':'#ffe27a'}" stroke="${OL}" stroke-width="2.6"/><path d="M${(q.x-4).toFixed(1)} ${(q.y+11).toFixed(1)} v4 M${(q.x+4).toFixed(1)} ${(q.y+11).toFixed(1)} v4" stroke="${OL}" stroke-width="2"/>`}b.innerHTML=h;
+ $('#head').setAttribute('transform',`translate(${S.p.x.toFixed(1)} ${S.p.y.toFixed(1)}) rotate(${(S.p.a*180/Math.PI).toFixed(1)})`)}
+function placeLetters(){const w=lb(S.word).toLowerCase();const al='abcdefghijklmnoprstuwy'.split('').filter(c=>!w.includes(c));const extra=shuffle(al).slice(0,2);const chars=[...w,...extra];
+ const spots=[];let guard=0;chars.forEach(c=>{let x,y,ok;do{x=40+Math.random()*440;y=50+Math.random()*210;ok=Math.hypot(x-S.p.x,y-S.p.y)>70&&spots.every(s=>Math.hypot(s.x-x,s.y-y)>62);guard++}while(!ok&&guard<400);spots.push({x,y,c})});
+ S.L=spots.map((s,i)=>Object.assign(s,{id:i,gone:false}));
+ $('#leaves').innerHTML=S.L.map(s=>`<g class="lf" id="lf${s.id}" transform="translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})"><circle class="lring" r="26" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/><g class="lb"><path d="M-22 4 C-22 -20 4 -26 22 -18 C24 4 6 22 -22 4Z" fill="#7cc65e" ${st(2.5)}/><path d="M-18 2 Q0 -6 18 -15" stroke="#4f9a3e" stroke-width="2" fill="none"/><circle cx="0" cy="-1" r="15" fill="#fffaf0" ${st(2.2)}/><text x="0" y="8" text-anchor="middle" font-family="Patrick Hand,cursive" font-size="24" fill="${OL}">${s.c}</text></g></g>`).join('')}
+function nextLetter(){return lb(S.word).toLowerCase()[S.n]}
+function loop(t){if(!S.on)return;const dt=Math.min(.05,S.last?(t-S.last)/1000:.016);S.last=t;
+ if(S.tx!=null&&!S.busy){const dx=S.tx-S.p.x,dy=S.ty-S.p.y,d=Math.hypot(dx,dy);if(d>3){const want=Math.atan2(dy,dx);let da=want-S.p.a;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;S.p.a+=Math.max(-6*dt,Math.min(6*dt,da));const sp=Math.min(130,d*3);S.p.x+=Math.cos(S.p.a)*sp*dt;S.p.y+=Math.sin(S.p.a)*sp*dt;S.p.x=Math.max(14,Math.min(506,S.p.x));S.p.y=Math.max(30,Math.min(286,S.p.y));
+  S.trail.unshift({x:S.p.x,y:S.p.y});if(S.trail.length>260)S.trail.pop();drawBody();
+  if(S.ready)S.L.forEach(s=>{if(!s.gone&&Math.hypot(s.x-S.p.x,s.y-S.p.y)<24)eat(s)})}}
+ requestAnimationFrame(loop)}
+async function eat(s){if(s.gone||!S.ready)return;const el=$('#lf'+s.id);const want=nextLetter();
+ if(s.c===want){s.gone=true;el.classList.add('eat');setTimeout(()=>el.remove(),300);$('#head').classList.remove('chomp');void $('#head').getBoundingClientRect;$('#head').classList.add('chomp');SFX.pop();E.speak(s.c);S.n++;S.segs++;tray();hintNext();
+  if(S.n>=lb(S.word).length)wordDone();return}
+ if(el.classList.contains('bad'))return;el.classList.add('bad');SFX.bad();S.bad++;if(S.segs>SEG0)S.segs--;say('game',`Not ${s.c}. Find ${want}!`,'owl');setTimeout(()=>el.classList.remove('bad'),700);
+ S.p.a+=Math.PI;S.tx=S.p.x+Math.cos(S.p.a)*40;S.ty=S.p.y+Math.sin(S.p.a)*40;if(S.bad>=2)hintNext(true)}
+function hintNext(force){$$('.lf').forEach(e=>e.classList.remove('next'));if(!force&&S.bad<2)return;const w=nextLetter();const s=S.L&&S.L.find(s=>!s.gone&&s.c===w);if(s)$('#lf'+s.id).classList.add('next')}
+async function wordDone(){S.ready=false;S.busy=true;const [sx,sy]=toScreen($('#stage'),S.p.x,S.p.y,520,300);S.w++;cheer('game',sx,sy);const w=lb(S.word);
+ say('game',`${w.split('').join(', ')}. ${w.charAt(0).toUpperCase()+w.slice(1)}! Yummy!`,'owl');tray();await T(2400);
+ if(S.w>=GOALW){await metamorph();return}S.busy=false;newWord()}
+function newWord(){S.word=V[S.order[S.w%S.order.length]];S.n=0;S.bad=0;placeLetters();tray();S.ready=true;say('game',pick([`Let's spell ${lb(S.word)}!`,`Spell ${lb(S.word)}. Eat the letters!`,`Can you spell ${lb(S.word)}?`]),'owl')}
+async function metamorph(){$('#leaves').innerHTML='';E.rain&&E.rain(24);const f=$('#fly');f.style.display='';f.setAttribute('transform',`translate(${S.p.x} ${S.p.y})`);$('#head').style.display='none';$('#body').innerHTML='';
+ say('game','Wow! Now I am a butterfly! Thank you!','owl');SFX.bloom&&SFX.bloom();let y=S.p.y;for(let i=0;i<20;i++){y-=6;f.setAttribute('transform',`translate(${S.p.x+Math.sin(i/2)*16} ${y}) scale(${1+i*.02})`);await T(90)}
+ S.on=false;ending('game','kite','Sâu hóa bướm!',`Em đã đánh vần đúng ${GOALW} từ để sâu con lớn lên và hóa thành bướm.`,'#5aa84a')}
+function start(){reset();S.order=shuffle(V.map((_,j)=>j));S.on=true;S.last=0;requestAnimationFrame(loop);newWord()}
+init({start,reset});
+window.__test={fast(){S.K=.05},state(){return {busy:S.busy,ready:S.ready,w:S.w,n:S.n,word:S.word&&lb(S.word)}},
+ right(){const s=S.L.find(s=>!s.gone&&s.c===nextLetter());if(s)eat(s);return !!s},wrong(){const s=S.L.find(s=>!s.gone&&s.c!==nextLetter()&&!lb(S.word).includes(s.c));if(s)eat(s);return !!s}};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tháp câu</title>
+<meta name="claude:search" content="A listening game for young English learners where a little frog in a scarf hops across a river on lily pads. A duck says a word such as Jump to the hat, and the player taps the lily pad with that picture; later rounds use sound pairs like cat and hat or box and fox. The river is drawn in bright cartoon style with ripples, reeds, dragonflies, fish shadows, fireflies for a jar and a frog family waiting on the far bank.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600;1,700&family=Patrick+Hand&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/engine.css">
+<style>
+:root{--bgA:#dff0fb;--bgB:#bfe0f4;--bgC:#f6fbff;--glow:226,244,255}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer}
+#cartL{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;will-change:transform;overflow:visible}
+.blk text{font-family:var(--font-b);fill:#4b3a2e}
+.slot7{fill:none;stroke:#4b3a2e;stroke-dasharray:6 5;stroke-width:2;opacity:.55}
+.slot7.next{stroke:#e8792f;opacity:1;stroke-width:3.5}
+.hookB{transform-box:fill-box;transform-origin:50% 0}
+.hookB.sw{animation:t7sw 1.4s ease-in-out infinite}
+.fall{transition:transform .7s cubic-bezier(.5,0,.9,.6),opacity .7s}
+.flr.wob{transform-box:fill-box;transform-origin:50% 100%;animation:t7wob .5s}
+.v6tray{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;width:100%}
+.chip{font-family:var(--font-b);font-size:clamp(20px,3vw,30px);min-width:64px;min-height:62px;padding:4px 16px;border-radius:14px;border:3px solid var(--ink);background:#fff3d6;color:var(--ink);box-shadow:0 5px 0 rgba(75,58,46,.3);cursor:pointer;touch-action:manipulation}
+.chip:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(75,58,46,.3)}
+.chip.on{background:#ffe27a;transform:translateY(-4px)}
+.chip.used{visibility:hidden}
+.chip.no{animation:v6no .12s linear 4 alternate}
+.chip.hl{animation:v6hint 1s ease-in-out infinite}
+.v6tray .hint{margin:0;flex-basis:100%}
+.dropBtn{background:#8ee3a0}
+@keyframes t7pulse{50%{stroke-width:4}}
+@keyframes t7sw{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes t7wob{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+@keyframes v6no{from{transform:translateX(-5px) rotate(-3deg)}to{transform:translateX(5px) rotate(3deg)}}
+@keyframes v6hint{50%{transform:scale(1.08);box-shadow:0 0 0 6px #ffe27a}}
+</style>
+<style id="v7calm">/* v7: large looping scenery made still so the game stays smooth on iPad */.rsw,.rip{animation:none!important}</style></head>
+<body>
+<div class="skybg" id="skybg"></div>
+<canvas id="fx"></canvas>
+<header class="top">
+  <button class="ib press" id="back" aria-label="Về menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1>Tháp câu</h1>
+  <button class="ib press" id="txt" aria-label="Ẩn hoặc hiện chữ tiếng Anh" aria-pressed="true">Aa</button>
+  <button class="ib press" id="snd" aria-label="Bật hoặc tắt âm hiệu ứng" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></svg></button>
+</header>
+<main>
+<section class="screen" id="game">
+  <div class="hud"><div class="avatar"></div><div class="bubble"><span class="txt"></span><span class="listen"><i></i><i></i><i></i><i></i></span></div><button class="ear press" aria-label="Nghe lại"></button></div>
+  <div class="meter"></div>
+  <div class="stage" id="stage" style="--ar:1.7333">
+    <svg id="scene" data-wc viewBox="0 0 520 300" aria-label="Màn chơi: cần cẩu xây tháp bằng các khối chữ"></svg>
+    <div class="layer" id="layer"></div>
+    <div class="flash"></div>
+    <div class="start"><div class="sc"><div class="who" data-k="keeper"></div><p>Chú thợ xây tháp bằng câu tiếng Anh! Nghe câu, chọn đúng chữ tiếp theo ở dưới để móc lên cần cẩu, rồi chạm màn hình đúng lúc khối chữ ở trên ô trống để thả. Xây đủ 4 tầng là có mái nhà!</p><button class="play" aria-label="Bắt đầu"><svg viewBox="0 0 24 24"><path d="M6 3.5l14 8.5-14 8.5z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button><b>Bắt đầu</b></div></div>
+  </div>
+  <div class="tray" id="ctl"></div>
+</section>
+</main>
+<div id="end" hidden><div class="endcard"><div class="badge"></div><h3></h3><p></p><div class="stars3"></div><div class="row"><button class="btn green" id="again">Chơi lại</button><button class="btn ghosty" id="toMenu">Về menu</button></div></div></div>
+<script src="../shared/engine.js"></script>
+<script>
+{
+const {$,$$,mk,ART,art,critter,SFX,speak,burst,say,say0,react,meter,award,cheer,oops,center,ending,init,wait,pick,shuffle,OL,st,shine,stagePt,toScreen,RM}=E;
+const NS='http://www.w3.org/2000/svg';
+const S={K:1,busy:false,ready:false,i:0};const T=ms=>wait(Math.max(1,ms*S.K));
+const DEF=['apple','banana','orange','egg','cake','bread','lemon','cat','ball','duck','teddy','book','kite'];
+/* the words of the LOOK unit the menu picked, or the built-in set */
+function vocab(n,spec){const u=E.needs(Object.assign({count:n},spec||{}));return u?u.slice().sort((a,b)=>(b.drawn?1:0)-(a.drawn?1:0)).map(o=>o.k):DEF.slice()}
+const lb=k=>E.label(k);
+const the=k=>{const l=lb(k);return /^[A-Z]/.test(l)||(/s$/.test(l)&&!/ss$/.test(l))?l:'the '+l};
+const noArt=(()=>{const ps=(E.U.patterns||[]).filter(p=>/\{w\}/.test(p));return E.U.custom&&ps.length>0&&ps.every(p=>!/\b(a|an|it's|is|got|this is|that's)\s\{w\}/i.test(p))})();
+const aan=k=>{const l=lb(k);return noArt||/^[A-Z]/.test(l)||(/s$/.test(l)&&!/ss$/.test(l))?l:(/^[aeiou]/i.test(l)?'an ':'a ')+l};
+const pic=(k,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s/100})">${ART[k]}</g>`;
+const sv=(tag,a,html)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(html)e.innerHTML=html;return e};
+const scr=()=>$('#scene');
+const ptIn=(e)=>stagePt($('#stage'),e.clientX,e.clientY,520,300);
+const FLOORS=4,X0=128,X1=436,BY=270,FH=38,CY=30;
+const COLS=['#ffd6a5','#cdeac0','#bde0fe','#ffc8dd','#fdffb6','#e2cfff'];
+function clause(s,k){const parts=(s.match(/[^.?!]+[.?!]+/g)||[s]).map(x=>x.trim());const l=lb(k).toLowerCase();return parts.find(p=>p.toLowerCase().includes(l))||parts[0]}
+function makeSents(){const ks=vocab(FLOORS);const out=[];const D=[k=>`It's ${aan(k)}.`,k=>`I've got ${aan(k)}.`,k=>`This is my ${lb(k)}.`,k=>`Look at the ${lb(k)}!`];
+ ks.slice(0,FLOORS).forEach((k,i)=>{let s;const o=E.U.words.find(w=>w.k===k);if(E.U.custom&&o&&E.U.patterns.some(p=>/\{w\}/.test(p)))s=clause(E.sentence(o,i),k);else s=D[i%D.length](k);
+  let t=s.split(/\s+/).filter(Boolean);if(t.length<3)t=`It's ${aan(k)}.`.split(' ');out.push({k,s:t.join(' '),t})});
+ while(out.length<FLOORS)out.push(out[out.length%Math.max(1,out.length)]||{k:'cat',s:"It's a cat.",t:["It's",'a','cat.']});return out}
+function layout(t){let ws=t.map(w=>16+w.length*12.5);const gap=6;let tot=ws.reduce((a,b)=>a+b,0)+gap*(t.length-1);const sc=Math.min(1,(X1-X0)/tot);ws=ws.map(w=>w*sc);tot=tot*sc;let x=(X0+X1)/2-tot/2;
+ return ws.map(w=>{const o={x,w,cx:x+w/2};x+=w+gap*sc;return o})}
+const fy=f=>BY-(f+1)*FH;
+function blockSVG(w,txt,col,fs){return `<rect x="${-w/2}" y="0" width="${w}" height="${FH-4}" rx="8" fill="${col}" ${st(2.5)}/><rect x="${-w/2+5}" y="4" width="${w-10}" height="6" rx="3" fill="#fff" opacity=".5"/><text x="0" y="${FH/2+5}" text-anchor="middle" font-size="${fs}">${txt.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</text>`}
+function scene(){return `<defs><linearGradient id="t7sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe3f6"/><stop offset="1" stop-color="#fdf3df"/></linearGradient></defs>
+ <rect width="520" height="300" fill="url(#t7sky)"/>${E.cloud(250,70,.55)}${E.cloud(470,110,.45)}${E.sunG(470,48,14,8,10)}
+ <path d="M0 250 Q90 225 180 246 T360 240 T520 236 V300 H0Z" fill="#cfe8b8" ${st(2)}/>
+ <rect x="0" y="${BY}" width="520" height="30" fill="#b9a58c" ${st(2)}/>
+ <path d="M44 ${BY} V${CY+4}" stroke="${OL}" stroke-width="3"/><path d="M58 ${BY} V${CY+4}" stroke="${OL}" stroke-width="3"/>${Array.from({length:8},(_,i)=>`<path d="M44 ${BY-i*30} L58 ${BY-i*30-30}" stroke="${OL}" stroke-width="2"/>`).join('')}
+ <rect x="30" y="${CY-8}" width="470" height="14" rx="4" fill="#ffd166" ${st(2.5)}/>${Array.from({length:15},(_,i)=>`<path d="M${40+i*31} ${CY-8} l15 14 l16 -14" fill="none" stroke="${OL}" stroke-width="1.5" opacity=".6"/>`).join('')}
+ <rect x="20" y="${CY-14}" width="40" height="26" rx="5" fill="#ff9aa2" ${st(2.5)}/>
+ <g id="tower"></g><g id="ghosts"></g>
+ <g id="sign" transform="translate(8 80)"><rect x="0" y="0" width="74" height="74" rx="12" fill="#fffaf0" ${st(2.5)}/><g id="signP"></g></g>
+ <g id="fx"></g>`}
+function tray(){const F=S.F[S.f];const idx=shuffle(F.t.map((_,i)=>i));S.chips=idx;
+ $('#ctl').innerHTML=`<div class="v6tray">${idx.map(i=>`<button class="chip" data-i="${i}">${F.t[i].replace(/</g,'&lt;')}</button>`).join('')}<button class="chip dropBtn" id="dropB" aria-label="Thả khối">⬇</button><p class="hint">Chọn chữ tiếp theo, rồi chạm màn hình khi khối chữ ở trên ô cam.</p></div>`;
+ $$('#ctl .chip[data-i]').forEach(b=>b.onclick=()=>choose(+b.dataset.i,b));$('#dropB').onclick=()=>drop()}
+function ghosts(){const F=S.F[S.f];const L=layout(F.t);$('#ghosts').innerHTML=L.map((o,i)=>i<S.j?'':`<rect class="slot7 ${i===S.j?'next':''}" x="${o.x}" y="${fy(S.f)+2}" width="${o.w}" height="${FH-4}" rx="8"/>`).join('');S.L=L}
+function newFloor(){const F=S.F[S.f];S.j=0;S.held=null;S.miss=0;$('#signP').innerHTML=pic(F.k,7,7,60);ghosts();tray();$('#hook').innerHTML='';S.speed=70+S.f*18;
+ say('game',F.s,'keeper')}
+function cartLayer(){let L=$('#cartL');if(!L){L=document.createElementNS('http://www.w3.org/2000/svg','svg');L.id='cartL';L.setAttribute('viewBox','0 0 520 300');L.setAttribute('aria-hidden','true');scr().after(L)}
+ L.innerHTML=`<g id="cart"><rect x="-14" y="${CY-4}" width="28" height="12" rx="4" fill="#7cc6ff" ${st(2)}/><line id="cable" x1="0" y1="${CY+8}" x2="0" y2="${CY+40}" stroke="${OL}" stroke-width="2"/><g id="hook" class="hookB sw"></g></g>`;S.k=0}
+function moveCart(){const L=$('#cartL'),sc=scr();if(!L||!sc)return;if(!S.k){S.k=Math.min(sc.clientWidth/520,sc.clientHeight/300)||1}L.style.transform=`translate3d(${(S.x*S.k).toFixed(1)}px,0,0)`}
+addEventListener('resize',()=>{S.k=0;moveCart()});
+function reset(){S.busy=false;S.ready=false;S.on=false;S.f=0;S.j=0;S.held=null;S.x=X0;S.dir=1;S.score=0;S.perfect=0;S.F=makeSents();
+ scr().innerHTML=scene();cartLayer();meter('game',FLOORS*2);$('#ctl').innerHTML='';say0('game','keeper')}
+function loop(ts){if(!S.on)return;const dt=Math.min(.05,(ts-(S.last||ts))/1000);S.last=ts;
+ if(!S.dropping){S.x+=S.dir*S.speed*dt;if(S.x>X1){S.x=X1;S.dir=-1}if(S.x<X0){S.x=X0;S.dir=1}}
+ moveCart();requestAnimationFrame(loop)}
+function hang(){const F=S.F[S.f];const i=S.held;const w=i==null?0:S.L[S.j].w;const len=fy(S.f)-CY-60;$('#cable').setAttribute('y2',i==null?CY+30:CY+8+Math.max(20,len));
+ $('#hook').innerHTML=i==null?'':`<g transform="translate(0 ${CY+8+Math.max(20,len)})"><path d="M-6 -4 Q0 6 6 -4" fill="none" stroke="${OL}" stroke-width="2.5"/>${blockSVG(w,F.t[i],COLS[S.j%COLS.length],Math.min(22,w/F.t[i].length*1.6)).replace('y="0"','y="4"')}</g>`}
+function choose(i,b){if(!S.ready||S.busy||S.dropping)return;const F=S.F[S.f];SFX.tap();E.speak(F.t[i].replace(/[.?!,]/g,''));
+ if(F.t[i]===F.t[S.j]){$$('#ctl .chip').forEach(c=>c.classList.remove('on','hl'));b.classList.add('on');S.held=i;S.miss=0;hang();say('game',`Good! Now drop "${F.t[i].replace(/[.?!,]/g,'')}" on the orange box.`,'keeper')}
+ else{b.classList.add('no');setTimeout(()=>b.classList.remove('no'),600);SFX.bad();S.miss++;const prev=F.t.slice(0,S.j).join(' ');say('game',S.j?`Listen: ${F.s} What comes after "${prev}"?`:`Listen: ${F.s} How does it start?`,'keeper');
+  if(S.miss>=2){const c=$$('#ctl .chip[data-i]').find(c=>F.t[+c.dataset.i]===F.t[S.j]&&!c.classList.contains('used'));c&&c.classList.add('hl')}}}
+async function drop(){if(!S.ready||S.busy||S.dropping)return;if(S.held==null){say('game','First pick the next word!','keeper');SFX.boing();return}
+ const F=S.F[S.f];const slot=S.L[S.j];const x=S.x;const off=x-slot.cx;S.dropping=true;SFX.whoosh();
+ const g=$('#hook').firstElementChild;const y0=CY+8+Math.max(20,fy(S.f)-CY-60);$('#hook').classList.remove('sw');
+ const tol=Math.max(14,slot.w*.42);
+ if(Math.abs(off)<=tol){const ty=fy(S.f)+2-y0-4;g.style.transition=`transform ${.35*S.K}s ease-in`;g.setAttribute('transform',`translate(0 ${y0})`);await T(16);g.style.transform=`translate(0px,${ty}px)`;await T(380);
+  $('#hook').innerHTML='';const fl=$(`#fl${S.f}`)||(()=>{const e=sv('g',{id:'fl'+S.f,class:'flr'});$('#tower').appendChild(e);return e})();
+  const nb=sv('g',{class:'blk',transform:`translate(${slot.cx.toFixed(1)} ${fy(S.f)+2})`},blockSVG(slot.w,F.t[S.held],COLS[S.j%COLS.length],Math.min(22,slot.w/F.t[S.held].length*1.6)));fl.appendChild(nb);
+  const perfect=Math.abs(off)<=Math.max(6,slot.w*.14);SFX.drop();if(perfect){S.perfect++;SFX.coin();const [sx,sy]=E.toScreen($('#stage'),slot.cx,fy(S.f),520,300);burst(sx,sy,10,{shape:'star',colors:['#ffd166','#ff9aa2']});say('game','Perfect drop!','keeper')}
+  else{fl.classList.remove('wob');void fl.getBBox;fl.classList.add('wob')}
+  $$('#ctl .chip').find(c=>+c.dataset.i===S.held).classList.add('used');S.held=null;S.j++;hang();$('#hook').classList.add('sw');S.dropping=false;
+  if(S.j>=F.t.length){S.busy=true;$('#ghosts').innerHTML='';const [cx,cy]=E.toScreen($('#stage'),282,fy(S.f)+FH/2,520,300);cheer('game',cx,cy);await T(500);E.speak(F.s);say('game',F.s,'keeper');await T(2200);S.f++;
+   if(S.f>=FLOORS){await roof();return}S.busy=false;newFloor()}else ghosts();return}
+ // missed: the block swings off and falls
+ g.setAttribute('transform',`translate(0 ${y0})`);g.classList.add('fall');await T(16);g.style.transform=`translate(${off>0?40:-40}px,300px) rotate(${off>0?40:-40}deg)`;g.style.opacity='0';SFX.bad();
+ say('game',off>0?'Too far right! Wait for the orange box.':'Too far left! Wait for the orange box.','keeper');await T(800);$('#hook').classList.add('sw');hang();S.dropping=false}
+async function roof(){S.ready=false;S.on=false;const y=fy(FLOORS-1);const r=sv('g',{class:'roof'},`<path d="M${X0-14} ${y+2} L${(X0+X1)/2} ${y-58} L${X1+14} ${y+2}Z" fill="#ff9aa2" ${st(3)}/><circle cx="${(X0+X1)/2}" cy="${y-26}" r="12" fill="#fffaf0" ${st(2.5)}/><path d="M${(X0+X1)/2} ${y-58} V${y-82} l20 7 l-20 7" fill="#ffd166" ${st(2)}/>`);
+ $('#tower').appendChild(r);SFX.fanfare();E.rain&&E.rain(30);say('game','What a tall tower!','keeper');await T(1800);
+ ending('game','book','Tháp câu thật cao!',`Em xếp đúng ${FLOORS} câu tiếng Anh, có ${S.perfect} lần thả hoàn hảo.`,'#4c8fcf')}
+function tapStage(e){if(e.target.closest&&e.target.closest('.start,.end,button'))return;drop()}
+function start(){reset();$('#stage').addEventListener('pointerdown',tapStage);S.on=true;S.last=0;requestAnimationFrame(loop);newFloor();S.ready=true}
+init({start,reset});
+window.__test={fast(){S.K=.05},state(){return {busy:S.busy||!!S.dropping,ready:S.ready,f:S.f,j:S.j}},
+ right(){const F=S.F[S.f];if(S.held==null){const c=$$('#ctl .chip[data-i]').find(c=>!c.classList.contains('used')&&F.t[+c.dataset.i]===F.t[S.j]);choose(+c.dataset.i,c)}else{S.x=S.L[S.j].cx;S.dir=1;drop()}},
+ wrong(){const F=S.F[S.f];if(S.held==null){const c=$$('#ctl .chip[data-i]').find(c=>!c.classList.contains('used')&&F.t[+c.dataset.i]!==F.t[S.j]);if(c)choose(+c.dataset.i,c)}else{S.x=S.L[S.j].cx+(S.L[S.j].cx>280?-90:90);drop()}}};
+}
+</script>
+</body>
+</html>

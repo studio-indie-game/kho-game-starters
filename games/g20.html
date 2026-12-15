@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quẹt đúng sai</title>
+<meta name="claude:search" content="A listening game for young English learners where a little frog in a scarf hops across a river on lily pads. A duck says a word such as Jump to the hat, and the player taps the lily pad with that picture; later rounds use sound pairs like cat and hat or box and fox. The river is drawn in bright cartoon style with ripples, reeds, dragonflies, fish shadows, fireflies for a jar and a frog family waiting on the far bank.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600;1,700&family=Patrick+Hand&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/engine.css">
+<style>
+:root{--bgA:#e2f6ef;--bgB:#bfe8da;--bgC:#f6fffb;--glow:226,250,240}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+#deck{position:absolute;left:50%;top:6%;width:42%;height:88%;transform:translateX(-50%);z-index:4}
+.card7{position:absolute;inset:0;background:#fffaf0;border:3px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 rgba(75,58,46,.25);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6% 5%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.card7.back{transform:translate(8px,8px) rotate(3deg);background:#f3e6cf}
+.card7.back2{transform:translate(-6px,12px) rotate(-3deg);background:#ead9bd}
+.card7 .pic{width:78%;flex:1;display:grid;place-items:center}
+.card7 .pic svg{width:100%;height:100%;max-height:100%}
+.card7 .sen{font-family:var(--font-b);font-size:clamp(20px,3.4vw,36px);color:var(--ink);text-align:center;line-height:1.1;padding:4px 6px;background:#fff3d6;border-radius:12px;width:100%}
+.card7 .tag{position:absolute;top:10px;font-family:var(--font-b);font-size:30px;padding:2px 12px;border-radius:10px;border:3px solid;opacity:0}
+.card7 .tag.y{right:10px;color:#2f8a3a;border-color:#2f8a3a;transform:rotate(12deg)}
+.card7 .tag.n{left:10px;color:#c0392b;border-color:#c0392b;transform:rotate(-12deg)}
+.card7.go{transition:transform .35s ease-in,opacity .35s}
+.card7.snap{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.card7.no{animation:v6no .12s linear 4 alternate}
+.card7.new{animation:q0in .35s cubic-bezier(.3,1.5,.5,1)}
+.v6tray{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;width:100%}
+.qb{font-family:var(--font-b);font-size:26px;min-width:120px;min-height:64px;border-radius:16px;border:3px solid var(--ink);color:var(--ink);box-shadow:0 5px 0 rgba(75,58,46,.3);cursor:pointer}
+.qb:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(75,58,46,.3)}
+.qb.n{background:#ffc8c8}.qb.y{background:#c9efc1}
+.qb.hl{animation:v6hint 1s ease-in-out infinite}
+.v6tray .streak{font-family:var(--font-b);font-size:24px;color:var(--ink);background:#fffaf0;border:3px solid var(--ink);border-radius:14px;padding:4px 12px}
+.v6tray .hint{margin:0;flex-basis:100%}
+@keyframes q0in{from{transform:scale(.7) translateY(30px);opacity:0}}
+@keyframes v6no{from{transform:translateX(-6px) rotate(-2deg)}to{transform:translateX(6px) rotate(2deg)}}
+@keyframes v6hint{50%{transform:scale(1.08);box-shadow:0 0 0 6px #ffe27a}}
+</style>
+</head>
+<body>
+<div class="skybg" id="skybg"></div>
+<canvas id="fx"></canvas>
+<header class="top">
+  <button class="ib press" id="back" aria-label="Về menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1>Quẹt đúng sai</h1>
+  <button class="ib press" id="txt" aria-label="Ẩn hoặc hiện chữ tiếng Anh" aria-pressed="true">Aa</button>
+  <button class="ib press" id="snd" aria-label="Bật hoặc tắt âm hiệu ứng" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></svg></button>
+</header>
+<main>
+<section class="screen" id="game">
+  <div class="hud"><div class="avatar"></div><div class="bubble"><span class="txt"></span><span class="listen"><i></i><i></i><i></i><i></i></span></div><button class="ear press" aria-label="Nghe lại"></button></div>
+  <div class="meter"></div>
+  <div class="stage" id="stage" style="--ar:1.7333">
+    <svg id="scene" data-wc viewBox="0 0 520 300" aria-label="Màn chơi: chồng thẻ tranh có câu tiếng Anh, hai bên là ô Đúng và ô Sai"></svg>
+    <div class="layer" id="layer"></div>
+    <div class="flash"></div>
+    <div class="start"><div class="sc"><div class="who" data-k="giraffe"></div><p>Hươu cao cổ đố em! Mỗi thẻ có một bức tranh và một câu tiếng Anh. Câu nói đúng với tranh thì quẹt thẻ sang phải, nói sai thì quẹt sang trái. Trả lời nhanh để được chuỗi lửa!</p><button class="play" aria-label="Bắt đầu"><svg viewBox="0 0 24 24"><path d="M6 3.5l14 8.5-14 8.5z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button><b>Bắt đầu</b></div></div>
+  </div>
+  <div class="tray" id="ctl"></div>
+</section>
+</main>
+<div id="end" hidden><div class="endcard"><div class="badge"></div><h3></h3><p></p><div class="stars3"></div><div class="row"><button class="btn green" id="again">Chơi lại</button><button class="btn ghosty" id="toMenu">Về menu</button></div></div></div>
+<script src="../shared/engine.js"></script>
+<script>
+{
+const {$,$$,mk,ART,art,critter,SFX,speak,burst,say,say0,react,meter,award,cheer,oops,center,ending,init,wait,pick,shuffle,OL,st,shine,stagePt,toScreen,RM}=E;
+const NS='http://www.w3.org/2000/svg';
+const S={K:1,busy:false,ready:false,i:0};const T=ms=>wait(Math.max(1,ms*S.K));
+const DEF=['apple','banana','orange','egg','cake','bread','lemon','cat','ball','duck','teddy','book','kite'];
+/* the words of the LOOK unit the menu picked, or the built-in set */
+function vocab(n,spec){const u=E.needs(Object.assign({count:n},spec||{}));return u?u.slice().sort((a,b)=>(b.drawn?1:0)-(a.drawn?1:0)).map(o=>o.k):DEF.slice()}
+const lb=k=>E.label(k);
+const the=k=>{const l=lb(k);return /^[A-Z]/.test(l)||(/s$/.test(l)&&!/ss$/.test(l))?l:'the '+l};
+const noArt=(()=>{const ps=(E.U.patterns||[]).filter(p=>/\{w\}/.test(p));return E.U.custom&&ps.length>0&&ps.every(p=>!/\b(a|an|it's|is|got|this is|that's)\s\{w\}/i.test(p))})();
+const aan=k=>{const l=lb(k);return noArt||/^[A-Z]/.test(l)||(/s$/.test(l)&&!/ss$/.test(l))?l:(/^[aeiou]/i.test(l)?'an ':'a ')+l};
+const pic=(k,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s/100})">${ART[k]}</g>`;
+const sv=(tag,a,html)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(html)e.innerHTML=html;return e};
+const scr=()=>$('#scene');
+const ptIn=(e)=>stagePt($('#stage'),e.clientX,e.clientY,520,300);
+const V=vocab(4);const N=Math.min(6,V.length);
+const DECK=10;
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+function statement(k,i){const o=E.U.words.find(w=>w.k===k);
+ if(E.U.custom&&o){const s=E.sentence(o,i);const cl=(s.match(/[^.?!]+[.!]+/g)||[]).map(x=>x.trim()).find(c=>c.toLowerCase().includes(lb(k).toLowerCase())&&/^(this is|it's|that's|he's|she's|i've got|look)/i.test(c));if(cl)return cl}
+ return pick([`It's ${aan(k)}.`,`This is ${aan(k)}.`,`Look! ${cap(aan(k))}.`])}
+function makeDeck(){const ks=V.slice(0,N);const d=[];for(let i=0;i<DECK;i++){const k=ks[i%ks.length];const truth=i%2===0;const other=pick(ks.filter(x=>x!==k));d.push({k,truth,s:statement(truth?k:other,i),other})}
+ // a few same-picture pairs keep it honest: shuffle but avoid three answers alike in a row
+ let s;for(let t=0;t<20;t++){s=shuffle(d);let ok=true;for(let i=2;i<s.length;i++)if(s[i].truth===s[i-1].truth&&s[i].truth===s[i-2].truth)ok=false;if(ok)break}return s}
+function scene(){return `<rect width="520" height="300" fill="#d8f2e8"/>
+ <path d="M0 0 H150 Q130 150 150 300 H0Z" fill="#ffd9d6" ${st(2.5)}/><path d="M520 0 H370 Q390 150 370 300 H520Z" fill="#d6f2c9" ${st(2.5)}/>
+ <g transform="translate(58 150)"><circle r="34" fill="#fff" ${st(3)}/><path d="M-13 -13 L13 13 M13 -13 L-13 13" stroke="#c0392b" stroke-width="8" stroke-linecap="round"/><text y="60" text-anchor="middle" font-size="22" fill="#c0392b" font-family="Patrick Hand,cursive">No</text></g>
+ <g transform="translate(462 150)"><circle r="34" fill="#fff" ${st(3)}/><path d="M-15 0 L-4 12 L16 -12" fill="none" stroke="#2f8a3a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><text y="60" text-anchor="middle" font-size="22" fill="#2f8a3a" font-family="Patrick Hand,cursive">Yes</text></g>
+ ${Array.from({length:10},(_,i)=>`<circle cx="${170+((i*53)%180)}" cy="${20+((i*37)%260)}" r="${3+i%3}" fill="#fff" opacity=".6"/>`).join('')}`}
+function tray(){$('#ctl').innerHTML=`<div class="v6tray"><button class="qb n" id="bN">✗ Sai</button><span class="streak">🔥 ${S.streak}</span><span class="streak">🃏 ${S.d.length}</span><button class="qb y" id="bY">Đúng ✓</button><p class="hint">Quẹt thẻ sang phải nếu câu đúng với tranh, sang trái nếu sai. Hoặc bấm nút.</p></div>`;
+ $('#bN').onclick=()=>answer(false);$('#bY').onclick=()=>answer(true)}
+function deal(){const dk=$('#deck');const c=S.d[0];if(!c){dk.innerHTML='';return}
+ dk.innerHTML=(S.d.length>2?'<div class="card7 back2"></div>':'')+(S.d.length>1?'<div class="card7 back"></div>':'')+`<div class="card7 top new"><span class="tag n">NO</span><span class="tag y">YES</span><div class="pic">${art(c.k)}</div><div class="sen">${c.s}</div></div>`;
+ const el=$('#deck .top');swipe(el);S.t0=Date.now();say('game',c.s,'giraffe');E.speak(c.s);S.busy=false}
+function swipe(el){let sx=null,dx=0;el.addEventListener('pointerdown',e=>{if(!S.ready||S.busy)return;sx=e.clientX;dx=0;el.classList.remove('snap','new');el.setPointerCapture&&el.setPointerCapture(e.pointerId)});
+ el.addEventListener('pointermove',e=>{if(sx==null)return;dx=e.clientX-sx;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;el.querySelector('.tag.y').style.opacity=Math.max(0,dx/90);el.querySelector('.tag.n').style.opacity=Math.max(0,-dx/90)});
+ const up=()=>{if(sx==null)return;sx=null;const w=el.getBoundingClientRect().width;if(Math.abs(dx)>w*.35){answer(dx>0)}else{el.classList.add('snap');el.style.transform='';el.querySelectorAll('.tag').forEach(t=>t.style.opacity=0)}};
+ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
+async function answer(yes){if(!S.ready||S.busy||!S.d.length)return;S.busy=true;const c=S.d[0];const el=$('#deck .top');const fast=Date.now()-S.t0<4000;
+ if(yes===c.truth){S.d.shift();S.ok++;S.streak++;$$('.qb').forEach(b=>b.classList.remove('hl'));S.best=Math.max(S.best,S.streak);if(el){el.classList.add('go');el.querySelector(yes?'.tag.y':'.tag.n').style.opacity=1;el.style.transform=`translateX(${yes?520:-520}px) rotate(${yes?30:-30}deg)`;el.style.opacity=0}
+  const [x,y]=center($('#stage'));cheer('game',x+(yes?160:-160),y);if(S.streak>=3||fast)SFX.coin();meter('game',S.d.length);
+  say('game',c.truth?`Yes! ${c.s}`:`Right! It's not ${aan(c.other)}. It's ${aan(c.k)}.`,'giraffe');tray();await T(1300);
+  if(!S.d.length){S.ready=false;await T(300);ending('game','book','Mắt tinh tai thính!',`Em đoán đúng ${DECK} thẻ, chuỗi lửa dài nhất là ${S.best}.`,'#2f8a6a');return}deal();return}
+ S.streak=0;S.miss++;SFX.bad();if(el){el.classList.add('snap');el.style.transform='';el.classList.remove('no');void el.offsetWidth;el.classList.add('no')}
+ say('game',c.truth?`Look again! It IS ${aan(c.k)}. Swipe right!`:`Look again! It's ${aan(c.k)}, not ${aan(c.other)}. Swipe left!`,'giraffe');
+ $(c.truth?'#bY':'#bN').classList.add('hl');await T(900);S.busy=false}
+function reset(){S.busy=false;S.ready=false;S.ok=0;S.streak=0;S.best=0;S.miss=0;S.d=makeDeck();scr().innerHTML=scene();let dk=$('#deck');if(!dk){$('#stage').insertAdjacentHTML('beforeend','<div id="deck"></div>');dk=$('#deck')}dk.innerHTML='';meter('game',DECK);$('#ctl').innerHTML='';say0('game','giraffe')}
+function start(){reset();tray();S.ready=true;deal()}
+init({start,reset});
+window.__test={fast(){S.K=.05},state(){return {busy:S.busy,ready:S.ready,left:S.d.length,ok:S.ok}},right(){answer(S.d[0].truth)},wrong(){answer(!S.d[0].truth)}};
+}
+</script>
+</body>
+</html>

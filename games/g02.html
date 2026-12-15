@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ná bóng bay</title>
+<meta name="claude:search" content="A slingshot balloon-popping game for young learners of English. The player drags a fluffy ball creature back in a wooden slingshot, aims with a dotted path and lets go to pop the balloon the monkey asks for by colour or number. It shows a sunny fairground hill with bunting, a striped tent, a big wheel and floating numbered balloons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600;1,700&family=Patrick+Hand&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/engine.css">
+<style>
+:root{--bgA:#d4ecff;--bgB:#ffd9c2;--bgC:#fff4ea;--glow:255,244,226}
+#scene{cursor:grab}
+#scene text{font-family:'Patrick Hand',system-ui,cursive;font-weight:700}
+.g2cloud{animation:g2cl linear infinite}
+@keyframes g2cl{from{transform:translateX(-160px)}to{transform:translateX(680px)}}
+.g2bunt{transform-box:view-box;transform-origin:260px 0;animation:g2bu 4.5s ease-in-out infinite}
+@keyframes g2bu{0%,100%{transform:rotate(-.6deg)}50%{transform:rotate(.6deg) translateY(1.5px)}}
+.g2wheel{transform-box:fill-box;transform-origin:center;animation:spin 40s linear infinite}
+.g2cab{transform-box:fill-box;transform-origin:50% 0;animation:g2cabk 40s linear infinite reverse}
+@keyframes g2cabk{to{transform:rotate(360deg)}}
+.g2tuft{transform-box:fill-box;transform-origin:50% 100%;animation:sway 2.8s ease-in-out infinite}
+.g2flag{transform-box:fill-box;transform-origin:0 50%;animation:g2fl 1.8s ease-in-out infinite alternate}
+@keyframes g2fl{from{transform:skewY(-6deg) scaleX(.92)}to{transform:skewY(5deg)}}
+.g2eyes{transform-box:fill-box;transform-origin:center;animation:blink 3.8s infinite}
+#bobo .m2,#bobo .m3,#bobo .e2{display:none}
+#bobo.pull .m1,#bobo.fly .m1,#bobo.pull .e1{display:none}
+#bobo.pull .m2,#bobo.pull .e2{display:inline}
+#bobo.fly .m3{display:inline}
+.g2tray{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;width:100%}
+.g2pop{display:flex;gap:8px}
+.g2pop svg{width:44px;height:56px}
+.g2pop svg.on{animation:starPop .6s cubic-bezier(.3,1.6,.5,1)}
+.g2tray .hint{width:auto;max-width:360px}
+@media (prefers-reduced-motion:reduce){.g2cloud,.g2bunt,.g2wheel,.g2cab,.g2tuft,.g2flag,.g2eyes{animation:none}}
+</style>
+<style id="v7calm">/* v7: large looping scenery made still so the game stays smooth on iPad */.g2bunt,.g2wheel{animation:none!important}</style></head>
+<body>
+<div class="skybg" id="skybg"></div>
+<canvas id="fx"></canvas>
+<header class="top">
+  <button class="ib press" id="back" aria-label="Về menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1>Ná bóng bay</h1>
+  <button class="ib press" id="txt" aria-label="Ẩn hoặc hiện chữ tiếng Anh" aria-pressed="true">Aa</button>
+  <button class="ib press" id="snd" aria-label="Bật hoặc tắt âm hiệu ứng" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></svg></button>
+</header>
+<main>
+<section class="screen" id="game">
+  <div class="hud"><div class="avatar"></div><div class="bubble"><span class="txt"></span><span class="listen"><i></i><i></i><i></i><i></i></span></div><button class="ear press" aria-label="Nghe lại"></button></div>
+  <div class="meter"></div>
+  <div class="stage" id="stage" style="--ar:1.7333">
+    <svg id="scene" data-wc viewBox="0 0 520 300" aria-label="Màn chơi"></svg>
+    <div class="layer" id="layer"></div>
+    <div class="flash"></div>
+    <div class="start"><div class="sc"><div class="who" data-k="monkey"></div><p>Nghe bạn Khỉ nói màu hoặc số. Kéo Bobo trên cái ná ra phía sau, nhắm theo đường chấm rồi thả tay để bắn vỡ đúng quả bóng!</p><button class="play" aria-label="Bắt đầu"><svg viewBox="0 0 24 24"><path d="M6 3.5l14 8.5-14 8.5z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button><b>Bắt đầu</b></div></div>
+  </div>
+  <div class="tray" id="ctl"></div>
+</section>
+</main>
+<div id="end" hidden><div class="endcard"><div class="badge"></div><h3></h3><p></p><div class="stars3"></div><div class="row"><button class="btn green" id="again">Chơi lại</button><button class="btn ghosty" id="toMenu">Về menu</button></div></div></div>
+<script src="../shared/engine.js"></script>
+<script>
+{
+const {$,$$,mk,OL,st,shine,SFX,note,noise,burst,say,say0,react,meter,cheer,oops,ending,init,wait,shuffle,NUM,RM,toScreen,sunG,bird}=E;
+const VW=520,VH=300,NS='http://www.w3.org/2000/svg';
+const G_=520,K=8.6,MAXP=70,BR=11,BALR=23,STEP=1/120,GROUND=262;
+const REST=[81,181],TIPB=[66,176],TIPF=[98,174];
+const COL={red:'#ef4444',blue:'#2f80ed',yellow:'#ffd23f',green:'#38b26b',purple:'#8a5cf6',orange:'#ff9f1c',pink:'#ff8fab'};
+const COLD={red:'#b91c1c',blue:'#1f5fb8',yellow:'#d9a800',green:'#23864c',purple:'#6237c8',orange:'#d97a00',pink:'#e0607f'};
+let ROUNDS=[
+ {kind:'col',col:'red',line:'Pop the red balloon!',set:[['red',7],['blue',3],['yellow',9],['green',4],['orange',11]]},
+ {kind:'num',n:12,line:'Pop number twelve!',set:[['blue',12],['pink',2],['orange',20],['green',11],['yellow',13]]},
+ {kind:'col',col:'purple',line:'Pop the purple balloon!',set:[['purple',6],['pink',8],['blue',14],['red',17],['orange',10]]},
+ {kind:'num',n:19,line:'Pop number nineteen!',set:[['red',19],['purple',9],['green',16],['yellow',18],['blue',10]]},
+ {kind:'both',col:'green',n:15,line:'Pop the green balloon with number fifteen!',set:[['green',15],['green',5],['yellow',15],['red',16],['blue',15]]}
+];
+/* v4: with a lesson loaded, rounds 1, 3 and 5 put the lesson's pictures on the balloons (needs 5 words) */
+{const uw=E.needs({count:5,fallback:'Game cần ít nhất 5 từ, đang dùng màu và số'});if(uw){const CL=['red','blue','yellow','green','orange','pink','purple'];
+ const wr=()=>{const five=shuffle(uw).slice(0,5),t=five[0];return {kind:'word',w:t.k,line:`Pop the ${E.label(t.k)}!`,set:five.map((o,i)=>[CL[(i+Math.floor(Math.random()*7))%7],0,o.k])}};
+ ROUNDS=[wr(),ROUNDS[0],wr(),ROUNDS[1],wr()]}}
+const SLOTS=[
+ [[261,158],[336,182],[399,191],[426,58],[453,155]],
+ [[263,179],[266,110],[344,129],[464,175],[467,83]],
+ [[299,131],[316,194],[364,125],[472,74],[474,161]],
+ [[273,173],[299,111],[389,147],[468,68],[479,155]],
+ [[258,184],[292,102],[356,114],[465,154],[476,74]]
+];
+const S={};
+let svg,gBal,gBack,gFront,gAim,gDeb,boboEl,bandB,bandF,bandBo,bandFo,pouchEl,loopOn=false,last=0,acc=0;
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const f1=v=>Math.round(v*10)/10;
+
+/* ---------- scene ---------- */
+function bunting(){let s='<g class="g2bunt"><path d="M-4 14Q130 40 262 24T524 14" fill="none" stroke="'+OL+'" stroke-width="2"/>';
+ const cols=['#ff6b57','#ffc93c','#38b26b','#2f80ed','#8a5cf6','#ff8fab'];
+ for(let i=0;i<19;i++){const x=8+i*27.5;let y;if(x<262){const t=(x+4)/266;y=(1-t)*(1-t)*14+2*(1-t)*t*40+t*t*24}else{const t=(x-262)/262;y=(1-t)*(1-t)*24+2*(1-t)*t*8+t*t*14}
+  s+=`<path class="g2flag" style="animation-delay:${-i*.37}s" d="M${f1(x-7)} ${f1(y)}L${f1(x+7)} ${f1(y)}L${f1(x)} ${f1(y+15)}Z" fill="${cols[i%6]}" ${st(2)}/>`}
+ return s+'</g>'}
+function tent(x,y){let s=`<g transform="translate(${x} ${y})">`;
+ s+=`<path d="M-48 0L-44 -46H44L48 0Z" fill="#fff" ${st(3)}/>`;
+ for(let i=0;i<4;i++){const a=-44+i*24;s+=`<path d="M${a} -46H${a+12}L${a+12.5} 0H${a-.5}Z" fill="#ff6b57"/>`}
+ s+=`<path d="M-48 0L-44 -46H44L48 0Z" fill="none" ${st(3)}/>`;
+ s+=`<path d="M-12 0Q0 -30 12 0Z" fill="#4b3a2e" opacity=".75"/>`;
+ s+=`<path d="M-54 -44L0 -84L54 -44Z" fill="#ff6b57" ${st(3)}/><path d="M-27 -64L0 -84L-9 -44H-36ZM9 -44L0 -84L27 -64L36 -44Z" fill="#fff"/><path d="M-54 -44L0 -84L54 -44Z" fill="none" ${st(3)}/>`;
+ s+=`<path d="M-54 -44q9 9 18 0q9 9 18 0q9 9 18 0q9 9 18 0q9 9 18 0q9 9 18 0" fill="#ffc93c" ${st(2.5)}/>`;
+ s+=`<path d="M0 -84V-100" ${st(2.5)}/><path class="g2flag" d="M0 -100L16 -95L0 -89Z" fill="#ffc93c" ${st(2)}/>`;
+ return s+'</g>'}
+function wheel(cx,cy,r){let s=`<g opacity=".6"><path d="M${cx-26} ${cy+r+30}L${cx} ${cy}L${cx+26} ${cy+r+30}" fill="none" stroke="#b9a6d6" stroke-width="6" stroke-linecap="round"/><g class="g2wheel"><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#c9b8e6" stroke-width="5"/><circle cx="${cx}" cy="${cy}" r="${r*.55}" fill="none" stroke="#d8cbef" stroke-width="3"/>`;
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;s+=`<path d="M${cx} ${cy}L${f1(cx+r*Math.cos(a))} ${f1(cy+r*Math.sin(a))}" stroke="#c9b8e6" stroke-width="2.5"/>`}
+ const cc=['#ffb3c7','#ffe08a','#a8e6c1','#a9cdf7'];
+ for(let i=0;i<8;i++){const a=i*Math.PI/4,x=f1(cx+r*Math.cos(a)),y=f1(cy+r*Math.sin(a));s+=`<g class="g2cab"><path d="M${x} ${y}v4" stroke="#b9a6d6" stroke-width="2"/><rect x="${x-7}" y="${y+4}" width="14" height="11" rx="4" fill="${cc[i%4]}" stroke="#b9a6d6" stroke-width="2"/></g>`}
+ return s+`</g><circle cx="${cx}" cy="${cy}" r="5" fill="#b9a6d6"/></g>`}
+function tuft(x,y,c,d){return `<path class="g2tuft" style="animation-delay:${d}s" d="M${x-7} ${y}Q${x-6} ${y-9} ${x-9} ${y-14}Q${x-2} ${y-8} ${x} ${y-16}Q${x+2} ${y-8} ${x+9} ${y-13}Q${x+5} ${y-7} ${x+7} ${y}Z" fill="${c}" ${st(2)}/>`}
+function flower(x,y,c){return `<g><path d="M${x} ${y}v8" stroke="#23864c" stroke-width="2"/>${[0,72,144,216,288].map(a=>`<circle cx="${f1(x+4*Math.cos(a*Math.PI/180))}" cy="${f1(y+4*Math.sin(a*Math.PI/180))}" r="3.2" fill="${c}" ${st(1.4)}/>`).join('')}<circle cx="${x}" cy="${y}" r="2.4" fill="#ffc93c" ${st(1.2)}/></g>`}
+function slingWood(){const w='#b8743a',o=st(3);
+ return `<g><ellipse cx="80" cy="262" rx="26" ry="6" fill="#000" opacity=".15"/>
+ <path d="M74 262L76 206Q80 200 84 206L86 262Z" fill="${w}" ${o}/>
+ <path d="M77 210Q68 200 64 174" fill="none" stroke="${OL}" stroke-width="12" stroke-linecap="round"/><path d="M77 210Q68 200 64 174" fill="none" stroke="${w}" stroke-width="6.5" stroke-linecap="round"/>
+ <path d="M83 210Q94 198 99 172" fill="none" stroke="${OL}" stroke-width="12" stroke-linecap="round"/><path d="M83 210Q94 198 99 172" fill="none" stroke="${w}" stroke-width="6.5" stroke-linecap="round"/>
+ <path d="M78 220v30M82 230v18" stroke="#8a5226" stroke-width="2" stroke-linecap="round"/>
+ <rect x="73" y="226" width="14" height="9" rx="3" fill="#ff6b57" ${st(2)}/>
+ <circle cx="64" cy="176" r="4.5" fill="#ffc93c" ${st(2)}/><circle cx="99" cy="174" r="4.5" fill="#ffc93c" ${st(2)}/></g>`}
+function fluffPath(r,n,b){let d='';for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,x=f1(r*Math.cos(a)),y=f1(r*Math.sin(a));if(!i)d+=`M${x} ${y}`;else{const am=(i-.5)/n*Math.PI*2;d+=`Q${f1((r+b)*Math.cos(am))} ${f1((r+b)*Math.sin(am))} ${x} ${y}`}}return d+'Z'}
+function boboSVG(){return `<g id="bobo"><g class="bin">
+ <path d="M-6 9l-2 5h5zM6 9l2 5h-5z" fill="#e07f00" ${st(1.6)}/>
+ <path d="${fluffPath(11.5,14,3.6)}" fill="#ffb347" ${st(2.4)}/>
+ <path d="M-4 -12q1 -6 4 -7q-1 4 2 6" fill="#ffb347" ${st(2)}/>
+ <ellipse cx="0" cy="5" rx="7" ry="5" fill="#ffe0b0"/>
+ ${shine(-6,-6,2.4,4,30)}
+ <g class="g2eyes e1"><ellipse cx="-4.2" cy="-2" rx="3.4" ry="4" fill="#fff" ${st(1.6)}/><ellipse cx="4.2" cy="-2" rx="3.4" ry="4" fill="#fff" ${st(1.6)}/><circle cx="-3.6" cy="-1.4" r="2" fill="${OL}"/><circle cx="4.8" cy="-1.4" r="2" fill="${OL}"/><circle cx="-3" cy="-2.3" r=".8" fill="#fff"/><circle cx="5.4" cy="-2.3" r=".8" fill="#fff"/></g>
+ <g class="e2"><path d="M-7 -4l5 2.4M7 -4l-5 2.4" ${st(2)} fill="none"/><circle cx="-3.8" cy="-.4" r="2" fill="${OL}"/><circle cx="3.8" cy="-.4" r="2" fill="${OL}"/></g>
+ <circle cx="-8" cy="3" r="2" fill="#ff8fab" opacity=".7"/><circle cx="8" cy="3" r="2" fill="#ff8fab" opacity=".7"/>
+ <path class="m1" d="M-2.6 4.2q2.6 2.6 5.2 0" fill="none" ${st(1.6)}/>
+ <path class="m2" d="M-2.6 5h5.2" fill="none" ${st(1.8)}/>
+ <ellipse class="m3" cx="0" cy="5.2" rx="2.2" ry="2.6" fill="#7a2737" ${st(1.4)}/>
+ </g></g>`}
+function build(){svg=$('#scene');
+ let s=`<defs><linearGradient id="g2sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fcdf7"/><stop offset=".75" stop-color="#d9f2ff"/><stop offset="1" stop-color="#fff6d8"/></linearGradient></defs>`;
+ s+=`<rect width="520" height="300" fill="url(#g2sky)"/>`;
+ s+=sunG(34,40,17,34,12);
+ s+=`<g class="g2cloud" style="animation-duration:70s;animation-delay:-10s">${E.cloud(0,40,1.2)}</g><g class="g2cloud" style="animation-duration:95s;animation-delay:-60s">${E.cloud(0,78,.9)}</g><g class="g2cloud" style="animation-duration:120s;animation-delay:-30s" opacity=".85">${E.cloud(0,120,.7)}</g>`;
+ s+=`<path d="M0 214Q90 170 190 206T380 196T520 190V300H0Z" fill="#b8e6a3"/>`;
+ s+=wheel(452,172,52);
+ s+=`<path d="M0 236Q120 206 250 232T520 222V300H0Z" fill="#8fd27a"/>`;
+ s+=tent(206,252);
+ s+=`<g><path d="M300 248v-22M306 248v-22" stroke="#b8743a" stroke-width="3"/><path d="M296 230h14" stroke="#b8743a" stroke-width="3"/></g>`;
+ s+=bunting();
+ s+=`<path d="M0 256Q70 246 140 258T300 262T520 258V300H0Z" fill="#5cbf57" ${st(3)}/><path d="M0 276Q130 268 260 278T520 274V300H0Z" fill="#4aa848"/>`;
+ s+=[[24,262,1],[150,266,0],[236,270,1],[330,268,0],[410,270,1],[500,266,0],[120,288,1],[290,290,0],[460,292,1]].map(([x,y,k],i)=>tuft(x,y,k?'#6fd06a':'#3f9a3d',-i*.4)).join('');
+ s+=flower(186,274,'#ff8fab')+flower(362,282,'#ffffff')+flower(48,284,'#ffc93c')+flower(470,280,'#8a5cf6');
+ s+=bird(150,64,'#ff8fab',0);
+ s+=slingWood();
+ s+=`<g id="g2bal"></g><g id="g2deb"></g><g id="g2aim"></g>`;
+ s+=`<line id="g2bandBk" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><line id="g2bandB" stroke="#7a3e1d" stroke-width="3.6" stroke-linecap="round"/>`;
+ s+=`<ellipse id="g2pouch" rx="6" ry="12" fill="#8a5226" ${st(2.2)}/>`;
+ s+=boboSVG();
+ s+=`<line id="g2bandFk" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><line id="g2bandF" stroke="#a0522d" stroke-width="3.6" stroke-linecap="round"/>`;
+ svg.innerHTML=s;
+ gBal=$('#g2bal');gDeb=$('#g2deb');gAim=$('#g2aim');boboEl=$('#bobo');
+ bandB=$('#g2bandB');bandBo=$('#g2bandBk');bandF=$('#g2bandF');bandFo=$('#g2bandFk');pouchEl=$('#g2pouch');
+ for(let i=0;i<16;i++)el('circle',{r:'3',fill:'#fff',stroke:OL,'stroke-width':'1.4',opacity:'0'},gAim);
+ svg.addEventListener('pointerdown',down);
+ svg.addEventListener('pointermove',moveP);
+ svg.addEventListener('pointerup',up);
+ svg.addEventListener('pointercancel',cancelP);
+}
+
+/* ---------- balloons ---------- */
+function balloonSVG(b){const c=COL[b.col],d=COLD[b.col],o=st(3);
+ return `<g class="bs"><path d="M0 27q-6 8 0 15t0 15q-6 8 0 16" fill="none" stroke="${OL}" stroke-width="1.6" stroke-linecap="round"/>
+ <path d="M-4 30L0 24L4 30Z" fill="${d}" ${st(2)}/>
+ <path d="M0 -27C17 -27 25 -14 25 -2C25 13 12 25 0 26C-12 25 -25 13 -25 -2C-25 -14 -17 -27 0 -27Z" fill="${c}" ${o}/>
+ <path d="M14 -18C20 -10 20 4 13 14" fill="none" stroke="${d}" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+ ${shine(-11,-13,4.5,8,30)}<circle cx="-15" cy="-1" r="2" fill="#fff" opacity=".6"/>
+ ${b.w?`<circle cx="0" cy="-1" r="19" fill="#fff" ${st(2)}/><svg x="-17" y="-18" width="34" height="34" viewBox="0 0 100 100">${E.ART[b.w]}</svg>`:`<text x="0" y="8" text-anchor="middle" font-size="${b.n>9?21:24}" fill="#fff" stroke="${OL}" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${b.n}</text>`}</g>`}
+function bpos(b,t){const ax=RM?0:b.ax,ay=RM?0:b.ay;return[b.x0+Math.sin(t*.8+b.ph)*ax+b.px,b.y0+b.yo+Math.sin(t*1.6+b.ph*1.3)*ay+b.py]}
+function makeSet(ri){const R=ROUNDS[ri];const slots=shuffle(SLOTS[ri]);gBal.innerHTML='';
+ S.balls=R.set.map(([col,n,w],i)=>{const b={col,n,w,x0:slots[i][0],y0:slots[i][1],ph:Math.random()*6.28,ax:3+ri*1.2,ay:4+ri*.5,px:0,py:0,yo:300+i*30,yo0:300+i*30,vyo:0,state:'in',wob:0,wobv:0,tilt:0,i};
+  b.el=el('g',{},gBal);b.el.innerHTML=balloonSVG(b);b.in0=S.clock+i*.12;return b});
+}
+function isTarget(b){const R=ROUNDS[S.r];if(R.kind==='word')return b.w===R.w;if(R.kind==='col')return b.col===R.col;if(R.kind==='num')return b.n===R.n;return b.col===R.col&&b.n===R.n}
+function wrongLine(b){const R=ROUNDS[S.r];if(R.kind==='word')return `That is the ${E.label(b.w)}. ${R.line}`;
+ if(R.kind==='col')return `That is the ${b.col} balloon. ${R.line}`;
+ if(R.kind==='num')return `That is number ${NUM[b.n]}. ${R.line}`;
+ if(b.col===R.col)return `That is number ${NUM[b.n]}. ${R.line}`;
+ if(b.n===R.n)return `That is the ${b.col} balloon. ${R.line}`;
+ return `That is the ${b.col} balloon with number ${NUM[b.n]}. ${R.line}`}
+function rightLine(b){const R=ROUNDS[S.r];if(R.kind==='word')return `Pop! The ${E.label(b.w)}!`;if(R.kind==='col')return `Pop! The ${b.col} balloon!`;if(R.kind==='num')return `Pop! Number ${NUM[b.n]}!`;return `Pop! Green fifteen! Well done!`}
+
+/* ---------- loop ---------- */
+function loop(now){if(!loopOn)return;const dt=Math.min(.05,Math.max(0,(now-last)/1000||0));last=now;acc+=dt;let n=0;while(acc>=STEP&&n<12){step();acc-=STEP;n++}if(n>=12)acc=0;render();requestAnimationFrame(loop)}
+function startLoop(){if(loopOn)return;loopOn=true;last=performance.now();requestAnimationFrame(loop)}
+function step(){const dt=STEP;S.clock+=dt;const t=S.clock;
+ for(const b of S.balls){
+  if(b.state==='in'){const p=(t-b.in0)/1.5;if(p>=1){b.yo=0;b.state='idle'}else if(p>0){const q=p-1,e=1+1.8*q*q*q+.8*q*q;b.yo=b.yo0*(1-e)}}
+  else if(b.state==='away'){b.vyo-=dt*90;b.yo+=b.vyo*dt}
+  b.px*=Math.pow(.04,dt);b.py*=Math.pow(.04,dt);
+  b.wobv+=(-260*b.wob-7*b.wobv)*dt;b.wob+=b.wobv*dt;
+ }
+ S.balls=S.balls.filter(b=>{if(b.state==='away'&&bpos(b,t)[1]<-90){b.el.remove();return false}return true});
+ // pouch spring after release
+ if(S.mode!=='drag'&&S.mode!=='ready'){const p=S.pouch;p.vx+=(-420*(p.x-REST[0])-9*p.vx)*dt;p.vy+=(-420*(p.y-REST[1])-9*p.vy)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
+ if(S.mode==='fly')flyStep(dt,t);
+ else if(S.mode==='back'){S.backT-=dt;if(S.backT<=0)toPouch()}
+ for(const d of S.deb){d.vy+=(d.g||G_)*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.r+=d.vr*dt;d.life-=dt}
+ S.deb=S.deb.filter(d=>{if(d.life<=0||d.y>330){d.el.remove();return false}return true});
+}
+function physStep(o,dt){o.vy+=G_*dt;o.x+=o.vx*dt;o.y+=o.vy*dt}
+function flyStep(dt,t){const B=S.bobo;physStep(B,dt);B.rot+=B.vx*dt*1.6;B.ft+=dt;
+ if(B.ignoreT>0)B.ignoreT-=dt;
+ if(!S.popped)for(const b of S.balls){if(b.state!=='idle'||(B.ignoreT>0&&B.ign===b))continue;const[bx,by]=bpos(b,t);const dx=B.x-bx,dy=B.y-(by-1),dd=Math.hypot(dx,dy);
+  if(dd<BR+BALR){hitBalloon(b,bx,by,dx,dy,dd);if(S.mode!=='fly')return;break}}
+ if(B.y>GROUND-BR&&B.vy>0){B.y=GROUND-BR;B.vy*=-.42;B.vx*=.72;if(Math.abs(B.vy)>40)SFX.step();B.sq=.35}
+ const spd=Math.hypot(B.vx,B.vy);
+ if(B.x>VW+30||B.x<-30||B.y>VH+30||B.ft>7||(B.y>=GROUND-BR-1&&spd<30)){S.mode='back';S.backT=.45;if(!S.popped)missed()}
+}
+function hitBalloon(b,bx,by,dx,dy,dd){const B=S.bobo;
+ if(isTarget(b)){popBalloon(b,bx,by);B.vx*=.75;B.vy*=.6;return}
+ const nx=dd?dx/dd:-1,ny=dd?dy/dd:0;const vn=B.vx*nx+B.vy*ny;
+ if(vn<0){B.vx-=1.7*vn*nx;B.vy-=1.7*vn*ny}
+ B.x=bx+nx*(BR+BALR+.5);B.y=by-1+ny*(BR+BALR+.5);B.ign=b;B.ignoreT=.35;B.sq=.4;
+ b.px-=nx*10;b.py-=ny*8;b.wobv+=vn<0?Math.min(4,-vn/90):1.2;
+ SFX.boing();
+ if(!S.hitWrong){S.hitWrong=true;wrongFeedback(b)}
+}
+async function wrongFeedback(b){const g=S.gen;oops('game');S.misses++;await wait(250);if(g!==S.gen||S.done)return;say('game',wrongLine(b),'monkey')}
+function missed(){S.misses++;if(S.misses>=3)S.longAim=true;
+ if(!S.hitWrong){const R=ROUNDS[S.r];say('game',S.misses===1?'Oh, no balloon! '+R.line:R.line,'monkey')}}
+function toPouch(){S.mode='ready';const B=S.bobo;B.x=REST[0];B.y=REST[1];B.vx=B.vy=0;B.rot=0;B.sq=-.4;S.pouch={x:REST[0],y:REST[1],vx:0,vy:0};boboEl.setAttribute('class','');SFX.pop();
+ if(S.popped){S.popped=false}}
+function popBalloon(b,bx,by){b.state='pop';b.el.remove();S.popped=true;S.balls=S.balls.filter(x=>x!==b);
+ SFX.pop();noise(0,.12,3000,900,.14);note(1400,.02,.1,'square',.05,500);
+ const c=COL[b.col];
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2+Math.random()*.4,v=140+Math.random()*120;const e=el('path',{d:`M-5 -3Q0 -7 5 -3L3 4Q-1 6 -4 3Z`,fill:c,stroke:OL,'stroke-width':'1.6','stroke-linejoin':'round'},gDeb);S.deb.push({el:e,x:bx+Math.cos(a)*14,y:by+Math.sin(a)*14,vx:Math.cos(a)*v,vy:Math.sin(a)*v-60,r:0,vr:(Math.random()-.5)*900,life:1.4,g:380})}
+ const str=el('path',{d:'M0 0q-6 8 0 15t0 15q-6 8 0 16',fill:'none',stroke:OL,'stroke-width':'1.6','stroke-linecap':'round'},gDeb);S.deb.push({el:str,x:bx,y:by+27,vx:0,vy:20,r:0,vr:(Math.random()-.5)*120,life:2.2,g:260});
+ const knot=el('path',{d:'M-4 3L0 -3L4 3Z',fill:COLD[b.col],stroke:OL,'stroke-width':'2','stroke-linejoin':'round'},gDeb);S.deb.push({el:knot,x:bx,y:by+27,vx:0,vy:20,r:0,vr:0,life:2.2,g:260});
+ const[sx,sy]=toScreen($('#stage'),bx,by,VW,VH);burst(sx,sy,26,{colors:[c,'#fff','#ffc93c',COLD[b.col]]});
+ cheer('game',sx,sy);react($('#game .avatar'),'happy');
+ const dot=$$('.g2pop svg')[S.r];if(dot){dot.innerHTML=miniBal(b.col);dot.classList.add('on')}
+ say('game',rightLine(b),'monkey');
+ S.phase='won';nextRound();
+}
+
+/* ---------- render ---------- */
+function render(){const t=S.clock;
+ for(const b of S.balls){const[x,y]=bpos(b,t);const tilt=RM?0:Math.sin(t*1.1+b.ph)*4-b.px*.8;const w=b.wob*.12;
+  b.el.setAttribute('transform',`translate(${f1(x)} ${f1(y)}) rotate(${f1(tilt)}) scale(${f1((1+w)*100)/100} ${f1((1-w)*100)/100})`)}
+ const B=S.bobo;B.sq*=.86;const sq=B.sq;
+ let bx=B.x,by=B.y,rot=B.rot;
+ if(S.mode==='ready'&&!RM){by+=Math.sin(t*2.2)*.8}
+ boboEl.setAttribute('transform',`translate(${f1(bx)} ${f1(by)}) rotate(${f1(rot)}) scale(${f1((1+sq*.5)*100)/100} ${f1((1-sq*.5)*100)/100})`);
+ // bands + pouch
+ let px,py;if(S.mode==='ready'||S.mode==='drag'){px=B.x;py=B.y}else{px=S.pouch.x;py=S.pouch.y}
+ const ang=Math.atan2(py-REST[1]-.0001,px-REST[0])*180/Math.PI;const pulled=Math.hypot(px-REST[0],py-REST[1]);
+ const ox=pulled>3?Math.cos(ang*Math.PI/180)*6:-5,oy=pulled>3?Math.sin(ang*Math.PI/180)*6:3;
+ const cx=px+ox,cy=py+oy;const ar=(pulled>3?ang:90)*Math.PI/180,qx=-Math.sin(ar)*10,qy=Math.cos(ar)*10;
+ let e1=[cx+qx,cy+qy],e2=[cx-qx,cy-qy];if(Math.hypot(e1[0]-TIPB[0],e1[1]-TIPB[1])>Math.hypot(e2[0]-TIPB[0],e2[1]-TIPB[1]))[e1,e2]=[e2,e1];
+ [[bandB,bandBo,TIPB,e1],[bandF,bandFo,TIPF,e2]].forEach(([a,o,tp,e])=>{[a,o].forEach(l=>{l.setAttribute('x1',tp[0]);l.setAttribute('y1',tp[1]);l.setAttribute('x2',f1(e[0]));l.setAttribute('y2',f1(e[1]))})});
+ pouchEl.setAttribute('cx',f1(cx));pouchEl.setAttribute('cy',f1(cy));pouchEl.setAttribute('transform',`rotate(${f1(pulled>3?ang:90)} ${f1(cx)} ${f1(cy)})`);
+ for(const d of S.deb)d.el.setAttribute('transform',`translate(${f1(d.x)} ${f1(d.y)}) rotate(${f1(d.r)})`);
+}
+function drawAim(){const dots=gAim.children;const B=S.bobo;const vx=(REST[0]-B.x)*K,vy=(REST[1]-B.y)*K;const pulled=Math.hypot(REST[0]-B.x,REST[1]-B.y);const n=S.longAim?16:10;
+ for(let i=0;i<dots.length;i++){const d=dots[i];if(i>=n||pulled<8){d.setAttribute('opacity','0');continue}const tt=(i+1)*.07;const x=B.x+vx*tt,y=B.y+vy*tt+.5*G_*tt*tt;d.setAttribute('cx',f1(x));d.setAttribute('cy',f1(y));d.setAttribute('r',f1(Math.max(1.4,3.6-i*.16)));d.setAttribute('opacity',String(f1(Math.max(.25,1-i*.055)*100)/100))}}
+function clearAim(){for(const d of gAim.children)d.setAttribute('opacity','0')}
+
+/* ---------- input ---------- */
+function vpt(e){const r=$('#stage').getBoundingClientRect();if(!r.width||!r.height)return null;return[(e.clientX-r.left)/r.width*VW,(e.clientY-r.top)/r.height*VH]}
+function down(e){if(S.phase!=='play'||S.mode!=='ready'||S.done)return;const p=vpt(e);if(!p)return;if(Math.hypot(p[0]-REST[0],p[1]-REST[1])>58)return;e.preventDefault();
+ S.mode='drag';S.pid=e.pointerId;S.lastTone=0;try{svg.setPointerCapture(e.pointerId)}catch(_){}boboEl.setAttribute('class','pull');SFX.pick();S.grab=[p[0]-S.bobo.x,p[1]-S.bobo.y];dragTo(p)}
+function dragTo(p){const B=S.bobo;let dx=p[0]-S.grab[0]-REST[0],dy=p[1]-S.grab[1]-REST[1];const d=Math.hypot(dx,dy);if(d>MAXP){dx*=MAXP/d;dy*=MAXP/d}
+ if(dy>GROUND-BR-REST[1])dy=GROUND-BR-REST[1];B.x=REST[0]+dx;B.y=REST[1]+dy;B.rot=0;
+ const lv=Math.floor(Math.min(d,MAXP)/14);if(lv!==S.lastTone){S.lastTone=lv;note(240+lv*60,0,.06,'triangle',.07)}drawAim()}
+function moveP(e){if(S.mode!=='drag'||e.pointerId!==S.pid)return;const p=vpt(e);if(p)dragTo(p)}
+function up(e){if(S.mode!=='drag'||e.pointerId!==S.pid)return;const B=S.bobo;const dx=REST[0]-B.x,dy=REST[1]-B.y;clearAim();
+ if(Math.hypot(dx,dy)<10){S.mode='ready';B.x=REST[0];B.y=REST[1];boboEl.setAttribute('class','');return}
+ launch(dx*K,dy*K)}
+function cancelP(){if(S.mode!=='drag')return;clearAim();S.mode='ready';S.bobo.x=REST[0];S.bobo.y=REST[1];boboEl.setAttribute('class','')}
+function launch(vx,vy){const B=S.bobo;S.pouch={x:B.x,y:B.y,vx:vx*.6,vy:vy*.6};B.vx=vx;B.vy=vy;B.ft=0;B.ign=null;B.ignoreT=0;B.sq=.3;S.hitWrong=false;S.mode='fly';boboEl.setAttribute('class','fly');
+ SFX.whoosh();note(200,0,.22,'triangle',.16,90);S.shots++}
+
+/* ---------- aiming for tests ---------- */
+function simulate(vx,vy,target){const o={x:REST[0]-vx/K,y:REST[1]-vy/K,vx,vy};let t=S.clock;
+ for(let k=0;k<1200;k++){physStep(o,STEP);t+=STEP;
+  for(const b of S.balls){if(b.state!=='idle')continue;const[bx,by]=bpos(b,t);if(Math.hypot(o.x-bx,o.y-(by-1))<(b===target?BR+BALR-5:BR+BALR+4))return b===target}
+  if(o.x>VW+30||o.y>VH+30||o.x<-30)return false}
+ return false}
+function aimAt(b){const maxV=MAXP*K*.98;
+ for(let T=.3;T<2.4;T+=.02){const[bx,by]=bpos(b,S.clock+T);const T1=T-1/K,vx=(bx-REST[0])/T1,vy=(by-1-REST[1]-.5*G_*T*T)/T1;if(Math.hypot(vx,vy)>maxV||REST[1]-vy/K>GROUND-BR)continue;if(simulate(vx,vy,b))return[vx,vy]}
+ return null}
+function shootAt(i){if(S.mode!=='ready'||S.phase!=='play')return false;const b=S.balls[i];if(!b)return false;const v=aimAt(b);if(!v)return false;
+ S.bobo.x=REST[0]-v[0]/K;S.bobo.y=REST[1]-v[1]/K;launch(v[0],v[1]);return true}
+
+/* ---------- rounds ---------- */
+function miniBal(col){const c=col?COL[col]:'#fff',o=st(2.5);return `<path d="M22 40q-3 6 0 10t0 6" fill="none" stroke="${OL}" stroke-width="1.6"/><path d="M22 4C32 4 38 12 38 20C38 30 30 38 22 39C14 38 6 30 6 20C6 12 12 4 22 4Z" fill="${c}" ${o} ${col?'':'stroke-dasharray="4 4" opacity=".7"'}/>${col?shine(15,14,3,5,30):''}`}
+function tray(){$('#ctl').innerHTML=`<div class="g2tray"><p class="hint">Kéo Bobo ra sau, nhắm theo đường chấm rồi thả tay!</p><div class="g2pop">${ROUNDS.map(()=>`<svg viewBox="0 0 44 56" aria-hidden="true">${miniBal('')}</svg>`).join('')}</div></div>`}
+async function nextRound(){const r=S.r,g=S.gen;await wait(1500);if(g!==S.gen||S.done||S.r!==r)return;
+ for(const b of S.balls){if(b.state!=='pop'){b.state='away';b.vyo=-20}}
+ note(523,0,.3,'sine',.08,1046);
+ S.r++;if(S.r>=ROUNDS.length){finish();return}
+ await wait(700);if(g!==S.gen||S.done)return;round()}
+async function round(){const R=ROUNDS[S.r],g=S.gen;S.phase='intro';S.misses=0;S.longAim=false;makeSet(S.r);SFX.whoosh();
+ await wait(1300);for(let k=0;k<40&&S.balls.some(b=>b.state==='in');k++)await wait(100);if(g!==S.gen||S.done)return;S.phase='play';say('game',R.line,'monkey')}
+async function finish(){const g=S.gen;S.done=true;S.phase='end';say('game','Bye bye, balloons! Well done!','monkey');react($('#game .avatar'),'happy');
+ for(const b of S.balls)if(b.state!=='pop'){b.state='away';b.vyo=-30}
+ SFX.bloom();if(!RM){S.bobo.sq=.6}
+ await wait(2400);if(g!==S.gen)return;
+ ending('game','ball','Xạ thủ bóng bay!',ROUNDS[0].kind==='word'?'Con đã nghe tiếng Anh và bắn vỡ đúng 5 quả bóng theo từ mới, theo màu và theo số. Giỏi quá!':'Con đã nghe tiếng Anh và bắn vỡ đúng 5 quả bóng theo màu và theo số. Giỏi quá!','#ef4444')}
+
+function reset(){S.gen=(S.gen||0)+1;S.r=0;S.clock=0;S.done=false;S.phase='idle';S.mode='ready';S.shots=0;S.misses=0;S.popped=false;S.hitWrong=false;
+ if(S.deb)S.deb.forEach(d=>d.el.remove());S.deb=[];if(gBal)gBal.innerHTML='';S.balls=[];
+ S.bobo={x:REST[0],y:REST[1],vx:0,vy:0,rot:0,sq:0,ft:0,ignoreT:0};S.pouch={x:REST[0],y:REST[1],vx:0,vy:0};
+ if(boboEl)boboEl.setAttribute('class','');if(gAim)clearAim();
+ meter('game',5);tray();say0('game','monkey');startLoop()}
+async function start(){reset();const g=S.gen;say('game','Pull Bobo back. Then let go!','monkey');await wait(2300);if(g===S.gen&&S.phase==='idle')round()}
+
+build();
+window.__test={
+ state:()=>({round:S.r,phase:S.phase,mode:S.mode,shots:S.shots,balls:S.balls.map(b=>b.col+b.n+':'+b.state)}),
+ target:()=>S.balls.findIndex(b=>isTarget(b)&&b.state==='idle'),
+ wrong:()=>S.balls.findIndex(b=>!isTarget(b)&&b.state==='idle'),
+ shootAt,
+ win(){const i=this.target();return i>=0&&shootAt(i)},
+ drag(dx,dy){if(S.mode!=='ready'||S.phase!=='play')return false;S.mode='drag';S.grab=[0,0];dragTo([REST[0]-dx,REST[1]-dy]);up({pointerId:S.pid});return true}
+};
+init({start,reset});
+}
+</script>
+</body>
+</html>

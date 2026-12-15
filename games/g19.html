@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simon nói</title>
+<meta name="claude:search" content="A listening game for young English learners where a little frog in a scarf hops across a river on lily pads. A duck says a word such as Jump to the hat, and the player taps the lily pad with that picture; later rounds use sound pairs like cat and hat or box and fox. The river is drawn in bright cartoon style with ripples, reeds, dragonflies, fish shadows, fireflies for a jar and a frog family waiting on the far bank.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600;1,700&family=Patrick+Hand&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/engine.css">
+<style>
+:root{--bgA:#efe3ff;--bgB:#d9c6f7;--bgC:#faf6ff;--glow:240,230,255}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.it{cursor:pointer}
+.it .ib{transform-box:fill-box;transform-origin:50% 100%;transition:transform .15s}
+.it.pop .ib{animation:s9pop .45s}
+.it.no .ib{animation:v6no .12s linear 4 alternate}
+.it .ring{opacity:0}.it.hl .ring{opacity:1;animation:s9r 1s ease-in-out infinite}
+#fuse{transition:none}
+.simon .critter{overflow:visible}
+.simon.talk{animation:s9talk .35s 2}
+.bigsay{font-family:var(--font-b);fill:#4b3a2e}
+.v6tray{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;width:100%}
+.v6tray .streak{font-family:var(--font-b);font-size:26px;color:var(--ink);background:#fffaf0;border:3px solid var(--ink);border-radius:14px;padding:4px 14px}
+.v6tray .hint{margin:0;flex-basis:100%}
+@keyframes s9pop{40%{transform:scale(1.25) translateY(-6px)}}
+@keyframes s9r{50%{stroke-width:7}}
+@keyframes s9talk{50%{transform:translateY(-4px)}}
+@keyframes v6no{from{transform:translateX(-5px) rotate(-4deg)}to{transform:translateX(5px) rotate(4deg)}}
+</style>
+</head>
+<body>
+<div class="skybg" id="skybg"></div>
+<canvas id="fx"></canvas>
+<header class="top">
+  <button class="ib press" id="back" aria-label="Về menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1>Simon nói</h1>
+  <button class="ib press" id="txt" aria-label="Ẩn hoặc hiện chữ tiếng Anh" aria-pressed="true">Aa</button>
+  <button class="ib press" id="snd" aria-label="Bật hoặc tắt âm hiệu ứng" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></svg></button>
+</header>
+<main>
+<section class="screen" id="game">
+  <div class="hud"><div class="avatar"></div><div class="bubble"><span class="txt"></span><span class="listen"><i></i><i></i><i></i><i></i></span></div><button class="ear press" aria-label="Nghe lại"></button></div>
+  <div class="meter"></div>
+  <div class="stage" id="stage" style="--ar:1.7333">
+    <svg id="scene" data-wc viewBox="0 0 520 300" aria-label="Màn chơi: bạn Simon đứng giữa sân khấu, quanh là sáu bức tranh"></svg>
+    <div class="layer" id="layer"></div>
+    <div class="flash"></div>
+    <div class="start"><div class="sc"><div class="who" data-k="detective"></div><p>Chơi trò Simon nói! Khi nghe "Simon says touch the …", chạm thật nhanh vào đúng hình. Nhưng nếu không có chữ "Simon says" thì đứng yên, đừng chạm gì cả! Trò chơi nhanh dần đó.</p><button class="play" aria-label="Bắt đầu"><svg viewBox="0 0 24 24"><path d="M6 3.5l14 8.5-14 8.5z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button><b>Bắt đầu</b></div></div>
+  </div>
+  <div class="tray" id="ctl"></div>
+</section>
+</main>
+<div id="end" hidden><div class="endcard"><div class="badge"></div><h3></h3><p></p><div class="stars3"></div><div class="row"><button class="btn green" id="again">Chơi lại</button><button class="btn ghosty" id="toMenu">Về menu</button></div></div></div>
+<script src="../shared/engine.js"></script>
+<script>
+{
+const {$,$$,mk,ART,art,critter,SFX,speak,burst,say,say0,react,meter,award,cheer,oops,center,ending,init,wait,pick,shuffle,OL,st,shine,stagePt,toScreen,RM}=E;
+const NS='http://www.w3.org/2000/svg';
+const S={K:1,busy:false,ready:false,i:0};const T=ms=>wait(Math.max(1,ms*S.K));
+const DEF=['apple','banana','orange','egg','cake','bread','lemon','cat','ball','duck','teddy','book','kite'];
+/* the words of the LOOK unit the menu picked, or the built-in set */
+function vocab(n,spec){const u=E.needs(Object.assign({count:n},spec||{}));return u?u.slice().sort((a,b)=>(b.drawn?1:0)-(a.drawn?1:0)).map(o=>o.k):DEF.slice()}
+const lb=k=>E.label(k);
+const the=k=>{const l=lb(k);return /^[A-Z]/.test(l)||(/s$/.test(l)&&!/ss$/.test(l))?l:'the '+l};
+const noArt=(()=>{const ps=(E.U.patterns||[]).filter(p=>/\{w\}/.test(p));return E.U.custom&&ps.length>0&&ps.every(p=>!/\b(a|an|it's|is|got|this is|that's)\s\{w\}/i.test(p))})();
+const aan=k=>{const l=lb(k);return noArt||/^[A-Z]/.test(l)||(/s$/.test(l)&&!/ss$/.test(l))?l:(/^[aeiou]/i.test(l)?'an ':'a ')+l};
+const pic=(k,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s/100})">${ART[k]}</g>`;
+const sv=(tag,a,html)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(html)e.innerHTML=html;return e};
+const scr=()=>$('#scene');
+const ptIn=(e)=>stagePt($('#stage'),e.clientX,e.clientY,520,300);
+const V=vocab(4);const N=Math.min(6,V.length);
+const GOAL=10;
+const POS=[{x:84,y:120},{x:84,y:226},{x:184,y:248},{x:336,y:248},{x:436,y:226},{x:436,y:120}].slice(0,N);
+function scene(){return `<defs><radialGradient id="s9spot" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#fff7d6"/><stop offset="1" stop-color="#e7d8fb"/></radialGradient></defs>
+ <rect width="520" height="300" fill="url(#s9spot)"/>
+ <path d="M0 0 H130 Q120 120 60 300 H0Z" fill="#c86b85" ${st(2.5)}/><path d="M520 0 H390 Q400 120 460 300 H520Z" fill="#c86b85" ${st(2.5)}/>
+ <path d="M0 0 H520 V22 ${Array.from({length:10},(_,i)=>`Q${520-i*52-26} 46 ${520-i*52-52} 22`).join(' ')} H0Z" fill="#a8506a" ${st(2.5)}/>
+ <ellipse cx="260" cy="278" rx="230" ry="26" fill="#e8c79a" ${st(2.5)}/>
+ <g transform="translate(160 22)"><rect width="200" height="16" rx="8" fill="#fffaf0" ${st(2)}/><rect id="fuse" x="3" y="3" width="194" height="10" rx="5" fill="#8ee3a0"/></g>
+ <svg class="simon" id="simon" x="200" y="104" width="120" height="152" viewBox="0 0 120 152">${critter('detective').replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>
+ <g id="items"></g><g id="big"></g>`}
+function tray(){$('#ctl').innerHTML=`<div class="v6tray"><span class="streak">🔥 ${S.streak}</span><span class="streak">⭐ ${S.ok}/${GOAL}</span><p class="hint">Chỉ chạm khi nghe “Simon says”. Không có thì đứng yên chờ hết vạch xanh.</p></div>`}
+function place(){const ks=shuffle(V.slice(0,N));$('#items').innerHTML=ks.map((k,i)=>{const p=POS[i];return `<g class="it" data-k="${k}" transform="translate(${p.x} ${p.y})"><ellipse cx="0" cy="34" rx="34" ry="7" fill="#000" opacity=".1"/><circle cx="0" cy="0" r="38" fill="#fffaf0" ${st(2.5)}/><circle class="ring" cx="0" cy="0" r="44" fill="none" stroke="#ffd166" stroke-width="5"/><g class="ib">${pic(k,-30,-30,60)}</g></g>`}).join('');
+ $$('#items .it').forEach(g=>g.addEventListener('click',()=>tap(g)))}
+function reset(){S.busy=false;S.ready=false;S.ok=0;S.streak=0;S.best=0;S.n=0;S.tok=0;S.cmd=null;scr().innerHTML=scene();meter('game',GOAL);$('#ctl').innerHTML='';say0('game','detective')}
+function big(t,c){$('#big').innerHTML=t?`<text class="bigsay" x="260" y="78" text-anchor="middle" font-size="22" fill="${c||OL}">${t}</text>`:''}
+function fuse(ms){const f=$('#fuse');f.style.transformBox='fill-box';f.style.transformOrigin='0 50%';f.style.transition='none';f.style.transform='scaleX(1)';void f.getBoundingClientRect();requestAnimationFrame(()=>{f.style.transition=`transform ${ms}ms linear`;f.style.transform='scaleX(0)'})}
+async function next(){if(!S.ready)return;S.n++;const tok=++S.tok;
+ const simon=S.n<=2?true:Math.random()<.68;const k=pick(V.slice(0,N).filter(x=>!S.cmd||x!==S.cmd.k));S.cmd={k,simon,done:false};
+ if(S.n%4===0)place();
+ const verb=pick(['touch','find','tap']);const t=`${simon?'Simon says ':''}${verb} ${the(k)}!`;say('game',t,'detective');E.speak(t);
+ const s=$('#simon');s.classList.remove('talk');void s.getBBox;s.classList.add('talk');big(simon?'Simon says…':'…');
+ const D=Math.max(2300,4600-S.ok*220)*S.K;fuse(D);S.busy=false;S.t0=Date.now();
+ await wait(D);if(tok!==S.tok||!S.cmd||S.cmd.done)return;S.cmd.done=true;S.busy=true;
+ if(!simon){good(null,'Good! Simon didn\'t say!');}
+ else{S.streak=0;tray();SFX.boing();big('Too slow!','#c0392b');const g=$$('#items .it').find(e=>e.dataset.k===k);g&&g.classList.add('hl');say('game',`Too slow! It's ${the(k)}.`,'detective');await T(1400);g&&g.classList.remove('hl');next()}}
+async function good(g,msg){S.ok++;S.streak++;S.best=Math.max(S.best,S.streak);tray();meter('game',GOAL-S.ok);
+ if(g){g.classList.remove('pop');void g.getBBox;g.classList.add('pop');const [x,y]=center(g);cheer('game',x,y)}else{SFX.good();const [x,y]=center($('#simon'));burst(x,y,10,{shape:'star',colors:['#ffd166','#c6a8ff']})}
+ if(S.streak>=3)SFX.coin();big(S.streak>=3?`🔥 ${S.streak} in a row!`:'Yes!','#3f9a4a');say('game',msg,'detective');
+ await T(1100);if(S.ok>=GOAL){S.ready=false;S.tok++;await T(400);ending('game','star' in ART?'star':'ball','Nhanh tai nhanh tay!',`Em làm đúng ${GOAL} lệnh, chuỗi đúng dài nhất là ${S.best}.`,'#8a5cc7');return}next()}
+async function tap(g){if(!S.ready||S.busy||!S.cmd||S.cmd.done)return;const k=g.dataset.k;E.speak(lb(k));
+ if(!S.cmd.simon){S.cmd.done=true;S.busy=true;S.tok++;S.streak=0;tray();g.classList.add('no');setTimeout(()=>g.classList.remove('no'),600);SFX.bad();big('Simon didn\'t say!','#c0392b');say('game','Oh no! Simon didn\'t say! Stay still next time.','detective');await T(1600);next();return}
+ if(k===S.cmd.k){S.cmd.done=true;S.busy=true;S.tok++;good(g,pick(['Great!','Super fast!','Well done!']));return}
+ g.classList.add('no');setTimeout(()=>g.classList.remove('no'),600);SFX.bad();S.streak=0;tray();say('game',`That's ${the(k)}. Find ${the(S.cmd.k)}!`,'detective')}
+function start(){reset();place();tray();S.ready=true;say('game','Listen for "Simon says"!','detective');setTimeout(next,1500*S.K)}
+init({start,reset});
+window.__test={fast(){S.K=.05},state(){return {busy:S.busy||!S.cmd||S.cmd.done,ready:S.ready,ok:S.ok,n:S.n}},
+ right(){if(!S.cmd||S.cmd.done)return;if(S.cmd.simon){const g=$$('#items .it').find(e=>e.dataset.k===S.cmd.k);tap(g)}else{S.cmd.done=true;S.busy=true;S.tok++;good(null,'Good! Simon didn\'t say!')}},
+ wrong(){if(!S.cmd||S.cmd.done)return;const g=$$('#items .it').find(e=>e.dataset.k!==S.cmd.k);g&&tap(g)}};
+}
+</script>
+</body>
+</html>

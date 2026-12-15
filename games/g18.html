@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đi chợ nhớ đồ</title>
+<meta name="claude:search" content="A listening game for young English learners where a little frog in a scarf hops across a river on lily pads. A duck says a word such as Jump to the hat, and the player taps the lily pad with that picture; later rounds use sound pairs like cat and hat or box and fox. The river is drawn in bright cartoon style with ripples, reeds, dragonflies, fish shadows, fireflies for a jar and a frog family waiting on the far bank.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,600;0,700;1,600;1,700&family=Patrick+Hand&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/engine.css">
+<style>
+:root{--bgA:#fff0d9;--bgB:#ffd9b0;--bgC:#fffaf1;--glow:255,240,214}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.it{cursor:pointer;transition:opacity .3s}
+.it .ib{transform-box:fill-box;transform-origin:50% 100%;transition:transform .2s}
+.it:hover .ib{transform:scale(1.08)}
+.it.off{opacity:.45;pointer-events:none}
+.it.got{opacity:.15;pointer-events:none}
+.it.no .ib{animation:v6no .12s linear 4 alternate}
+.it.hl .ring{opacity:1;animation:m8r 1s ease-in-out infinite}
+.it .ring{opacity:0}
+.fly{transition:transform .55s cubic-bezier(.4,-.2,.5,1)}
+.tick{opacity:0;transition:opacity .2s}.tick.on{opacity:1}
+.bsk{transform-box:fill-box;transform-origin:50% 100%}
+.bsk.bump{animation:m8b .35s}
+.v6tray{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;width:100%}
+.rbtn{font-family:var(--font-b);font-size:22px;min-height:60px;padding:6px 18px;border-radius:14px;border:3px solid var(--ink);background:#bde0fe;color:var(--ink);box-shadow:0 5px 0 rgba(75,58,46,.3);cursor:pointer}
+.bag8{display:flex;gap:8px}.bag8 span{width:50px;height:50px;border-radius:12px;border:3px dashed var(--ink);display:grid;place-items:center;background:#fffaf0}
+.bag8 span.ok{border-style:solid;background:#cdeac0}.bag8 span svg{width:90%;height:90%}
+.v6tray .hint{margin:0;flex-basis:100%}
+@keyframes v6no{from{transform:translateX(-5px) rotate(-4deg)}to{transform:translateX(5px) rotate(4deg)}}
+@keyframes m8r{50%{stroke-width:7}}
+@keyframes m8b{40%{transform:scale(1.1,.9)}}
+</style>
+</head>
+<body>
+<div class="skybg" id="skybg"></div>
+<canvas id="fx"></canvas>
+<header class="top">
+  <button class="ib press" id="back" aria-label="Về menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <h1>Đi chợ nhớ đồ</h1>
+  <button class="ib press" id="txt" aria-label="Ẩn hoặc hiện chữ tiếng Anh" aria-pressed="true">Aa</button>
+  <button class="ib press" id="snd" aria-label="Bật hoặc tắt âm hiệu ứng" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/></svg></button>
+</header>
+<main>
+<section class="screen" id="game">
+  <div class="hud"><div class="avatar"></div><div class="bubble"><span class="txt"></span><span class="listen"><i></i><i></i><i></i><i></i></span></div><button class="ear press" aria-label="Nghe lại"></button></div>
+  <div class="meter"></div>
+  <div class="stage" id="stage" style="--ar:1.7333">
+    <svg id="scene" data-wc viewBox="0 0 520 300" aria-label="Màn chơi: cửa hàng có hai kệ hàng và một giỏ đi chợ"></svg>
+    <div class="layer" id="layer"></div>
+    <div class="flash"></div>
+    <div class="start"><div class="sc"><div class="who" data-k="rabbit"></div><p>Thỏ nhờ em đi chợ! Nghe thật kỹ thỏ cần mua gì, nhớ cho đúng thứ tự, rồi chạm vào từng món trên kệ để bỏ vào giỏ. Mỗi lượt danh sách sẽ dài hơn một chút!</p><button class="play" aria-label="Bắt đầu"><svg viewBox="0 0 24 24"><path d="M6 3.5l14 8.5-14 8.5z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></button><b>Bắt đầu</b></div></div>
+  </div>
+  <div class="tray" id="ctl"></div>
+</section>
+</main>
+<div id="end" hidden><div class="endcard"><div class="badge"></div><h3></h3><p></p><div class="stars3"></div><div class="row"><button class="btn green" id="again">Chơi lại</button><button class="btn ghosty" id="toMenu">Về menu</button></div></div></div>
+<script src="../shared/engine.js"></script>
+<script>
+{
+const {$,$$,mk,ART,art,critter,SFX,speak,burst,say,say0,react,meter,award,cheer,oops,center,ending,init,wait,pick,shuffle,OL,st,shine,stagePt,toScreen,RM}=E;
+const NS='http://www.w3.org/2000/svg';
+const S={K:1,busy:false,ready:false,i:0};const T=ms=>wait(Math.max(1,ms*S.K));
+const DEF=['apple','banana','orange','egg','cake','bread','lemon','cat','ball','duck','teddy','book','kite'];
+/* the words of the LOOK unit the menu picked, or the built-in set */
+function vocab(n,spec){const u=E.needs(Object.assign({count:n},spec||{}));return u?u.slice().sort((a,b)=>(b.drawn?1:0)-(a.drawn?1:0)).map(o=>o.k):DEF.slice()}
+const lb=k=>E.label(k);
+const the=k=>{const l=lb(k);return /^[A-Z]/.test(l)||(/s$/.test(l)&&!/ss$/.test(l))?l:'the '+l};
+const noArt=(()=>{const ps=(E.U.patterns||[]).filter(p=>/\{w\}/.test(p));return E.U.custom&&ps.length>0&&ps.every(p=>!/\b(a|an|it's|is|got|this is|that's)\s\{w\}/i.test(p))})();
+const aan=k=>{const l=lb(k);return noArt||/^[A-Z]/.test(l)||(/s$/.test(l)&&!/ss$/.test(l))?l:(/^[aeiou]/i.test(l)?'an ':'a ')+l};
+const pic=(k,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s/100})">${ART[k]}</g>`;
+const sv=(tag,a,html)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(html)e.innerHTML=html;return e};
+const scr=()=>$('#scene');
+const ptIn=(e)=>stagePt($('#stage'),e.clientX,e.clientY,520,300);
+const V=vocab(5);const N=Math.min(8,V.length);
+const ROUNDS=[2,2,3,3,4];
+const POS=Array.from({length:8},(_,i)=>({x:136+(i%4)*80,y:i<4?110:212}));
+function scene(){return `<rect width="520" height="300" fill="#ffe9cc"/>${Array.from({length:14},(_,i)=>`<rect x="${i*40}" y="0" width="20" height="300" fill="#ffdcb0" opacity=".55"/>`).join('')}
+ <path d="M0 0 H520 V26 ${Array.from({length:13},(_,i)=>`Q${520-i*40-20} 44 ${520-i*40-40} 26`).join(' ')} H0Z" fill="#ff9aa2" ${st(2.5)}/>
+ <rect x="80" y="44" width="334" height="246" rx="10" fill="#c98f5e" ${st(3)}/><rect x="90" y="52" width="314" height="236" rx="6" fill="#f6dcb6" ${st(2)}/>
+ <rect x="84" y="142" width="326" height="12" rx="4" fill="#b67a4a" ${st(2.5)}/><rect x="84" y="244" width="326" height="12" rx="4" fill="#b67a4a" ${st(2.5)}/>
+ <g transform="translate(20 70)"><rect x="0" y="0" width="50" height="${30+ROUNDS[ROUNDS.length-1]*30}" rx="6" fill="#fffaf0" ${st(2.5)}/><path d="M0 12 H50" stroke="#ff9aa2" stroke-width="2"/><g id="list"></g></g>
+ <g id="items"></g>
+ <g id="bsk" class="bsk" transform="translate(462 262) scale(.92)"><path d="M-40 -40 Q0 -86 40 -40" fill="none" stroke="#b67a4a" stroke-width="6"/><g id="inB"></g><path d="M-44 -40 H44 L36 18 H-36Z" fill="#e8b16d" ${st(3)}/><path d="M-40 -22 H40 M-38 -4 H38" stroke="${OL}" stroke-width="2" opacity=".5"/></g>
+ <rect x="0" y="288" width="520" height="12" fill="#c98f5e"/>`}
+function list(){$('#list').innerHTML=S.want.map((k,i)=>`<g transform="translate(0 ${22+i*30})"><rect x="8" y="0" width="16" height="16" rx="3" fill="#fff" ${st(2)}/><path class="tick ${i<S.got?'on':''}" d="M10 8 l4 5 l8 -11" fill="none" stroke="#3f9a4a" stroke-width="3.5" stroke-linecap="round"/><path d="M29 8 h15" stroke="${OL}" stroke-width="2" opacity=".5"/></g>`).join('')}
+function tray(){$('#ctl').innerHTML=`<div class="v6tray"><button class="rbtn" id="again">🔊 Nghe lại</button><div class="bag8">${S.want.map((k,i)=>`<span class="${i<S.got?'ok':''}">${i<S.got?art(k):''}</span>`).join('')}</div><p class="hint">Nhớ thứ tự thỏ nói. Chạm món đầu tiên trước nhé.</p></div>`;$('#again').onclick=()=>{if(S.ready&&!S.busy){S.replays++;tell()}}}
+function stock(){const ks=shuffle(V.slice(0,N));$('#items').innerHTML=ks.map((k,i)=>{const p=POS[i];return `<g class="it off" data-k="${k}" data-p="${i}" transform="translate(${p.x} ${p.y})"><ellipse cx="0" cy="30" rx="30" ry="6" fill="#000" opacity=".08"/><circle class="ring" cx="0" cy="0" r="38" fill="none" stroke="#ffd166" stroke-width="5"/><g class="ib">${pic(k,-32,-32,64)}</g></g>`}).join('');
+ $$('#items .it').forEach(g=>g.addEventListener('click',()=>tap(g)))}
+const phrase=ks=>{const a=ks.map(aan);return a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1]};
+const live=()=>$$('#items .it').filter(g=>!g.classList.contains('got'));
+async function tell(){S.busy=true;live().forEach(g=>g.classList.add('off'));const t=`Please ${noArt?'find':'buy'} ${phrase(S.want)}.`;say('game',t,'rabbit');E.speak(t);await T(1400+S.want.length*900);
+ say('game',S.got?'Now find the next one!':'Go! What did I say first?','rabbit');live().forEach(g=>g.classList.remove('off'));S.busy=false}
+async function round(){S.want=shuffle(V.slice(0,N)).slice(0,ROUNDS[S.r]);S.got=0;S.miss=0;stock();list();tray();$('#inB').innerHTML='';await T(500);await tell()}
+function reset(){S.busy=false;S.ready=false;S.r=0;S.replays=0;S.errs=0;scr().innerHTML=scene();meter('game',ROUNDS.length*2);$('#ctl').innerHTML='';say0('game','rabbit')}
+async function tap(g){if(!S.ready||S.busy)return;const k=g.dataset.k;const need=S.want[S.got];E.speak(lb(k));
+ if(k===need){S.busy=true;SFX.pick();g.classList.remove('hl');g.classList.add('got');const p=POS[+g.dataset.p];const c=sv('g',{class:'fly',transform:`translate(${p.x-32} ${p.y-32}) scale(.64)`},ART[k]);scr().appendChild(c);await T(16);
+  c.setAttribute('transform',`translate(${434+S.got*8-30} ${200-S.got*6}) scale(.44)`);await T(560);c.parentNode&&c.parentNode.removeChild(c);$('#inB').insertAdjacentHTML('beforeend',`<g transform="translate(${-30+S.got*12} ${-64-S.got*4}) scale(.46)">${ART[k]}</g>`);
+  const b=$('#bsk');b.classList.remove('bump');void b.getBBox;b.classList.add('bump');SFX.coin();S.got++;S.miss=0;list();tray();
+  if(S.got>=S.want.length){S.r++;const [x,y]=center($('#bsk'));cheer('game',x,y);SFX.bell&&SFX.bell();say('game',`Yes! ${phrase(S.want).replace(/^./,c=>c.toUpperCase())}. Thank you!`,'rabbit');await T(1900);
+   if(S.r>=ROUNDS.length){S.ready=false;await T(300);ending('game','cake','Đi chợ giỏi quá!',`Em nhớ đúng ${ROUNDS.reduce((a,b)=>a+b,0)} món theo đúng thứ tự, danh sách dài nhất có ${ROUNDS[ROUNDS.length-1]} món.`,'#e8792f');return}
+   S.busy=false;await round();return}
+  say('game',S.got===1?'Good! And next?':'Yes! What comes next?','rabbit');S.busy=false;return}
+ g.classList.add('no');setTimeout(()=>g.classList.remove('no'),600);SFX.bad();S.miss++;S.errs++;
+ if(S.want.includes(k))say('game',`Yes, ${the(k)}, but not yet! What comes before it?`,'rabbit');else say('game',`Not ${the(k)}! Listen again.`,'rabbit');
+ if(S.miss>=2){const t=live().find(e=>e.dataset.k===need);t&&t.classList.add('hl')}
+ if(!S.want.includes(k)){await T(900);if(S.ready&&!S.busy)tell()}}
+function start(){reset();S.ready=true;round()}
+init({start,reset});
+window.__test={fast(){S.K=.05},state(){return {busy:S.busy,ready:S.ready,r:S.r,got:S.got}},
+ right(){const g=live().find(e=>e.dataset.k===S.want[S.got]);g&&tap(g)},
+ wrong(){const g=live().find(e=>!S.want.includes(e.dataset.k));g&&tap(g)}};
+}
+</script>
+</body>
+</html>
