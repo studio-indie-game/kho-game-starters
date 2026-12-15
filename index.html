@@ -473,6 +473,66 @@ body{color:var(--nv)}
 <div class="sheet" id="reward" aria-hidden="true"><div class="sbox rbox"><div class="rimg" id="rimg"></div><div class="stt" id="rtitle"></div><div class="ssub" id="rsub"></div><button class="gbtn" id="rok">Tuyệt vời!</button></div></div>
 <div id="hidden"><div id="exprs"></div><div id="outfits"></div><button id="tRef"></button><button id="tLook" class="on"></button></div>
 <script>
+/* Lion voice: one voice for the house and every game.
+   Picks the clearest natural English voice the device has, skips novelty voices,
+   and gives it a light, young pitch so it sounds like the lion cub. */
+(function(){
+var S=window.speechSynthesis;
+var BAD=/bad news|good news|bahh|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|junior|kathy|ralph|grandma|grandpa|rocko|eddy|flo\b|reed|sandy|shelley|hysterical|deranged|pipe|princess|eloquence|novelty/i;
+/* child voices already sound young, so they keep their own pitch */
+var CHILD=/\bana\b|\bivy\b|\bjustin\b|\bkevin\b|child|kid/i;
+var RANK=[
+ [/^en[-_]US/i,/(ava|zoe|nicky|samantha|allison|susan|joelle|noelle|ana|jenny|aria|emma).*(premium|enhanced|natural|neural)/i],
+ [/^en[-_]US/i,/microsoft ana .*natural/i],
+ [/^en[-_]US/i,/microsoft (aria|jenny|ava|emma|michelle).*natural/i],
+ [/^en[-_]US/i,/\bnicky\b/i],
+ [/^en[-_]US/i,/\bsamantha\b/i],
+ [/^en[-_]US/i,/\b(ava|zoe|allison|susan|joelle|noelle)\b/i],
+ [/^en[-_]US/i,/google us english/i],
+ [/^en[-_]US/i,/female|woman|zira|aria|jenny|salli|joanna|kendra|kimberly|ivy/i],
+ [/^en[-_]US/i,/./],
+ [/^en[-_](GB|AU|CA|IE|NZ)/i,/(kate|serena|stephanie|martha|libby|sonia|karen|moira|catherine|female)/i],
+ [/^en/i,/./]
+];
+var voice=null,list=[];
+function pick(){
+ list=(S&&S.getVoices())||[];
+ var ok=list.filter(function(v){return !BAD.test(v.name)});
+ voice=null;
+ for(var i=0;i<RANK.length&&!voice;i++){
+  var r=RANK[i],m=ok.filter(function(v){return r[0].test(v.lang)&&r[1].test(v.name)});
+  if(m.length){m.sort(function(a,b){return (b.localService?1:0)-(a.localService?1:0)});voice=m[0];}
+ }
+ return voice;
+}
+if(S){pick();if(S.addEventListener)S.addEventListener('voiceschanged',pick);else S.onvoiceschanged=pick;}
+/* a single word is read a little slower than a sentence so every sound is heard */
+function settings(t,rate){
+ var words=String(t).trim().split(/\s+/).length;
+ var child=voice&&CHILD.test(voice.name);
+ return {pitch:child?1.05:1.18,rate:rate||(words<=2?.78:words<=5?.86:.92)};
+}
+function speak(t,o){
+ o=o||{};
+ if(!S||!t)return null;
+ try{
+  S.cancel();
+  if(!voice)pick();
+  var u=new SpeechSynthesisUtterance(String(t));
+  var st=settings(t,o.rate);
+  u.lang=voice?voice.lang:'en-US';if(voice)u.voice=voice;
+  u.pitch=st.pitch;u.rate=st.rate;u.volume=1;
+  if(o.onend){u.onend=o.onend;u.onerror=o.onend;}
+  /* iOS sometimes stays paused after cancel() */
+  if(S.paused)S.resume();
+  S.speak(u);
+  return u;
+ }catch(e){return null}
+}
+window.PetVoice={speak:speak,pick:pick,stop:function(){try{S&&S.cancel()}catch(e){}},get name(){return voice?voice.name+' ('+voice.lang+')':''}};
+})();
+</script>
+<script>
 (function(){
 var RM=window.ROOMS_META={"living":{"glass":{"x":192,"y":132,"w":346,"h":346},"flags":[{"ch":"H","x":1013.0,"y":113.79291509196271},{"ch":"E","x":1125.0,"y":134.45351473922904},{"ch":"L","x":1237.0,"y":141.96646006550768},{"ch":"L","x":1349.0,"y":136.3317510707987},{"ch":"O","x":1461.0,"y":117.54938775510203}],"clockc":{"x":800,"y":150},"board":{"x":1032,"y":187,"w":316,"h":238},"lampc":{"x":70,"y":360},"blocks":[{"ch":"A","x":8,"y":992,"c":"#6e9bd6"},{"ch":"B","x":65,"y":960,"c":"#ee6f5c"},{"ch":"C","x":144,"y":984,"c":"#f6bb4c"}],"sky":{"x":188,"y":128,"w":354,"h":354},"spr":{"back":{"x":0.0,"y":-220.0,"w":1600.0,"h":1640.0,"z":"b"},"bunting":{"x":926.0,"y":52.7,"w":638.7,"h":158.0,"z":"b"},"clock":{"x":728.7,"y":70.0,"w":142.0,"h":150.0,"z":"b"},"board":{"x":1002.0,"y":159.3,"w":376.7,"h":300.7,"z":"b"},"shelf":{"x":1394.0,"y":274.7,"w":206.0,"h":636.0,"z":"b"},"lamp":{"x":14.7,"y":284.0,"w":116.0,"h":637.3,"z":"b"},"plant":{"x":1134.7,"y":572.0,"w":344.7,"h":378.7,"z":"b"},"chair":{"x":54.0,"y":593.3,"w":433.3,"h":316.7,"z":"b"},"fish":{"x":1080.7,"y":759.3,"w":137.3,"h":245.3,"z":"b"},"fishshadow":{"x":1074.7,"y":972.7,"w":150.7,"h":58.7,"z":"b"},"ballshadow":{"x":1322.0,"y":1144.7,"w":168.0,"h":62.7,"z":"f"},"ball":{"x":1323.3,"y":1035.3,"w":153.3,"h":153.3,"z":"f"},"basket":{"x":0.0,"y":924.7,"w":260.7,"h":381.3,"z":"f"}},"order":["bunting","clock","board","shelf","lamp","plant","chair","fishshadow","fish","ballshadow","ball","basket"]},"kitchen":{"plate":{"x":700,"y":100},"cup":{"x":790,"y":230},"magnets":[{"ch":"A","x":150,"y":320,"c":"#ee6f5c"},{"ch":"B","x":206,"y":356,"c":"#6e9bd6"},{"ch":"C","x":156,"y":410,"c":"#f6bb4c"}],"fridgeopen":true,"oven":{"x":1295,"y":766},"steam":{"x":1290,"y":470},"crate":{"x":105,"y":1150},"words":{},"spr":{"back":{"x":0.0,"y":-220.0,"w":1600.0,"h":1640.0,"z":"b"},"plate":{"x":566.7,"y":102.7,"w":476.7,"h":150.7,"z":"b"},"cup":{"x":672.7,"y":204.7,"w":253.3,"h":84.7,"z":"b"},"fridge":{"x":66.7,"y":246.7,"w":292.7,"h":667.3,"z":"b"},"fridgeopen":{"x":0.0,"y":219.3,"w":333.3,"h":721.3,"z":"b"},"icecream":{"x":112.7,"y":316.7,"w":124.7,"h":138.7,"z":"b"},"milk":{"x":106.7,"y":488.7,"w":58.7,"h":120.7,"z":"b"},"cheese":{"x":186.7,"y":548.7,"w":116.7,"h":60.7,"z":"b"},"egg":{"x":96.7,"y":678.7,"w":206.7,"h":76.7,"z":"b"},"counter":{"x":1072.7,"y":581.3,"w":527.3,"h":327.3,"z":"b"},"oven":{"x":1182.0,"y":488.7,"w":226.7,"h":409.3,"z":"b"},"cake":{"x":1429.3,"y":390.7,"w":170.7,"h":205.3,"z":"b"},"tshadow":{"x":1304.0,"y":1204.7,"w":230.7,"h":54.7,"z":"f"},"table":{"x":1234.7,"y":954.7,"w":365.3,"h":296.7,"z":"f"},"bread":{"x":1267.3,"y":942.7,"w":134.7,"h":70.7,"z":"f"},"banana":{"x":1404.0,"y":916.7,"w":195.3,"h":93.3,"z":"f"},"carrot":{"x":0.0,"y":872.7,"w":279.3,"h":410.7,"z":"f"},"fruitpic":{"x":372,"y":238,"w":235.3,"h":244.0,"z":"b","src":"img/items/fruitpic.webp"}},"order":["plate","cup","fruitpic","fridge","fridgeopen","icecream","milk","cheese","egg","counter","oven","cake","tshadow","table","bread","banana","carrot"]},"bedroom":{"glassb":{"x":1078,"y":148,"w":194,"h":284},"calendar":{"x":640,"y":110,"w":320,"h":200},"lampc":{"x":1125,"y":625},"spr":{"back":{"x":0.0,"y":-220.0,"w":1600.0,"h":1640.0,"z":"b"},"calendar":{"x":636.7,"y":92.7,"w":326.7,"h":220.7,"z":"b"},"moon":{"x":1171.3,"y":171.3,"w":80.7,"h":86.7,"z":"b"},"stars":{"x":1094.0,"y":153.3,"w":176.7,"h":176.0,"z":"b"},"curtains":{"x":1006.7,"y":96.7,"w":336.7,"h":376.7,"z":"b"},"bed":{"x":12.7,"y":392.7,"w":531.3,"h":540.7,"z":"b"},"pillow":{"x":108.7,"y":646.7,"w":156.7,"h":94.7,"z":"b"},"blanket":{"x":216.7,"y":696.7,"w":266.7,"h":206.7,"z":"b"},"teddy":{"x":292.7,"y":546.7,"w":154.7,"h":186.7,"z":"b"},"nightstand":{"x":1074.0,"y":731.3,"w":172.0,"h":177.3,"z":"b"},"lamp":{"x":1068.7,"y":581.3,"w":112.7,"h":162.7,"z":"b"},"story":{"x":1161.3,"y":699.3,"w":74.0,"h":40.7,"z":"b"},"wardrobe":{"x":1300.7,"y":178.7,"w":299.3,"h":730.0,"z":"b"},"slippers":{"x":91.3,"y":1023.3,"w":359.3,"h":126.7,"z":"f"},"toys":{"x":1306.7,"y":796.7,"w":293.3,"h":456.7,"z":"f"},"robot":{"x":1195,"y":770,"w":208.7,"h":301.3,"z":"b","src":"img/items/robot.webp"}},"order":["calendar","moon","stars","curtains","bed","pillow","blanket","teddy","nightstand","lamp","story","robot","wardrobe","slippers","toys"]},"bathroom":{"showerhead":{"x":240,"y":255},"spr":{"back":{"x":0.0,"y":-220.0,"w":1600.0,"h":1640.0,"z":"b"},"shower":{"x":76.7,"y":-220.0,"w":174.7,"h":509.3,"z":"b"},"towel_red":{"x":290.7,"y":360.7,"w":94.7,"h":224.7,"z":"b"},"towel_blue":{"x":376.7,"y":360.7,"w":94.7,"h":224.7,"z":"b"},"towel_yellow":{"x":462.7,"y":360.7,"w":94.7,"h":224.7,"z":"b"},"tub":{"x":16.7,"y":664.7,"w":526.7,"h":279.3,"z":"b"},"bubbles":{"x":0.0,"y":515.3,"w":549.3,"h":185.3,"z":"b"},"duck":{"x":307.3,"y":540.7,"w":156.7,"h":116.7,"z":"b"},"mirror":{"x":1100.7,"y":148.7,"w":238.7,"h":302.7,"z":"b"},"sink":{"x":1056.7,"y":524.7,"w":326.7,"h":384.0,"z":"b"},"toothbrush":{"x":1086.7,"y":448.7,"w":76.7,"h":144.7,"z":"b"},"soap":{"x":1286.7,"y":539.3,"w":68.7,"h":56.0,"z":"b"},"boat":{"x":1312.7,"y":836.7,"w":254.7,"h":325.3,"z":"f"},"plant":{"x":60,"y":895,"w":189.3,"h":302.7,"z":"f","src":"img/items/plant.webp"}},"order":["shower","towel_red","towel_blue","towel_yellow","tub","bubbles","duck","mirror","sink","toothbrush","soap","boat","plant"]},"garden":{"gatetext":{"x":800,"y":196},"spr":{"back":{"x":0.0,"y":-220.0,"w":1600.0,"h":1640.0,"z":"b"},"sun":{"x":1364.7,"y":-5.3,"w":230.7,"h":230.7,"z":"b"},"cloud1":{"x":196.7,"y":50.7,"w":270.7,"h":118.7,"z":"b"},"cloud2":{"x":932.7,"y":-16.7,"w":217.3,"h":96.7,"z":"b"},"kite":{"x":1164.7,"y":116.7,"w":159.3,"h":606.7,"z":"b"},"tree":{"x":0.0,"y":-3.3,"w":493.3,"h":941.3,"z":"b"},"swing":{"x":266.7,"y":388.7,"w":188.7,"h":577.3,"z":"b"},"bird":{"x":364.7,"y":306.7,"w":112.7,"h":70.7,"z":"b"},"slide":{"x":1106.7,"y":352.7,"w":456.7,"h":585.3,"z":"b"},"gate":{"x":432.7,"y":96.7,"w":734.7,"h":866.7,"z":"b"},"flowers":{"x":0.0,"y":908.7,"w":379.3,"h":284.7,"z":"f"},"sandbox":{"x":1236.7,"y":910.0,"w":363.3,"h":353.3,"z":"f"},"butterfly":{"x":376.7,"y":936.7,"w":86.7,"h":76.7,"z":"f"},"bike":{"x":1035,"y":850,"w":283.3,"h":188.0,"z":"f","src":"img/items/bike.webp"}},"order":["sun","cloud1","cloud2","kite","tree","swing","bird","slide","gate","bike","flowers","sandbox","butterfly"]}};
 var world=document.getElementById('world'),lb=document.getElementById('lyBack'),lf=document.getElementById('lyFront');
@@ -980,9 +1040,7 @@ var MB={x:579.83,y:446,w:440.34,h:574};function toModel(p){return{x:-70+(p.x-MB.
 function lionHit(p){var m=toModel(p);var dx=m.x-777,dy=m.y-740;if(dx*dx+dy*dy<640*640)return true;return m.x>470&&m.x<1090&&m.y>1100&&m.y<1990;}
 function stageXY(e){var s=stage.getBoundingClientRect();return{x:e.clientX-s.left,y:e.clientY-s.top};}
 /* ---------- speech, cards, toasts ---------- */
-var voice=null;function pickV(){var vs=(window.speechSynthesis&&speechSynthesis.getVoices())||[];voice=vs.filter(function(v){return /^en(-|_)(US|GB)/i.test(v.lang)})[0]||vs.filter(function(v){return /^en/i.test(v.lang)})[0]||null;}
-if(window.speechSynthesis){pickV();speechSynthesis.onvoiceschanged=pickV;}
-function speak(t,rate){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(voice)u.voice=voice;u.rate=rate||.9;u.pitch=1.25;speechSynthesis.speak(u);}catch(e){}}
+function speak(t,rate){try{if(window.PetVoice)PetVoice.speak(t,{rate:rate});}catch(e){}}
 function talk(t,ms){T.say(t,ms||2200);speak(t);}
 var card=$('card'),cT;
 function showCardS(en,vi,sx,sy,isNew){$('cen').textContent=en;$('cvi').textContent=vi;$('cnew').style.display=isNew?'block':'none';var hw=Math.max(90,card.offsetWidth/2+16);card.style.left=clamp(sx,hw,innerWidth-hw)+'px';card.style.top=Math.max(150,sy)+'px';

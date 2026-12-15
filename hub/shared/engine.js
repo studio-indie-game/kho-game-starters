@@ -158,11 +158,9 @@ const SFX={
  step:()=>note(150,0,.07,'triangle',.12),
  bell:()=>{note(1568,0,.5,'sine',.1);note(2093,.05,.5,'sine',.07)}
 };
-let voice=null,speakId=0;
-function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/en[-_]GB/i.test(x.lang)&&/female|serena|kate|libby|sonia|martha|stephanie/i.test(x.name))||v.find(x=>/en[-_]GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+let speakId=0;
 function setTalk(els,on){els.forEach(el=>{if(!el)return;const c=el.querySelector('.critter');if(c)c.classList.toggle('talk',on)});const sec=els[0]&&els[0].closest('.screen');const ear=sec&&$('.ear',sec);if(ear)ear.classList.toggle('on',on)}
-function speak(t,els=[]){const id=++speakId;try{speechSynthesis.cancel()}catch(e){}$$('.critter.talk').forEach(c=>c.classList.remove('talk'));$$('.ear.on').forEach(e=>e.classList.remove('on'));setTalk(els,true);const stop=()=>{if(id===speakId)setTalk(els,false)};setTimeout(stop,Math.min(9000,700+t.length*72));const tts=()=>{try{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(voice)u.voice=voice;u.rate=.85;u.pitch=1.12;u.onend=stop;speechSynthesis.speak(u)}catch(e){}};
+function speak(t,els=[]){const id=++speakId;try{speechSynthesis.cancel()}catch(e){}$$('.critter.talk').forEach(c=>c.classList.remove('talk'));$$('.ear.on').forEach(e=>e.classList.remove('on'));setTalk(els,true);const stop=()=>{if(id===speakId)setTalk(els,false)};setTimeout(stop,Math.min(9000,700+t.length*72));const tts=()=>{try{if(window.PetVoice)PetVoice.speak(t,{onend:stop})}catch(e){}};
  /* v4: a lesson word that comes with its own recording plays that recording instead of the robot voice */
  const au=audioFor(t);if(au){try{const a=new Audio(au);a.onended=stop;const p=a.play();if(p&&p.catch)p.catch(tts)}catch(e){tts()}}else tts()}
 const fx=$('#fx'),ctx=fx.getContext('2d');let parts=[],raf=0,W=0,H=0;
