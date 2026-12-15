@@ -4,7 +4,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font-family:var(--font);color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
 body{background:var(--bg,#6fd3ee)}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;background:url(grain.png);opacity:.9;mix-blend-mode:multiply}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;background:url(grain.png);opacity:.75}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 #fx{display:none}
 /* scenes: flat fields with big soft shapes */
