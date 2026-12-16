@@ -1033,7 +1033,7 @@ function update(dt){var t=P.t;
   else if(e==='sleep'){aL=-30;aR=30;eL=-8;eR=8;}                                                     // paws folded on the tummy
   else if(e==='cheer'){var w2=2*Math.PI/.42,q=Math.sin(u*w2);aL=122+15*q;aR=-(122-15*q);eL=16+7*Math.sin(u*w2-1);eR=-(16-7*Math.sin(u*w2-1));if(st.jumpT<0||t-st.jumpT>1.1)hop(80,.6);}
   else if(e==='wave'){var sh=Math.sin(u*2*Math.PI*2.4);aR=-(126+10*sh);eR=-(8+6*Math.sin(u*2*Math.PI*2.4-1.1));aL=6+3*Math.sin(u*5);}
-  S.aL.t=aL*D;S.aR.t=aR*D;S.eL.t=eL*D;S.eR.t=eR*D;})();
+  if(e==='idle'){aL=5;aR=-5;eL=-11;eR=11;}S.aL.t=aL*D;S.aR.t=aR*D;S.eL.t=eL*D;S.eR.t=eR*D;})();
  // follow-through: forearms and paws lag behind the upper arm and the body's vertical motion
  var vyB=(P.jy-(st.lastJy||0))/Math.max(dt,1e-3);st.lastJy=P.jy;var aB=(vyB-(st.lastVy||0));st.lastVy=vyB;
  if(Math.abs(aB)<4000){S.eL.v+=aB*.0016;S.eR.v-=aB*.0016;}
@@ -1068,7 +1068,7 @@ function update(dt){var t=P.t;
  if(mk&&key!==st.mouthDrawn){drawMouth(mk,st.mouthOpen||0);st.mouthDrawn=key;}
  S.mouth.t=mk?1:0;P.mouthMix=Math.max(0,Math.min(1,S.mouth.x));
 }
-var ORDER=['body','slL','slR','mane','earL','earR','face','browL','browR','visor'];
+var ARMF=22,ARMSH=[6,10,.75];var ORDER=['body','slL','slR','mane','earL','earR','face','browL','browR','visor'];
 function render(){gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.BLEND);
  if(!atlas)return;
  armPrep('L');armPrep('R');
@@ -1077,7 +1077,7 @@ function render(){gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.
  useP1();gl.activeTexture(gl.TEXTURE0);
  drawMesh(ML.armL,atlas,1);drawMesh(ML.padL,atlas,P.padL);drawMesh(ML.armR,atlas,1);drawMesh(ML.padR,atlas,P.padR);
  drawMesh(OL('shirt'),atlas,1);drawMesh(ML.pitL,atlas,ss(.3,1.4,P.aL));drawMesh(ML.pitR,atlas,ss(.3,1.4,-P.aR));
- drawMesh(ML.legs,atlas,1);drawMesh(OL('shoes'),atlas,1);drawMesh(OL('pants'),atlas,1);drawMesh(OL('slL'),atlas,1);drawMesh(OL('slR'),atlas,1);
+ drawMesh(ML.legs,atlas,1);drawMesh(OL('shoes'),atlas,1);drawMesh(OL('pants'),atlas,1);gl.uniform1f(L1.sd,1);gl.uniform2f(L1.off,ARMSH[0],ARMSH[1]);['L','R'].forEach(function(sd){armFade(sd,ARMF,1);drawMesh(ML['arm'+sd],atlas,ARMSH[2]);});gl.uniform1f(L1.sd,0);gl.uniform2f(L1.off,0,0);['L','R'].forEach(function(sd){armFade(sd,ARMF,1);drawMesh(ML['arm'+sd],atlas,1);drawMesh(ML['pad'+sd],atlas,P['pad'+sd]);});noFade();drawMesh(OL('slL'),atlas,1);drawMesh(OL('slR'),atlas,1);
  ['mane','earL','earR','face','browL','browR'].forEach(function(k){drawMesh(ML[k],atlas,1);});
  drawMesh(ML.visor,atlas,1,P.shine);
  drawCells();useP1();
