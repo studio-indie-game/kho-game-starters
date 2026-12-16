@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Sư tử qua suối</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js"></script><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
 /*@ {"title":"Sư tử qua suối","scene":"sea"} */
-const W=L.pool();
+const Q=L.quiz();let W=Q.W;
 const css=`
 .host{display:none}.bub{left:2vmin;bottom:3vmin}
 .river{position:absolute;inset:0}
@@ -26,14 +26,14 @@ async function jumpTo(x,y){const a=jp.getBoundingClientRect();const host=rv.getB
  jp.style.transition='none';const an=jp.animate([{transform:'translate(-50%,-92%)'},{transform:`translate(calc(-50% + ${dx/2}px),calc(-92% + ${dy/2-L.vmin()*18}px)) rotate(8deg)`},{transform:`translate(calc(-50% + ${dx}px),calc(-92% + ${dy}px))`}],{duration:620,easing:'ease-in-out'});
  jp.querySelector('img').src='../img/lion/wow.webp';L.sfx('boing');await new Promise(r=>an.onfinish=r);at(jp,x,y);void jp.offsetWidth;jp.style.transition='';jp.querySelector('img').src='../img/lion/happy.webp';const r=L.el('ripple','',rv);at(r,x,y+6);setTimeout(()=>r.remove(),900);L.sfx('splash')}
 L.game({title:'Sư tử qua suối',scene:'sea',rounds:8,tags:['v Từ vựng','v Nghe'],
- how:'Nghe sư tử đọc từ, rồi chạm vào lá sen có hình đúng để sư tử nhảy qua suối.',
+ how:'Chạm vào lá sen đúng để sư tử nhảy qua suối. Chọn sai thì lá sen chìm xuống đó!',
  setup(){const p=L.el('play');rv=L.el('river','',p);stone=L.el('pad rock','',rv);at(stone,X()[0],56);jp=L.el('jumper','<img src="../img/lion/idle.webp" alt="">',rv);at(jp,X()[0],56)},
- async round(i){const opts=L.pickN(W,3,[window._prev]),t=L.pick(opts);window._prev=t;
+ async round(i){const q=Q.round(i);W=q.pool;const opts=q.opts,t=q.t;
   pads=opts.map((w,k)=>{const d=L.el('pad rise','<div class="pic">'+L.art(w)+'</div>',rv);d.w=w;at(d,X()[k+1],k===1?42:66);return d});
-  L.say('Jump to the '+t.word+'!','wave',{show:t.word,voice:t.word+'! Jump to the '+t.word+'!'});
+  q.call('Jump to','wave',{voice:t.word+'! Jump to the '+t.word+'!'});
   jp.querySelector('img').src='../img/lion/idle.webp';
   return new Promise(res=>{let ok=false;pads.forEach(d=>L.tap(d,async()=>{if(ok)return;
-   if(d.w===t){ok=true;L.lock(true);await jumpTo(parseFloat(d.style.left),parseFloat(d.style.top));L.hit(d);L.speak(t.word);
+   if(d.w===t){ok=true;L.lock(true);await jumpTo(parseFloat(d.style.left),parseFloat(d.style.top));L.hit(d);q.speak();
      await L.wait(500);pads.forEach(x=>{if(x!==d)x.classList.add('sink')});stone.classList.add('sink');
      await L.wait(350);stone.remove();d.classList.remove('rise');d.classList.add('rock');d.querySelector('.pic').remove();stone=d;at(d,X()[0],56);at(jp,X()[0],56);
      await L.wait(750);pads.forEach(x=>{if(x!==d)x.remove()});L.lock(false);res()}

@@ -91,7 +91,8 @@ const slug=w=>String(w).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/
 function cardArt(w){const [a,b]=PALC[hsh(w)%PALC.length];const t=String(w);const n=t.length;const fs=n<=4?30:n<=6?24:n<=8?19:15;const fit=n>9?` textLength="76" lengthAdjust="spacingAndGlyphs"`:'';
  return `<rect x="8" y="12" width="84" height="76" rx="18" fill="${a}" ${st(4)}/><path d="M14 30q0-12 14-12h44" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/><circle cx="78" cy="76" r="5" fill="${b}" opacity=".5"/><circle cx="22" cy="78" r="3.5" fill="${b}" opacity=".45"/><text x="50" y="${58+fs*.12}" text-anchor="middle" font-family="'Patrick Hand','Baloo 2',cursive" font-weight="400" font-size="${fs}" fill="${OL}"${fit}>${esc(t)}</text>`}
 const LBL={};
-function regWord(o){let k=W2K[String(o.word).toLowerCase()]||(ART[slug(o.word)]&&!o.image?slug(o.word):null);
+function regWord(o){if(o.art){const k='x_'+slug(o.word);ART[k]=o.art;LBL[k]=o.word;o.k=k;o.drawn=true;return o}
+ let k=W2K[String(o.word).toLowerCase()]||(ART[slug(o.word)]&&!o.image?slug(o.word):null);
  if(!k){k=slug(o.word);if(ART[k]&&o.image)k='u_'+k}
  if(!ART[k])ART[k]=o.image?`<rect x="6" y="6" width="88" height="88" rx="18" fill="#fff" ${st(3)}/><image href="${esc(o.image)}" x="10" y="10" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>`:cardArt(o.word);
  LBL[k]=o.word;o.k=k;o.drawn=!!(ART[k]&&!/<text /.test(ART[k]));return o}
@@ -99,7 +100,7 @@ const hasArt=w=>{const k=W2K[String(w).toLowerCase()]||slug(w);return !!ART[k]&&
 const label=k=>LBL[k]||String(k).replace(/_/g,' ');
 /* built-in units (from the LOOK unit framework sheet) */
 const UNITS={
- starters:{id:'starters',book:'Starters',unit:'',title:'Bộ từ gốc của 10 game',words:'apple,banana,orange,egg,cake,bread,lemon,cat,ball,duck,teddy bear,book,kite',builtin:1},
+ starters:{id:'starters',book:'Starters',unit:'',title:'Bộ từ gốc của 10 game',titleVi:'Tổng hợp',words:'apple,banana,orange,egg,cake,bread,lemon,cat,ball,duck,teddy bear,book,kite',builtin:1},
  'look1-u1':{id:'look1-u1',book:'LOOK 1',unit:'1',title:'Things for School',titleVi:'Đồ dùng học tập',words:'bag,board,book,chair,crayon,desk,eraser,pen,pencil,pencil case,poster,ruler',patterns:["What's this? It's a {w}.","Is it a {w}? Yes, it is."],grammar:["What's this? – It's a / an …","Is it a…? – Yes, it is. / No, it isn't."],phonics:'Aa, Bb, Cc, Dd'},
  'look1-u2':{id:'look1-u2',book:'LOOK 1',unit:'2',title:'Toys',titleVi:'Đồ chơi',words:'ball,bat,doll,game,kite,marble,plane,teddy bear,train',patterns:["Is this your {w}? Yes, it is.","I've got a {w}."],grammar:["Is this your…? – Yes, it is. / No, it isn't."],phonics:'Ee, Ff, Gg, Hh'},
  'look1-u3':{id:'look1-u3',book:'LOOK 1',unit:'3',title:'People',titleVi:'Con người',words:'boy,girl,man,woman,student,teacher,friend,classmate,museum,dinosaur,trip',patterns:["Who's this? This is my {w}.","Is he a {w}? Yes, he is."],grammar:["Who's this? – This is… / He's… She's…"],phonics:'Ii, Jj, Kk, Ll'},
@@ -107,6 +108,16 @@ const UNITS={
 };
 const COLORS=['red','blue','green','yellow','pink','orange','purple','brown','black','white'];
 const NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
+
+/* extra Starters topics: food, colours, numbers (drawn here so every game can use them) */
+UNITS.food={id:'food',book:'Starters',unit:'',title:'Food',titleVi:'Đồ ăn',words:'apple,banana,bread,cake,egg,lemon,orange',patterns:["It's {w}.","I've got {w}.","Is it {w}? Yes, it is."]};
+(function(){const HEX={red:'#f0442c',blue:'#3f7fe0',green:'#5cc84a',yellow:'#ffd331',pink:'#ff8fb3',orange:'#ff8a1f',purple:'#9b6bff',brown:'#9a5a2b',black:'#2f2a33',white:'#ffffff'};
+ const paint=h=>`<rect x="8" y="8" width="84" height="84" rx="20" fill="#fffaf2" stroke="#4b3a2e" stroke-width="4"/><path d="M50 18c10 0 14 8 22 10s14 12 10 22 4 18-6 24-18 4-26 6-20-2-24-10-14-14-10-24 2-18 10-22 14-6 24-6z" fill="${h}" stroke="#4b3a2e" stroke-width="4" stroke-linejoin="round"/><circle cx="80" cy="80" r="5" fill="${h}" stroke="#4b3a2e" stroke-width="3"/><ellipse cx="40" cy="38" rx="8" ry="5" fill="#fff" opacity=".45"/>`;
+ UNITS.colors={id:'colors',book:'Starters',unit:'',title:'Colours',titleVi:'Màu sắc',words:Object.keys(HEX).map(c=>({word:c,cat:'uncount',art:paint(HEX[c])})),patterns:["It's {w}.","My ball is {w}.","Is it {w}? Yes, it is."]};
+ const PN=['#ffd9a8','#c9ecff','#d8f5c8','#ffd0dd','#e6dcff'];
+ const num=n=>{let d='';for(let j=0;j<n;j++){const r=j<5?0:1,c=j%5;d+=`<circle cx="${30+c*10}" cy="${74+r*9}" r="3.6" fill="#ff7a1f"/>`}
+  return `<rect x="8" y="8" width="84" height="84" rx="20" fill="${PN[n%5]}" stroke="#4b3a2e" stroke-width="4"/><text x="50" y="${n>4?58:64}" text-anchor="middle" font-family="'Baloo 2','Patrick Hand',sans-serif" font-weight="800" font-size="46" fill="#4b3a2e">${n}</text>${d}`};
+ UNITS.numbers={id:'numbers',book:'Starters',unit:'',title:'Numbers',titleVi:'Số đếm',words:NUMW.slice(1,11).map((w,i)=>({word:w,cat:'uncount',art:num(i+1)})),patterns:["It's number {w}.","I can count to {w}.","Is it number {w}? Yes, it is."]};})();
 /* normalise anything the menu hands us into one unit object */
 function normUnit(raw){const u=Object.assign({},raw||{});let ws=u.words||[];if(typeof ws==='string')ws=ws.split(/[,;\n]/);
  const seen={};u.words=ws.map(x=>typeof x==='string'?{word:x}:Object.assign({},x)).map(o=>{o.word=String(o.word||o.w||'').trim();if(o.image&&!/^(https?:\/\/|data:image\/)/i.test(o.image))o.image='';if(o.audio&&!/^(https?:\/\/|data:audio\/)/i.test(o.audio))o.audio='';return o}).filter(o=>o.word&&!seen[o.word.toLowerCase()]&&(seen[o.word.toLowerCase()]=1)).map(regWord);

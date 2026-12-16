@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bắn đĩa bay</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js"></script><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
 /*@ {"title":"Bắn đĩa bay","scene":"night"} */
-const W=L.pool({need:6});
+const Q=L.quiz({skills:['pic','spell','gram']});let W=Q.W||L.pool({need:6});
 const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
 .ar{position:absolute;left:0;right:0;bottom:0;top:calc(clamp(40px,8vmin,64px) + 1.4vmin);touch-action:none;overflow:hidden;border-radius:3vmin}
 .goal{position:absolute;left:1.4vmin;top:1.4vmin;width:min(15vmin,20vw);aspect-ratio:1;z-index:6;box-shadow:0 0 0 .8vmin #ffc531,0 1.2vmin 0 .8vmin #d49b10}
@@ -34,16 +34,16 @@ function loop(t){const dt=Math.min(.04,(t-(last||t))/1000);last=t;
  bullets=bullets.filter(b=>{if(b.dead){b.el.remove();return false}return true});
  window._uf={rx,list:ufos.filter(u=>u.alive).map(u=>({x:u.x,w:u.w.word}))};requestAnimationFrame(loop)}
 L.game({title:'Bắn đĩa bay',scene:'night',rounds:8,tags:['v Từ vựng','v Đọc hiểu'],
- how:'Nhìn hình rồi đọc chữ trên các đĩa bay. Chạm vào chỗ muốn bắn, tên lửa sư tử sẽ bay tới và bắn trúng đĩa bay có từ đúng.',
+ how:'Đọc chữ trên các đĩa bay. Chạm vào chỗ muốn bắn, tên lửa sư tử sẽ bay tới và bắn trúng đĩa bay có chữ đúng.',
  setup(){const p=L.el('play');A=L.el('ar','',p);dims();addEventListener('resize',dims);goalEl=L.el('goal pic','',A);rkEl=L.el('rk','<img src="../img/lion/happy.webp" alt="">'+RK,A);
   let down=false;const mv=e=>{const r=A.getBoundingClientRect();rx=Math.max(20,Math.min(Wd-20,e.clientX-r.left))};
   A.addEventListener('pointerdown',e=>{e.preventDefault();down=true;mv(e);setTimeout(shoot,110)});A.addEventListener('pointermove',e=>{if(down)mv(e)});addEventListener('pointerup',()=>{down=false});
   addEventListener('keydown',e=>{if(e.key==='ArrowLeft')rx=Math.max(20,rx-Wd*.05);if(e.key==='ArrowRight')rx=Math.min(Wd-20,rx+Wd*.05);if(e.code==='Space')shoot()});
   tip=L.el('tip','Chạm vào chỗ muốn bắn',A);requestAnimationFrame(loop)},
- async round(i){const n=i<2?3:i<5?4:Math.min(6,W.length);const t=L.pick(W.filter(w=>w!==window._prev));window._prev=t;const ws=L.shuffle([t,...L.pickN(W,n-1,[t])]);
-  goalEl.innerHTML=L.art(t);goalEl.classList.remove('pop');void goalEl.offsetWidth;goalEl.classList.add('pop');wave(ws);window._t=t.word;
-  L.say('Which word is this?','wave',{show:'Bắn từ của hình này!'});
-  await new Promise(res=>{cb=u=>{if(u.w===t){cb=null;u.alive=false;u.el.classList.add('boom');L.hit(u.el);L.speak(t.word);setTimeout(()=>{ufos.forEach(x=>{x.alive=false;x.el.remove()});res()},1100)}
+ async round(i){const q=Q.round(i);W=q.pool;const n=i<2?3:i<5?4:Math.min(6,W.length);const t=q.t;const ws=L.shuffle([t,...L.pickN(W,n-1,[t])]);
+  goalEl.innerHTML=L.art(q.base);goalEl.classList.remove('pop');void goalEl.offsetWidth;goalEl.classList.add('pop');wave(ws);window._t=t.word;
+  if(q.skill==='pic')L.say('Which word is this?','wave',{show:'Bắn từ của hình này!'});else q.call('Shoot','wave');
+  await new Promise(res=>{cb=u=>{if(u.w===t){cb=null;u.alive=false;u.el.classList.add('boom');L.hit(u.el);q.speak();setTimeout(()=>{ufos.forEach(x=>{x.alive=false;x.el.remove()});res()},1100)}
    else{u.alive=false;u.el.classList.remove('no');void u.el.offsetWidth;u.el.classList.add('no');L.miss();L.speak(u.w.word);setTimeout(()=>{u.gone=true;const tf=u.el.style.transform;u.el.animate([{transform:tf,opacity:1},{transform:tf+' translate(0,-'+uw+'px) rotate(-14deg) scale(.6)',opacity:0}],{duration:650,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'}).onfinish=()=>u.el.remove()},650)}}})}
 });
 

@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bay qua cổng</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js"></script><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
 /*@ {"title":"Bay qua cổng","scene":"sky"} */
-const W=L.pool();
+const Q=L.quiz();let W=Q.W;
 const css=`
 .host{display:none}.bub{left:2vmin;bottom:3vmin}
 .sky2{position:absolute;inset:0;overflow:hidden;touch-action:none}
@@ -36,14 +36,14 @@ function tick(){if(!run)return;const fw=Math.min(L.vmin()*15,Hs*.16),fh=fw*1.27,
  gates=gates.filter(o=>{if(o.gx<-gw-20){o.g.remove();return false}return true});
  fl.style.transform=`translate(${x}px,${y}px) rotate(${Math.max(-14,Math.min(18,vy*3))}deg)`;requestAnimationFrame(tick)}
 L.game({title:'Bay qua cổng',scene:'sky',rounds:8,gap:0,tags:['v Từ vựng','v Nghe'],
- how:'Chạm vào màn hình để sư tử bay lên. Nghe từ sư tử đọc và bay qua cổng có hình đúng. Va vào cột cũng không sao đâu!',
+ how:'Chạm vào màn hình để sư tử bay lên rồi bay qua cổng đúng. Va vào cột cũng không sao đâu!',
  setup(){const p=L.el('play');A=L.el('sky2','',p);fl=L.el('flyer','<div class="bal"></div><img src="../img/lion/happy.webp" alt="">',A);dims();addEventListener('resize',dims);x=Ws*.12;y=Hs*.4;
   A.addEventListener('pointerdown',e=>{e.preventDefault();flap()});addEventListener('keydown',e=>{if(e.code==='Space')flap()});
   tapHint=L.el('tap','Chạm để bay lên',A);run=true;tick()},
- async round(i){const t=L.pick(W);await L.wait(i?600:1200);const o=mkGate(t);window._gate=o;window._fl=()=>({y,Hs,fh:Math.min(L.vmin()*15,Hs*.16)*1.27});L.say('Fly through the '+t.word+'!','wave',{show:t.word});
-  const rep=setTimeout(()=>L.speak(t.word),2600);
+ async round(i){const q=Q.round(i,{n:2});W=q.pool;const t=q.t;await L.wait(i?600:1200);const o=mkGate(t);window._gate=o;window._fl=()=>({y,Hs,fh:Math.min(L.vmin()*15,Hs*.16)*1.27});q.call('Fly through','wave');
+  const rep=setTimeout(()=>q.remind(),2600);
   return new Promise(res=>{cb=(g,ok)=>{if(g!==o)return;clearTimeout(rep);const h=g.g.querySelectorAll('.hole')[g.okTop?0:1];h.classList.add('ok');
-   if(ok){L.hit(h);L.speak(t.word)}else{L.miss();L.speak(t.word)}res()}})}
+   if(ok){L.hit(h);q.speak()}else{L.miss();q.speak()}res()}})}
 });
 
 })();</script></body></html>

@@ -18,21 +18,71 @@ let mute=false,cur=null,ask='',busy=false;
 const L={E,U,$,$$,mk,wait:E.wait,pick:E.pick,shuffle:E.shuffle,STAR};
 L.sfx=n=>{if(!mute&&E.SFX[n])E.SFX[n]()};
 L.speak=t=>{if(!mute)E.speak(t,[])};
-L.art=(o,cls='')=>E.art(o.k,cls);
+L.art=(o,cls='')=>o.html?o.html.replace('class="art txt"','class="art txt '+cls+'"'):E.art(o.k,cls);
 L.label=o=>o.word;
 /* word pools: pictures first, lesson words with no drawing fall back to a word tile */
 L.pool=(opt={})=>{let a=E.words(Object.assign({drawn:true},opt));if(a.length<(opt.need||6))a=E.words(opt);return a};
 L.pickN=(a,n,not=[])=>E.shuffle(a.filter(x=>!not.includes(x))).slice(0,n);
 L.cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const UNC=new Set(['bread','milk','cheese','water','juice','rice','meat','pasta','soup','tea','coffee','money','paper','homework','music','hair','food','fruit','chocolate','lemonade','sugar','salt']);L.unc=w=>UNC.has(String(w).toLowerCase());L.an=w=>L.unc(w)?w:(/^[aeiou]/i.test(w)?'an ':'a ')+w;
+const UNC=new Set(['bread','milk','cheese','water','juice','rice','meat','pasta','soup','tea','coffee','money','paper','homework','music','hair','food','fruit','chocolate','lemonade','sugar','salt']);E.U.words.forEach(o=>{if(o.cat==='uncount')UNC.add(String(o.word).toLowerCase())});L.unc=w=>UNC.has(String(w).toLowerCase());L.an=w=>L.unc(w)?w:(/^[aeiou]/i.test(w)?'an ':'a ')+w;
 L.sentence=(o,i)=>E.sentence(o,i);
+
+/* ---------- question bank: one game, many skills and topics ----------
+   ?skill= listen | read | pic | spell | gram | mix  (mix rotates the skills a game allows)
+   Items are word objects (picture) or text items {word,html,base} drawn as a word tile. */
+const QP=new URLSearchParams(location.search);
+const SKILL={listen:['v Nghe','Nghe sư tử đọc từ rồi chọn hình đúng.'],read:['v Đọc từ','Đọc từ trong bóng nói rồi chọn hình đúng.'],pic:['v Nhìn hình','Nhìn hình trong bóng nói rồi chọn chữ đúng.'],spell:['v Đánh vần','Nhìn hình, nghe từ rồi chọn chữ viết đúng chính tả.'],gram:['g Ngữ pháp','Đọc câu còn thiếu một từ rồi chọn từ đúng để điền vào.']};
+L.SKILL=SKILL;
+const TXT=new Map();
+L.txt=(text,base,fresh)=>{if(!fresh&&TXT.has(text))return TXT.get(text);const o={word:text,base:base||null,txt:1,html:`<svg class="art txt" viewBox="0 0 100 100">${E.cardArt(text).replace(/font-family="[^"]*" font-weight="400"/,'font-family="ui-rounded,&quot;SF Pro Rounded&quot;,Nunito,system-ui,sans-serif" font-weight="800"')}</svg>`};if(!fresh)TXT.set(text,o);return o};
+const VOW='aeiou';
+function misOne(w){const a=[...w],n=a.length,r=Math.random;const k=1+Math.floor(r()*(n-1));const f=L.pick([
+ ()=>{if(n<3)return null;const j=Math.min(n-2,k);[a[j],a[j+1]]=[a[j+1],a[j]];return a.join('')},
+ ()=>{const j=k;return a.slice(0,j).join('')+a[j]+a.slice(j).join('')},
+ ()=>{if(n<4)return null;return a.slice(0,k).concat(a.slice(k+1)).join('')},
+ ()=>{const vs=a.map((c,i)=>VOW.includes(c)&&i>0?i:-1).filter(i=>i>0);if(!vs.length)return null;const j=L.pick(vs);const b=a.slice();b[j]=L.pick([...VOW].filter(v=>v!==a[j]));return b.join('')},
+ ()=>{const m={c:'k',k:'c',s:'z',i:'y',y:'i',f:'ph',ph:'f'};for(let j=1;j<n;j++){if(m[a[j]]){const b=a.slice();b[j]=m[a[j]];return b.join('')}}return null}]);return f()}
+L.misspell=(word,n=2)=>{const parts=word.split(' ');let li=0;parts.forEach((p,i)=>{if(p.length>parts[li].length)li=i});const out=new Set();let guard=0;
+ while(out.size<n&&guard++<60){const p=parts.slice();const m=misOne(p[li].toLowerCase());if(!m)continue;p[li]=(p[li][0]===p[li][0].toUpperCase()&&p[li][0]!==p[li][0].toLowerCase())?m[0].toUpperCase()+m.slice(1):m;const s=p.join(' ');if(s!==word)out.add(s)}return[...out]};
+const GM={"a":["an","am"],"an":["a","and"],"It's":["Its","It"],"is":["are","am"],"Is":["Are","Am"],"are":["is","am"],"Are":["Is","Am"],"I've":["I","I'm"],"got":["get","gets"],"This":["These","Those"],"this":["these","those"],"my":["me","I"],"My":["Me","I"],"your":["you","you're"],"like":["likes","liking"],"Do":["Does","Are"],"do":["does","am"],"Who's":["Who","Whose"],"What's":["What","Whats"],"He's":["He","His"],"She's":["She","Her"],"isn't":["aren't","not"],"don't":["doesn't","not"],"I'm":["I","I is"],"can":["cans","to can"]};
+L.gapOf=(o,i,W)=>{const s=L.sentence(o,i);const toks=s.split(' ');const cand=[];toks.forEach((t,k)=>{const m=t.match(/^([A-Za-z']+)([?.!,]*)$/);if(m&&GM[m[1]]&&m[1].toLowerCase()!==o.word.toLowerCase())cand.push([k,m[1],m[2]])});
+ if(cand.length){const[k,w,p]=L.pick(cand);const g=toks.slice();g[k]='___'+p;return{full:s,show:g.join(' '),ok:w,bad:GM[w].slice(0,2)}}
+ const others=L.pickN((W||[]).filter(x=>x.word!==o.word),2).map(x=>x.word);const g=s.replace(o.word,'___');return{full:s,show:g===s?'___ ('+s+')':g,ok:o.word,bad:others}};
+L.quiz=(opt={})=>{const base=L.pool(opt.pool);const allow=(opt.skills||['listen','read','pic','spell','gram']).filter(k=>SKILL[k]);
+ let want=QP.get('skill')||'mix';if(want!=='mix'&&!allow.includes(want))want='mix';
+ let rot=want==='mix'?L.shuffle(opt.mixOnly?allow.filter(k=>opt.mixOnly.includes(k)):allow):[want];if(!rot.length)rot=[allow[0]];
+ const persist=!!opt.persist;if(persist&&want==='mix')rot=rot.filter(k=>k==='listen'||k==='read');if(!rot.length)rot=['listen'];
+ const Q={skill:want,base,rot};let prev=null;
+ Q.kindAt=i=>rot[i%rot.length];
+ Q.W=persist&&want==='pic'?base.map(b=>L.txt(b.word,b)):base;
+ Q.round=(i,o2={})=>{const sk=Q.kindAt(i),n=o2.n||3;let b=o2.t?(o2.t.base||o2.t):null;if(!b){const c=base.filter(x=>x!==prev);b=L.pick(c.length?c:base)}prev=b;
+  const q={skill:sk,base:b,word:b.word};let pool,t;
+  if(sk==='listen'||sk==='read'){pool=base;t=b}
+  else if(sk==='pic'){pool=base.map(x=>L.txt(x.word,x));t=L.txt(b.word,b)}
+  else if(sk==='spell'){t=L.txt(b.word,b,true);pool=[t,...L.misspell(b.word,Math.max(2,n-1)).map(m=>L.txt(m,null,true))]}
+  else{const g=L.gapOf(b,i,base);q.gap=g;t=L.txt(g.ok,b,true);pool=[t,...g.bad.map(m=>L.txt(m,null,true))]}
+  if(o2.t&&persist)t=o2.t;
+  q.t=t;q.pool=pool;q.opts=L.shuffle([t,...L.pickN(pool,n-1,[t])]);q.txt=!!t.txt;
+  const pic=L.art(b,'pp');
+  q.call=(verb,e,x={})=>{const ph=(verb?verb+' the ':'')+b.word+'!';
+   if(sk==='listen')L.say(ph,e,{show:'',voice:x.voice||ph});
+   else if(sk==='read')L.say(ph,e,{show:b.word,voice:false,ask:b.word});
+   else if(sk==='pic')L.say(ph,e,{show:'',pic,voice:false,ask:'-'});
+   else if(sk==='spell')L.say(ph,e,{show:'',pic,voice:b.word,ask:b.word});
+   else L.say(q.gap.show,e,{show:q.gap.show,pic,voice:false,ask:'-'})};
+  q.speak=()=>L.speak(sk==='gram'?q.gap.full:b.word);
+  q.remind=()=>{if(sk==='listen'||sk==='spell')L.speak(b.word)};
+  q.isT=w=>w===t;return q};
+ Q.chips=()=>{return['v '+(E.U.titleVi||(E.U.id==='starters'?'Tổng hợp':E.U.title)||'Tổng hợp')].concat(want==='mix'?['v Trộn kỹ năng']:[SKILL[want][0]])};
+ Q.hint=()=>want==='mix'?'Mỗi lượt một kỹ năng: '+rot.map(k=>SKILL[k][0].slice(2).toLowerCase()).join(', ')+'.':SKILL[want][1];
+ L.Q=Q;return Q};
 /* host lion */
 let host,img,bub,flashEl,prog;
 L.lion=(e,ms)=>{if(!img)return;img.src=IMG+(EXPR.includes(e)?e:'idle')+'.webp';clearTimeout(L._lt);if(ms)L._lt=setTimeout(()=>{img.src=IMG+'idle.webp'},ms)};
 L.hop=()=>{host.classList.remove('jump','shake');void host.offsetWidth;host.classList.add('jump')};
-L.say=(text,e,opt={})=>{ask=opt.keep===false?ask:text;bub.querySelector('.t').textContent=opt.show||text;bub.classList.remove('off');if(e)L.lion(e,opt.ms||1800);if(opt.voice!==false)L.speak(opt.voice||text);bub.classList.add('talk');clearTimeout(L._bt);L._bt=setTimeout(()=>bub.classList.remove('talk'),Math.min(5000,600+text.length*70))};
+L.say=(text,e,opt={})=>{ask=opt.keep===false?ask:(opt.ask!=null?opt.ask:text);const tt=bub.querySelector('.t'),sh=opt.show!=null?opt.show:text;tt.textContent=sh;tt.style.display=sh?'':'none';const pp=bub.querySelector('.pp');pp.innerHTML=opt.pic||'';pp.style.display=opt.pic?'':'none';bub.classList.toggle('wide',!!opt.pic&&sh.length>14);bub.classList.remove('off');if(e)L.lion(e,opt.ms||1800);if(opt.voice!==false)L.speak(opt.voice||text);bub.classList.add('talk');clearTimeout(L._bt);L._bt=setTimeout(()=>bub.classList.remove('talk'),Math.min(5000,600+text.length*70))};
 L.hush=()=>bub.classList.add('off');
-L.repeat=()=>{if(ask){L.speak(ask);bub.classList.add('talk');setTimeout(()=>bub.classList.remove('talk'),1400)}};
+L.repeat=()=>{if(ask&&ask!=='-'){L.speak(ask);bub.classList.add('talk');setTimeout(()=>bub.classList.remove('talk'),1400)}};
 L.flash=(t,bad)=>{flashEl.textContent=t;flashEl.style.textShadow=bad?'0 5px 0 #14898d':'';flashEl.classList.remove('go');void flashEl.offsetWidth;flashEl.classList.add('go')};
 L.center=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
 L.burst=(x,y,n=22,o)=>E.burst(x,y,n,o);
@@ -54,12 +104,12 @@ L.game=function(g){G=g;rounds=g.rounds||8;done=[];
  $('#snd').onclick=()=>{mute=!mute;try{(window.PetVoice?PetVoice.stop():speechSynthesis.cancel())}catch(e){}$('#snd .w').style.display=mute?'none':'';$('#snd .x').style.display=mute?'':'none'};
  L.stage=mk('div','stage');document.body.appendChild(L.stage);
  host=mk('div','host','<img alt="Sư tử" src="'+IMG+'idle.webp">');img=$('img',host);document.body.appendChild(host);
- bub=mk('div','bub off',`<button class="ear" aria-label="Nghe lại">${SPK}</button><span class="t"></span>`);document.body.appendChild(bub);
+ bub=mk('div','bub off',`<button class="ear" aria-label="Nghe lại">${SPK}</button><span class="pp" style="display:none"></span><span class="t"></span>`);document.body.appendChild(bub);
  bub.onclick=L.repeat;host.onclick=()=>{L.repeat();L.hop()};
  flashEl=mk('div','flash');document.body.appendChild(flashEl);
  if(g.setup)g.setup(L);
  start();};
-function start(){const ov=mk('div','ov',`<div class="panel"><img class="lionbig" src="${IMG}wave.webp" alt=""><h1>${G.title}</h1><div class="chips">${(G.tags||[]).map(t=>`<span class="chip ${t[0]}">${t.slice(2)}</span>`).join('')}</div><p>${G.how}</p><div class="row"><button class="btn">Chơi nào</button></div></div>`);document.body.appendChild(ov);
+function start(){const ov=mk('div','ov',`<div class="panel"><img class="lionbig" src="${IMG}wave.webp" alt=""><h1>${G.title}</h1><div class="chips">${(L.Q?L.Q.chips():['v '+(E.U.titleVi||E.U.title||'Tổng hợp')].concat(G.tags||[])).map(t=>`<span class="chip ${t[0]}">${t.slice(2)}</span>`).join('')}</div><p>${G.how}${L.Q?'<br><b class="skl">'+L.Q.hint()+'</b>':''}</p><div class="row"><button class="btn">Chơi nào</button></div></div>`);document.body.appendChild(ov);
  $('.btn',ov).onclick=async()=>{E.A&&E.A();L.sfx('pop');ov.remove();await run()}}
 async function run(){done=[];setProg();for(let i=0;i<rounds;i++){slip=false;busy=false;await G.round(i,L);done.push(!slip);setProg();if(G.between)await G.between(i,L);await E.wait(G.gap!=null?G.gap:450)}finish()}
 function finish(){const n=done.filter(Boolean).length,r=n/rounds;let stars=G.stars?G.stars(L):(r>=.8?3:r>=.5?2:1);stars=Math.max(1,Math.min(3,stars));

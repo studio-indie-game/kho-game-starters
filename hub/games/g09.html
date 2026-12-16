@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Chém hình</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js"></script><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
 /*@ {"title":"Chém hình","scene":"night"} */
-const W=L.pool();
+const Q=L.quiz();let W=Q.W,q=null;
 const css=`
 .arena{position:absolute;inset:0;touch-action:none;overflow:visible}
 .fr{position:absolute;border-radius:50%;background:#fffaf2;display:grid;place-items:center;box-shadow:0 0 0 1vmin var(--c);will-change:transform;left:0;top:0}
@@ -30,16 +30,16 @@ function cut(f,cx,cy,ang){if(f.cut)return;f.cut=true;flying=flying.filter(x=>x!=
  else{f.d.animate([{filter:'none'},{filter:'brightness(.6)'}],{duration:300,fill:'forwards'});f.vy=Math.max(f.vy,2);f.vx*=.3;f.cut=true;flying.push(f)}
  onCut&&onCut(f,ok)}
 L.game({title:'Chém hình',scene:'night',rounds:8,tags:['v Từ vựng','v Nghe'],
- how:'Hình sẽ tung lên. Nghe sư tử đọc từ rồi vuốt ngón tay chém đúng hình đó. Chạm vào hình cũng được.',
+ how:'Các thẻ sẽ tung lên. Vuốt ngón tay chém đúng thẻ sư tử cần. Chạm vào thẻ cũng được.',
  setup(){const p=L.el('play');A=L.el('arena','',p);trail=document.createElementNS('http://www.w3.org/2000/svg','svg');trail.setAttribute('class','trail');A.appendChild(trail);
   let down=false;const P=e=>{const r=A.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,t:performance.now()}};
   A.addEventListener('pointerdown',e=>{down=true;pts=[P(e)]});
   A.addEventListener('pointermove',e=>{if(!down)return;const q=P(e),a=pts[pts.length-1]||q;pts.push(q);for(const f of flying.slice())if(!f.cut&&segHit(f,a,q))cut(f,q.x,q.y)});
   addEventListener('pointerup',()=>{down=false});loop()},
- async round(i){target=L.pick(W);L.say('Slice the '+target.word+'!','wave',{show:target.word});await L.wait(700);
+ async round(i){q=Q.round(i);W=q.pool;target=q.t;q.call('Slice','wave');await L.wait(700);
   return new Promise(res=>{let over=false,wave=0;
-   onCut=(f,ok)=>{if(over)return;if(ok){over=true;L.hit([f.x+A.getBoundingClientRect().left,f.y+A.getBoundingClientRect().top]);L.speak(target.word);clearTimeout(tm);setTimeout(res,900)}else L.miss()};
-   let tm;const throwWave=()=>{if(over)return;const n=2+Math.min(1,i>>2);const ws=L.shuffle([target,...L.pickN(W,n-1,[target])]);ws.forEach((w,k)=>setTimeout(()=>{if(!over)toss(w)},k*380));wave++;if(wave%2===0)L.speak(target.word);tm=setTimeout(throwWave,2900)};throwWave()})}
+   onCut=(f,ok)=>{if(over)return;if(ok){over=true;L.hit([f.x+A.getBoundingClientRect().left,f.y+A.getBoundingClientRect().top]);q.speak();clearTimeout(tm);setTimeout(res,900)}else L.miss()};
+   let tm;const throwWave=()=>{if(over)return;const n=2+Math.min(1,i>>2);const ws=L.shuffle([target,...L.pickN(W,n-1,[target])]);ws.forEach((w,k)=>setTimeout(()=>{if(!over)toss(w)},k*380));wave++;if(wave%2===0)q.remind();tm=setTimeout(throwWave,2900)};throwWave()})}
 });
 
 })();</script></body></html>

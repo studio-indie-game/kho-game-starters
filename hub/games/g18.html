@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Mê cung ăn chấm</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js"></script><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
 /*@ {"title":"Mê cung ăn chấm","scene":"studio"} */
-const W=L.pool();
+const Q=L.quiz();let W=Q.W;
 const MAP=['#############','#.....#.....#','#.###.#.###.#','#...........#','#.#.##.##.#.#','#.#.......#.#','#.###.#.###.#','#.....#.....#','#############'];
 const TALL=innerHeight>innerWidth*1.05;const M=TALL?[...MAP[0]].map((_,c)=>MAP.map(row=>row[c]).join('')):MAP;const T=([r,c])=>TALL?[c,r]:[r,c];
 window._M=M;const RW=M.length,CL=M[0].length,open=(r,c)=>M[r]&&M[r][c]==='.';
@@ -45,7 +45,7 @@ function loop(t){const dt=Math.min(.04,(t-(last||t))/1000);last=t;
  window._mz={r:mr,c:mc,x:me.x,y:me.y,tr:target&&target.r,tc:target&&target.c,items:items.filter(i=>!i.used).map(i=>[i.r,i.c])};requestAnimationFrame(loop)}
 let meEl;
 L.game({title:'Mê cung ăn chấm',scene:'studio',rounds:6,tags:['v Từ vựng','v Nghe'],
- how:'Vuốt hoặc chạm để sư tử chạy trong mê cung, ăn chấm vàng. Nghe từ rồi tìm đến hình đúng. Gặp mây nghịch ngợm thì sư tử chóng mặt một chút thôi.',
+ how:'Vuốt hoặc chạm để sư tử chạy trong mê cung, ăn chấm vàng. Tìm đến thẻ đúng mà sư tử cần. Gặp mây nghịch ngợm thì sư tử chóng mặt một chút thôi.',
  setup(){const p=L.el('play');const wr=L.el('wrap','',p);mz=L.el('mz',walls(),wr);dims();addEventListener('resize',dims);fillDots();
   meEl=L.el('me','<i><img src="../img/lion/happy.webp" alt=""></i>',mz);
   [['#21bcc0',...T([1,1])],['#9b7bff',...T([7,11])]].forEach(([c,r,cc])=>{const el=L.el('gh',GH(c),mz);ghosts.push({el,x:cc,y:r,hx:cc,hy:r,d:[0,0]})});
@@ -55,11 +55,11 @@ L.game({title:'Mê cung ăn chấm',scene:'studio',rounds:6,tags:['v Từ vựng
   mz.addEventListener('pointerup',e=>{if(sx!=null&&!mv){const r=mz.getBoundingClientRect();const dx=(e.clientX-r.left)/cell-me.x-.5,dy=(e.clientY-r.top)/cell-me.y-.5;setQ(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)])}sx=null});
   tip=L.el('tip','Vuốt hoặc chạm để chạy',mz);requestAnimationFrame(loop)},
  async round(i){items.forEach(it=>it.el.remove());const mr=Math.round(me.y),mc=Math.round(me.x);
-  const sp=L.shuffle(SPOTS.filter(([r,c])=>Math.abs(r-mr)+Math.abs(c-mc)>=4)).slice(0,3);const ws=L.pickN(W,3,[window._prev]);const tw=ws[0];window._prev=tw;
-  items=sp.map(([r,c],k)=>{const el=L.el('it pic',L.art(ws[k])+'<div class="lb">'+ws[k].word+'</div>',mz);el.style.left=(c+.5)*100/CL+'%';el.style.top=(r+.5)*100/RW+'%';el.style.animationDelay=k*90+'ms,0s';return{r,c,w:ws[k],el}});
-  target=items[0];L.say('Find the '+tw.word+'!','wave',{show:tw.word});
-  await new Promise(res=>{cb=it=>{if(it===target){cb=null;it.used=true;it.el.classList.add('got');L.hit(it.el);L.speak(tw.word);target=null;setTimeout(res,900)}
-   else if(!it.used){it.used=true;it.el.classList.add('say');L.miss(it.el);L.speak(it.w.word);setTimeout(()=>{it.used=false;it.el.classList.remove('say')},1800);setTimeout(()=>L.say('Find the '+tw.word+'!','think',{show:tw.word}),900)}}})}
+  const sp=L.shuffle(SPOTS.filter(([r,c])=>Math.abs(r-mr)+Math.abs(c-mc)>=4)).slice(0,3);const q=Q.round(i);W=q.pool;const ws=[q.t,...q.opts.filter(x=>x!==q.t)];const tw=ws[0];
+  items=sp.map(([r,c],k)=>{const el=L.el('it pic',L.art(ws[k]),mz);el.style.left=(c+.5)*100/CL+'%';el.style.top=(r+.5)*100/RW+'%';el.style.animationDelay=k*90+'ms,0s';return{r,c,w:ws[k],el}});
+  target=items[0];q.call('Find','wave');
+  await new Promise(res=>{cb=it=>{if(it===target){cb=null;it.used=true;it.el.classList.add('got');L.hit(it.el);q.speak();target=null;setTimeout(res,900)}
+   else if(!it.used){it.used=true;it.el.classList.add('say');L.miss(it.el);if(!it.w.txt)L.speak(it.w.word);setTimeout(()=>{it.used=false;it.el.classList.remove('say')},1800);setTimeout(()=>q.call('Find','think'),900)}}})}
 });
 
 })();</script></body></html>

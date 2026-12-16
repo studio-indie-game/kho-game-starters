@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Phá gạch</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js"></script><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
 /*@ {"title":"Phá gạch","scene":"night"} */
-const W=L.pool({need:12});
+const Q=L.quiz({skills:['listen','read','pic'],persist:true});let q=null;const W=Q.W||L.pool({need:12});
 const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
 .ar{position:absolute;left:0;right:0;bottom:0;top:calc(clamp(40px,8vmin,64px) + 1.4vmin);border-radius:3vmin;background:rgba(255,255,255,.07);touch-action:none;overflow:hidden}
 .bk{position:absolute;left:0;top:0;border-radius:1.6vmin;background:#fffaf2;display:grid;place-items:center;box-shadow:0 .7vmin 0 var(--lp);transition:transform .2s}
@@ -24,7 +24,7 @@ let A,Wd,Hd,pad,padX=0,ballEl,b={x:0,y:0,vx:0,vy:0,r:10,stuck:true},bricks=[],co
 function dims(){Wd=A.clientWidth;Hd=A.clientHeight;const land=Wd>Hd;cols=land?6:4;rows=Math.max(1,Math.ceil(Math.min(W.length,12)/cols));const gap=L.vmin()*1.6,bw=(Wd-gap*(cols+1))/cols,bh=Math.min(bw*.72,Hd*.13);A.style.setProperty('--bh',bh+'px');
  bricks.forEach(k=>{k.w=bw;k.h=bh;k.x=gap+k.c*(bw+gap);k.y=gap+k.r*(bh+gap);Object.assign(k.el.style,{width:bw+'px',height:bh+'px',left:k.x+'px',top:k.y+'px'})});
  const pw=Math.min(Wd*.26,L.vmin()*30),ph=Math.max(14,L.vmin()*2.4);A.style.setProperty('--ph',ph+'px');pad.style.width=pw+'px';pad._w=pw;pad._y=Hd-ph-L.vmin()*3;b.r=Math.max(9,L.vmin()*1.7);ballEl.style.width=ballEl.style.height=2*b.r+'px';padX=Math.min(Math.max(padX||Wd/2,pw/2),Wd-pw/2)}
-function mkBrick(r,c,w){const el=L.el('bk pop',L.art(w)+'<div class="lb">'+w.word+'</div>',A);el.style.setProperty('--lp',LIPS[(r*cols+c)%LIPS.length]);return{el,r,c,o:w,alive:true}}
+function mkBrick(r,c,w){const el=L.el('bk pop',L.art(w),A);el.style.setProperty('--lp',LIPS[(r*cols+c)%LIPS.length]);return{el,r,c,o:w,alive:true}}
 function build(){bricks.forEach(k=>k.el.remove());bricks=[];pool=L.shuffle(W);Wd=A.clientWidth;Hd=A.clientHeight;cols=Wd>Hd?6:4;const n=Math.min(pool.length,12);for(let k=0;k<n;k++)bricks.push(mkBrick(Math.floor(k/cols),k%cols,pool[k]));dims()}
 function speak(k){k.el.classList.add('say');L.speak(k.o.word);setTimeout(()=>k.el.classList.remove('say'),900)}
 function loop(t){const dt=Math.min(.033,(t-(last||t))/1000);last=t;
@@ -38,19 +38,19 @@ function loop(t){const dt=Math.min(.033,(t-(last||t))/1000);last=t;
   const mg=target&&wrong>=4;for(const k of bricks){if(!k.alive||(mg&&k!==target))continue;const nx=Math.max(k.x,Math.min(b.x,k.x+k.w)),ny=Math.max(k.y,Math.min(b.y,k.y+k.h));const dx=b.x-nx,dy=b.y-ny;if(dx*dx+dy*dy<=b.r*b.r){
     const ox=Math.min(b.x+b.r-k.x,k.x+k.w-(b.x-b.r)),oy=Math.min(b.y+b.r-k.y,k.y+k.h-(b.y-b.r));if(ox<oy){b.vx=b.x<k.x+k.w/2?-Math.abs(b.vx):Math.abs(b.vx)}else{b.vy=b.y<k.y+k.h/2?-Math.abs(b.vy):Math.abs(b.vy)}
     if(k===target){cb&&cb(k)}else{k.el.classList.remove('wob');void k.el.offsetWidth;k.el.classList.add('wob');L.sfx('pop');speak(k);wrong++;if(wrong>=3&&target)target.el.classList.add('hint')}break}}
-  if(b.y>Hd+b.r*2){b.stuck=true;L.slip();wrong+=2;if(wrong>=3&&target)target.el.classList.add('hint');L.sfx('bad');L.lion('think',1200);L.say('Try again! '+(target?target.o.word:''),'think',{show:target?target.o.word:'',voice:target?target.o.word:''});break}}}
+  if(b.y>Hd+b.r*2){b.stuck=true;L.slip();wrong+=2;if(wrong>=3&&target)target.el.classList.add('hint');L.sfx('bad');L.lion('think',1200);if(q)q.call('Hit','think');break}}}
  ballEl.classList.toggle('mg',!!(target&&wrong>=4));ballEl.style.transform=`translate(${b.x-b.r}px,${b.y-b.r}px)`;window._bk={bx:b.x,by:b.y,vx:b.vx,vy:b.vy,stuck:b.stuck,tx:target&&target.x+target.w/2,Hd,pw:pad._w};requestAnimationFrame(loop)}
 function launch(){if(!b.stuck||!target)return;b.stuck=false;const sp=Hd*(.95+spd*.06),a=(Math.random()-.5)*.6;b.vx=sp*Math.sin(a);b.vy=-sp*Math.cos(a);L.sfx('whoosh');if(tip){tip.remove();tip=null}}
 L.game({title:'Phá gạch',scene:'night',rounds:8,tags:['v Từ vựng','v Nghe'],
- how:'Kéo tấm đỡ có sư tử để đỡ bóng. Nghe từ rồi bắn bóng phá viên gạch có hình đúng. Chạm gạch khác thì gạch sẽ đọc tên cho bạn nghe.',
+ how:'Kéo tấm đỡ có sư tử để đỡ bóng, rồi bắn bóng phá viên gạch đúng. Chạm gạch khác thì gạch sẽ đọc tên cho bạn nghe.',
  setup(){const p=L.el('play');A=L.el('ar','',p);pad=L.el('pad','<img src="../img/lion/happy.webp" alt="">',A);ballEl=L.el('ball','',A);build();addEventListener('resize',dims);
   const mv=e=>{const r=A.getBoundingClientRect();padX=Math.min(Math.max(e.clientX-r.left,pad._w/2),Wd-pad._w/2)};
   A.addEventListener('pointerdown',e=>{e.preventDefault();mv(e);launch()});A.addEventListener('pointermove',mv);
   addEventListener('keydown',e=>{if(e.key==='ArrowLeft')padX=Math.max(pad._w/2,padX-Wd*.06);if(e.key==='ArrowRight')padX=Math.min(Wd-pad._w/2,padX+Wd*.06);if(e.code==='Space')launch()});
   tip=L.el('tip','Chạm để bắn bóng, kéo để di chuyển',A);requestAnimationFrame(loop)},
- async round(i){spd=i;wrong=0;const live=bricks.filter(k=>k.alive);target=L.pick(live.filter(k=>k.o!==window._prev));window._prev=target.o;
-  L.say('Hit the '+target.o.word+'!','wave',{show:target.o.word});
-  await new Promise(res=>{cb=k=>{cb=null;const t=target;target=null;b.stuck=true;t.alive=false;t.el.classList.remove('hint');t.el.classList.add('boom');L.hit(t.el);L.speak(t.o.word);
+ async round(i){spd=i;wrong=0;const live=bricks.filter(k=>k.alive);target=L.pick(live.filter(k=>k.o!==window._prev));window._prev=target.o;q=Q.round(i,{t:target.o});
+  q.call('Hit','wave');
+  await new Promise(res=>{cb=k=>{cb=null;const t=target;target=null;b.stuck=true;t.alive=false;t.el.classList.remove('hint');t.el.classList.add('boom');L.hit(t.el);q.speak();
    setTimeout(()=>{t.el.remove();const used=bricks.filter(k=>k.alive).map(k=>k.o);const nw=L.pick(W.filter(w=>!used.includes(w)))||L.pick(W);const nk=mkBrick(t.r,t.c,nw);bricks[bricks.indexOf(t)]=nk;dims();res()},700)}})}
 });
 

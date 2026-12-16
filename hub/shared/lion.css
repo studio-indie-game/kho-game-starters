@@ -112,3 +112,10 @@ body.notext .bub .t{display:none}
 .pic .art{width:86%;height:86%}
 .pic.big{width:min(30vmin,30vw)}
 @media (orientation:landscape){.bub{left:max(1vmin,env(safe-area-inset-left));bottom:calc(var(--hostw) * 1.22);max-width:calc(var(--hostw) * 1.05);border-radius:22px 22px 22px 6px;font-size:clamp(15px,2.5vmin,22px)}}
+.bub .pp{width:3.4em;height:3.4em;flex:none;display:grid;place-items:center;background:#fff3dc;border-radius:.6em}
+.bub .pp svg{width:100%;height:100%}
+.bub .t{white-space:normal;line-height:1.25}
+.panel .skl{display:inline-block;margin-top:.5em;color:#c2560e}
+.chip.v+.chip.v{background:#ece7ff;color:#5b3ccc}
+.bub.wide{max-width:min(78vw,620px)!important}
+@media (orientation:portrait){.bub.wide{max-width:calc(100vw - 2vmin)!important}}

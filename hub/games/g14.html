@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đua xe sư tử</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js"></script><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đua xe sư tử","scene":"sky"} */
-const W=L.pool();
+const Q=L.quiz();let W=Q.W;
 const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
 .track{position:absolute;inset:0;overflow:hidden;border-radius:3vmin;touch-action:none;background:#6fd3ee}
 .track canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -55,7 +55,7 @@ function tick(t){const dt=Math.min(.05,(t-(last||t))/1000);last=t;
 function steer(d){const n=Math.max(-1,Math.min(1,lane+d));if(n!==lane){lane=n;L.sfx('tap')}if(hint){hint.remove();hint=null}}
 function spawn(t){const others=L.pickN(W,2,[t]);const ws=L.shuffle([t,...others]);const out=[];ws.forEach((w,i)=>{const el=L.el('obj sign','<div class="pic">'+L.art(w)+'</div><i></i>',A);el._ok=w===t;el._l=i-1;el.style.setProperty('--s','100%');const s={el,l:i-1,z:12.5,w};signs.push(s);out.push(s)});return out}
 L.game({title:'Đua xe sư tử',scene:'sky',rounds:8,gap:200,tags:['v Từ vựng','v Nghe'],
- how:'Nghe sư tử đọc từ rồi lái xe vào làn có hình đúng để tăng tốc vượt các xe khác. Vuốt hoặc chạm sang trái, sang phải, hay chạm thẳng vào biển hình.',
+ how:'Lái xe vào làn có biển đúng để tăng tốc vượt các xe khác. Vuốt hoặc chạm sang trái, sang phải, hay chạm thẳng vào biển hình.',
  setup(){const p=L.el('play');A=L.el('track','',p);cv=document.createElement('canvas');A.appendChild(cv);cx=cv.getContext('2d');dims();addEventListener('resize',dims);
   kart=L.el('obj kart','<img src="../img/lion/happy.webp" alt="">'+KART('#ff7a1f','#d4471a',1),A);kart.style.zIndex=120;
   [['#21bcc0','#14898d','#ffc531'],['#9b7bff','#6a49de','#fffaf2'],['#f0442c','#b8301d','#21bcc0']].forEach((c,i)=>{const el=L.el('obj kart',HELM(c[2])+KART(c[0],c[1]),A);rivals.push({el,l:[-1,1,0][i],z:2.2+i*2.1})});
@@ -67,12 +67,12 @@ L.game({title:'Đua xe sư tử',scene:'sky',rounds:8,gap:200,tags:['v Từ vự
   addEventListener('pointerup',()=>{sx=null});
   addEventListener('keydown',e=>{if(e.key==='ArrowLeft')steer(-1);if(e.key==='ArrowRight')steer(1)});
   requestAnimationFrame(tick)},
- async round(i){vT=i<2?2.5:i<5?3:3.4;const t=L.pick(W.filter(w=>w!==window._prev));window._prev=t;await L.wait(i?300:900);const ss=spawn(t);window._signs=ss;
-  L.say('Drive to the '+t.word+'!','wave',{show:t.word});const rep=setTimeout(()=>L.speak(t.word),2400);
+ async round(i){vT=i<2?2.5:i<5?3:3.4;const q=Q.round(i);W=q.pool;const t=q.t;await L.wait(i?300:900);const ss=spawn(t);window._signs=ss;
+  q.call('Drive to','wave');const rep=setTimeout(()=>q.remind(),2400);
   await new Promise(res=>{ss[0].cb=res});clearTimeout(rep);
   const good=ss.find(s=>s.el._ok);ss.forEach(s=>s.el.classList.add(s===good?'ok':'no'));
   if(good.l===lane){L.hit(good.el);boostT=1.4;L.sfx('whoosh')}else{L.miss();slowT=.7}
-  L.speak(t.word);
+  q.speak();
   if(i===7){finish={z:5};await L.wait(Math.max(600,(5/(vT*1.6))*1000));L.say('You finished! Rank '+(1+rivals.filter(r=>r.z>.12).length)+'!','cheer',{show:'Về đích!'})}
   await L.wait(700)},
  endText(){const n=1+rivals.filter(r=>r.z>.12).length;return 'Sư tử về đích hạng '+n+'. Bạn chọn đúng ngay lần đầu '+document.querySelectorAll('.prog b.ok').length+'/8 làn.'}

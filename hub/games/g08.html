@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bắn bong bóng</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js"></script><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
 /*@ {"title":"Bắn bong bóng","scene":"sky"} */
-const W=L.pool();
+const Q=L.quiz({skills:['listen','read','pic'],persist:true});const W=Q.W;
 const css=`
 .arena{position:absolute;inset:0;touch-action:none}
 .bb{position:absolute;border-radius:50%;display:grid;place-items:center;transform:translate(-50%,-50%);transition:left .5s,top .5s}
@@ -32,11 +32,11 @@ function angle(px,py){const cx=Wd/2,cy=Hd-L.vmin()*8;let a=Math.atan2(px-cx,cy-p
 function guide(a){const cx=Wd/2,cy=Hd-L.vmin()*8;let x=cx,y=cy,vx=Math.sin(a),vy=-Math.cos(a);const pts=[[x,y]];for(let s=0;s<2;s++){let t=vx>0?(Wd-R*.5-x)/vx:vx<0?(R*.5-x)/vx:1e9;const ty=(R-y)/vy;if(ty<t){pts.push([x+vx*ty,R]);break}x+=vx*t;y+=vy*t;pts.push([x,y]);vx=-vx}
  aim.innerHTML=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="${L.vmin()*.9}" stroke-dasharray="${L.vmin()*.2} ${L.vmin()*2.2}" stroke-linecap="round" opacity=".9"/>`;can.querySelector('.bar').style.transform=`rotate(${a}rad)`}
 L.game({title:'Bắn bong bóng',scene:'sky',rounds:8,tags:['v Từ vựng','v Nghe'],
- how:'Nghe sư tử đọc từ. Kéo ngón tay để ngắm, thả ra để bắn trúng bong bóng có hình đúng. Bóng có thể nảy vào thành.',
+ how:'Kéo ngón tay để ngắm, thả ra để bắn trúng bong bóng đúng. Bóng có thể nảy vào thành.',
  setup(){const p=L.el('play');A=L.el('arena','',p);aim=document.createElementNS('http://www.w3.org/2000/svg','svg');aim.setAttribute('class','aim');A.appendChild(aim);
   can=L.el('can','<div class="bar"></div><div class="base"></div><div class="ball"></div>',A);addEventListener('resize',layout)},
- async round(i){if(bubs.length<6)fill();await L.wait(300);const cx=Wd/2,cy=Hd-L.vmin()*8,br=L.vmin()*2.5;const reach=bubs.filter(b=>!bubs.some(o=>o!==b&&(()=>{const dx=b.x-cx,dy=b.y-cy,l=dx*dx+dy*dy;let q=((o.x-cx)*dx+(o.y-cy)*dy)/l;q=Math.max(0,Math.min(1,q));return Math.hypot(cx+dx*q-o.x,cy+dy*q-o.y)<R+br*.85})()));const t=L.pick(reach.length?reach:bubs.filter(b=>b.r===2)).w;window._t=t.word;
-  L.say('Pop the '+t.word+'!','wave',{show:t.word});
+ async round(i){if(bubs.length<6)fill();await L.wait(300);const cx=Wd/2,cy=Hd-L.vmin()*8,br=L.vmin()*2.5;const reach=bubs.filter(b=>!bubs.some(o=>o!==b&&(()=>{const dx=b.x-cx,dy=b.y-cy,l=dx*dx+dy*dy;let q=((o.x-cx)*dx+(o.y-cy)*dy)/l;q=Math.max(0,Math.min(1,q));return Math.hypot(cx+dx*q-o.x,cy+dy*q-o.y)<R+br*.85})()));const t=L.pick(reach.length?reach:bubs.filter(b=>b.r===2)).w;window._t=t.word;const q=Q.round(i,{t});
+  q.call('Pop','wave');
   const hint=first?L.el('hint','Kéo để ngắm, thả để bắn',A):null;first=false;
   return new Promise(res=>{let ang=0,down=false;
    const pos=e=>{const r=A.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -48,9 +48,9 @@ L.game({title:'Bắn bong bóng',scene:'sky',rounds:8,tags:['v Từ vựng','v N
       const hitB=bubs.find(b=>Math.hypot(b.x-x,b.y-y)<R+br*.8);
       if(hitB||y<br){s.remove();return done(hitB)}}
      s.style.left=x+'px';s.style.top=y+'px';requestAnimationFrame(step)};step()};
-   const done=b=>{if(b&&b.w===t){b.d.classList.add('boom');L.sfx('pop');L.hit([b.d.getBoundingClientRect().left+R,b.d.getBoundingClientRect().top+R]);L.speak(t.word);
+   const done=b=>{if(b&&b.w===t){b.d.classList.add('boom');L.sfx('pop');L.hit([b.d.getBoundingClientRect().left+R,b.d.getBoundingClientRect().top+R]);q.speak();
       bubs=bubs.filter(x=>x!==b);setTimeout(()=>b.d.remove(),400);A.onpointerdown=A.onpointermove=A.onpointerup=null;setTimeout(()=>{shooting=false;res()},700)}
-    else{if(b){b.d.classList.remove('wob');void b.d.offsetWidth;b.d.classList.add('wob');L.miss();L.speak(t.word)}shooting=false}};
+    else{if(b){b.d.classList.remove('wob');void b.d.offsetWidth;b.d.classList.add('wob');L.miss();q.remind()}shooting=false}};
   })}
 });
 

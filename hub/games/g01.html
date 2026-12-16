@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Chũi nghe lời</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js"></script><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
 /*@ {"title":"Chũi nghe lời","scene":"garden"} */
-const W=L.pool();const order=L.shuffle(W);
+const Q=L.quiz();let W=Q.W;
 const css=`
 .field{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:2vmin;align-items:end;justify-items:center}
 @media (orientation:portrait){.field{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}}
@@ -18,14 +18,14 @@ const css=`
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 let holes=[];
 L.game({title:'Chũi nghe lời',scene:'garden',rounds:8,tags:['v Từ vựng','v Nghe'],
- how:'Sư tử đọc một từ. Hình nào nhô lên đúng từ đó thì chạm vào thật nhanh nhé!',
+ how:'Các thẻ nhô lên khỏi hang rồi thụt xuống. Thẻ nào đúng thì chạm vào thật nhanh nhé!',
  setup(){const p=L.el('play');const f=L.el('field','',p);for(let i=0;i<6;i++){const h=L.el('hole','<div class="mound"></div><div class="pit"></div><div class="well"><div class="mole"><div class="pic"></div><div class="paws"><i></i><i></i></div></div></div><div class="lip"></div>',f);h.m=h.querySelector('.mole');holes.push(h)}},
- async round(i){const t=order[i%order.length];let solved=false,shown=0;
-  L.say('Find '+(t.word.includes(' ')?'the ':'the ')+t.word+'!','wave',{show:t.word});
+ async round(i){const q=Q.round(i);W=q.pool;const t=q.t;let solved=false,shown=0;
+  q.call('Find','wave');
   return new Promise(res=>{
    const handlers=[];
    holes.forEach(h=>{h.onpointerdown=e=>{if(!h.m.classList.contains('up')||solved)return;e.preventDefault();
-     if(h.w===t){solved=true;L.hit(h.m);L.speak(t.word);h.m.querySelector('.pic').animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:400});setTimeout(()=>{holes.forEach(x=>{x.m.classList.remove('up');clearTimeout(x.tm)});clearInterval(iv);setTimeout(res,500)},550)}
+     if(h.w===t){solved=true;L.hit(h.m);q.speak();h.m.querySelector('.pic').animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:400});setTimeout(()=>{holes.forEach(x=>{x.m.classList.remove('up');clearTimeout(x.tm)});clearInterval(iv);setTimeout(res,500)},550)}
      else{L.miss(h.m);clearTimeout(h.tm);h.tm=setTimeout(()=>h.m.classList.remove('up'),250)}}});
    const pop=()=>{if(solved)return;const free=holes.filter(h=>!h.m.classList.contains('up'));if(!free.length)return;const h=L.pick(free);
      const up=holes.filter(x=>x.m.classList.contains('up')).map(x=>x.w);const tUp=up.includes(t);
