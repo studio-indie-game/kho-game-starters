@@ -467,6 +467,43 @@ body:has(#chat>*) .wishp,body:has(#chat>*) .arrow{visibility:hidden}
 .ibtn{width:40px}
 .lvl{width:40px}
 }
+/* ---------- v14: bố cục kiểu game nuôi thú: vòng cấp độ, nút tròn dưới đáy ---------- */
+#needs,#bar,#shopBtn,.arrow{display:none!important}
+#dock{left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));gap:clamp(6px,1.6vw,18px);align-items:flex-start;transition:transform .35s cubic-bezier(.3,1.3,.5,1),opacity .25s}
+body:has(#chat>*) #dock,body:has(.sheet.on) #dock{transform:translate(-50%,150%);opacity:0;pointer-events:none}
+.dk{appearance:none;border:0;background:none;padding:0;font:inherit;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:clamp(56px,8.4vw,84px);-webkit-tap-highlight-color:transparent}
+.dk .ring{--s:clamp(52px,7vw,70px);width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--rc,#ffb02e) calc(var(--v,100)*1%),#e6e1ee 0);box-shadow:0 4px 0 rgba(42,47,122,.16);transition:transform .2s}
+.dk .in{width:calc(100% - 9px);height:calc(100% - 9px);border-radius:50%;background:#fffaf2;display:grid;place-items:center}
+.dk .in svg{width:58%;height:58%}
+.dk-shop .ring,.dk-garden .ring{background:#ffb02e}
+.dk .nm{font-size:clamp(10.5px,1.25vw,13px);font-weight:900;color:#2a2f7a;background:#fffaf2;border-radius:9px;padding:1px 7px;white-space:nowrap;box-shadow:0 2px 0 rgba(42,47,122,.12)}
+.dk.cur .in{background:#ffe08a}
+.dk.cur .ring{transform:translateY(-4px) scale(1.08);box-shadow:0 6px 0 rgba(42,47,122,.18),0 0 0 4px #fff}
+.dk.cur .nm{background:#ff7a1f;color:#fff}
+.dk:active .ring{transform:scale(.92)}
+.dk .bd{display:none;position:absolute;top:-4px;right:calc(50% - var(--s,60px)/2 - 6px);right:2px;min-width:22px;height:22px;border-radius:11px;background:#ef4b3c;color:#fff;font-size:13px;font-weight:900;line-height:22px;text-align:center;box-shadow:0 2px 0 rgba(120,20,10,.3);animation:dkb 1.2s ease-in-out infinite}
+.dk.need-on .bd{display:block}
+@keyframes dkb{50%{transform:scale(1.18)}}
+/* vòng cấp độ góc trái trên */
+#lvl.lvl{background:transparent!important;box-shadow:none!important;padding:0!important;gap:0}
+#lvl .lx{display:none!important}
+#lvl .lb{width:58px;height:58px;border-radius:50%;background:conic-gradient(#ff7a1f var(--xp,0%),#e6e1ee 0);box-shadow:0 4px 0 rgba(42,47,122,.16)}
+#lvl .lb::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#fffaf2}
+#lvl .lb svg{inset:10px;width:auto;height:auto}
+#lvl .lb b{z-index:1;font-size:17px}
+/* điều ước nằm dưới vòng cấp độ, bên trái */
+.wishp{left:max(14px,env(safe-area-inset-left))!important;right:auto!important;top:calc(max(12px,env(safe-area-inset-top)) + 72px)!important;bottom:auto!important;transform:none!important}
+.wnote{grid-column:1/-1;background:#fff3d6;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:700;color:#2a2f7a}
+.wnote b{display:block;font-size:15.5px;font-weight:900;color:#e0641a}
+@media (max-height:520px){#dock{bottom:max(6px,env(safe-area-inset-bottom))}.dk .ring{--s:46px}.dk .nm{display:none}.dk{width:52px}#lvl .lb{width:48px;height:48px}.wishp{top:calc(max(8px,env(safe-area-inset-top)) + 58px)!important}}
+@media (max-width:540px) and (orientation:portrait){
+ #dock{gap:2px;bottom:max(8px,env(safe-area-inset-bottom))}
+ .dk{width:calc((100vw - 24px)/6)}
+ .dk .ring{--s:min(50px,calc((100vw - 40px)/6 - 6px))}
+ .dk .nm{font-size:9.5px;padding:1px 4px}
+ #lvl .lb{width:44px;height:44px}#lvl .lb::before{inset:4px}#lvl .lb svg{inset:7px}#lvl .lb b{font-size:15px}
+ .wishp{top:calc(max(8px,env(safe-area-inset-top)) + 54px)!important}
+}
 </style>
 </head>
 <body><link rel="preload" as="image" href="hub/img/lion/run.webp" fetchpriority="high">
@@ -1708,6 +1745,38 @@ etL.addEventListener('click',function(){window.__pan(window.__view.pmax,450);});
 window.__onPan=function(){if(window.__tabT)return;window.__tabT=setTimeout(function(){window.__tabT=0;updTabs();},120);};
 setInterval(function(){if(!window.__pause&&!document.hidden)updTabs();},1000);
 
+/* ---------- v14: rooms each have one job, a dock of round buttons takes you there ---------- */
+var GPAD='<svg viewBox="0 0 26 26"><path d="M7 8h12a5 5 0 0 1 5 5l.6 4.4a2.6 2.6 0 0 1-4.6 2L17.8 17H8.2L6 19.4a2.6 2.6 0 0 1-4.6-2L2 13a5 5 0 0 1 5-5z" fill="#8a6fd6"/><path d="M7 11v5M4.5 13.5h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="17.5" cy="12" r="1.5" fill="#ffcf3a"/><circle cx="20.5" cy="14.8" r="1.5" fill="#ee6f5c"/></svg>';
+var CART='<svg viewBox="0 0 26 26"><path d="M2.5 4h3l2.6 11.5h12l2.4-8.5H7" fill="none" stroke="#ee6f5c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.4 7h15.1l-2.4 8.5h-12z" fill="#ffd3c8"/><circle cx="9.5" cy="20.5" r="2" fill="#ee6f5c"/><circle cx="18.5" cy="20.5" r="2" fill="#ee6f5c"/></svg>';
+var NIC={};NEEDS.forEach(function(n){NIC[n[0]]=n[3];});
+var DOCK=[['shop','Cửa hàng',null,CART],['living','Phòng khách','fun',NIC.fun],['kitchen','Bếp','food',NIC.food],['bathroom','Phòng tắm','clean',NIC.clean],['bedroom','Phòng ngủ','energy',NIC.energy],['garden','Sân chơi',null,GPAD]];
+var DK={},dockEl=document.createElement('div');dockEl.className='hud';dockEl.id='dock';
+DOCK.forEach(function(d){var b=document.createElement('button');b.className='dk dk-'+d[0];b.setAttribute('aria-label',d[1]);
+ b.innerHTML='<span class="ring"><span class="in">'+d[3]+'</span></span><span class="bd">!</span><span class="nm">'+d[1]+'</span>';
+ b.addEventListener('click',function(){dockTap(d);});dockEl.appendChild(b);DK[d[0]]=b;});
+document.body.appendChild(dockEl);
+var ROOMJOB={living:'Chạm vào sư tử để trò chuyện cùng bạn ấy nhé.',kitchen:'Kéo đồ ăn vào miệng sư tử nhé. Hết đồ ăn thì mở tủ lạnh.',bathroom:'Kéo xà phòng xoa lên người sư tử nhé.',bedroom:'Tắt đèn để sư tử ngủ, mở tủ quần áo để thay đồ.'};
+function nudgeRoom(r){PRIM[r].map(function(n){return S(n,r)}).filter(vis).forEach(function(el,i){setTimeout(function(){el.animate([{transform:'none'},{transform:'translateY(-18px) scale(1.06,.96)',offset:.3},{transform:'none'}],{duration:600,easing:'ease-out'});},i*120);});}
+function dockTap(d){lastAct=Date.now();var r=d[0];
+ if(r==='shop'){openShop();return;}
+ closeSheet('shop');closeSheet('quest');closeSheet('games');
+ if(r!==room){go(ORDER.indexOf(r),ORDER.indexOf(r)>ORDER.indexOf(room)?1:-1);return;}
+ if(r==='garden'){openGames();return;}
+ if(r==='living'&&!chatting){ask();return;}
+ toast(ROOMJOB[r]||'');nudgeRoom(r);}
+function updDock(){DOCK.forEach(function(d){var b=DK[d[0]];b.classList.toggle('cur',d[0]===room);if(!d[2])return;var v=ST.needs[d[2]];
+ b.style.setProperty('--v',v.toFixed(0));b.style.setProperty('--rc',v<25?'#ef4b3c':v<45?'#ff9a2e':'#4cc36a');b.classList.toggle('need-on',v<45&&d[0]!==room);});}
+var _updNeeds=updNeeds;updNeeds=function(){_updNeeds();updDock();};
+var _show=show;show=function(r){_show(r);setTimeout(updDock,0);};
+var _updLvl=updLvl;updLvl=function(){_updLvl();var n=need(ST.lvl);$('lvl').style.setProperty('--xp',(100*ST.xp/n).toFixed(1)+'%');};
+/* clothes are changed only in the bedroom, at the wardrobe */
+function goRoom(r,cb){var t0=Date.now();(function tick(){if(room===r&&!busy){cb();return;}if(Date.now()-t0>9000)return;if(!busy&&room!==r)go(ORDER.indexOf(r),1);setTimeout(tick,160);})();}
+var _wearIt=wearIt;
+function wardrobeWear(slot,k){if(sleeping)wake(true,true);var w=S('wardrobe');if(w)anim(w,'pop');setTimeout(function(){_wearIt(slot,k);},350);}
+wearIt=function(slot,k){if(room==='bedroom'){wardrobeWear(slot,k);return;}
+ closeSheet('shop');toast('Sư tử sang phòng ngủ để thay đồ nhé!');goRoom('bedroom',function(){setTimeout(function(){wardrobeWear(slot,k);},250);});};
+var _renderShop=renderShop;renderShop=function(){_renderShop();if(SHOP_TAB==='wear'){var n=document.createElement('div');n.className='wnote';
+ n.innerHTML=room==='bedroom'?'<b>Tủ quần áo</b> Chọn đồ để sư tử mặc ngay.':'<b>Thay đồ ở phòng ngủ</b> Chọn đồ, sư tử sẽ sang phòng ngủ để mặc.';var g=$('shitems');g.insertBefore(n,g.firstChild);}};
 /* ---------- start ---------- */
 function applyAll(){updWish();applyWear();Object.keys(ST.placed).forEach(function(k){applyFurn(k,false);});washP=ST.wash||0;updCoins();updLvl();updNeeds();updBadges();placeQuest();renderQuest();calInit(true);}
 makeBadges();
