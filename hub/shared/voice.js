@@ -37,8 +37,32 @@ function settings(t,rate){
  var child=voice&&CHILD.test(voice.name);
  return {pitch:child?1.05:1.18,rate:rate||(words<=2?.78:words<=5?.86:.92)};
 }
+/* ---- recorded lion voice (voice/manifest.json made by tools/voice/make_voice.py) ---- */
+function vkey(t){return String(t).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();}
+var BASE=/\/hub\/games\//.test(location.pathname)?'../../voice/':'voice/';
+var MAN=null,AC=null,cur=null,bufs={},bufN=[],playId=0;
+try{fetch(BASE+'manifest.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.files)MAN=j.files;}).catch(function(){});}catch(e){}
+function ac(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();}if(AC.state==='suspended')AC.resume();return AC;}
+['pointerdown','touchend','keydown'].forEach(function(ev){addEventListener(ev,function(){try{ac()}catch(e){}},{capture:true,passive:true});});
+function stopClip(){playId++;if(cur){try{cur.onended=null;cur.stop()}catch(e){}cur=null;}}
+function getBuf(f){if(bufs[f])return bufs[f];var c=ac();
+ var p=fetch(BASE+f+'.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(a){return new Promise(function(ok,no){c.decodeAudioData(a,ok,no)})});
+ bufs[f]=p;bufN.push(f);if(bufN.length>60)delete bufs[bufN.shift()];p.catch(function(){delete bufs[f]});return p;}
+function playClip(t,o){
+ if(!MAN)return false;var f=MAN[vkey(t)];if(!f)return false;if(!AC&&navigator.userActivation&&!navigator.userActivation.hasBeenActive)return false;var c=ac();if(!c)return false;
+ var id=++playId;
+ getBuf(f).then(function(b){if(id!==playId)return;var s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.onended=function(){if(cur===s)cur=null;o.onend&&o.onend()};cur=s;s.start();})
+  .catch(function(){if(id===playId)tts(t,o)});
+ return true;}
 function speak(t,o){
  o=o||{};
+ if(!t)return null;
+ try{S&&S.cancel()}catch(e){}
+ stopClip();
+ if(playClip(t,o))return true;
+ return tts(t,o);
+}
+function tts(t,o){
  if(!S||!t)return null;
  try{
   S.cancel();
@@ -54,5 +78,5 @@ function speak(t,o){
   return u;
  }catch(e){return null}
 }
-window.PetVoice={speak:speak,pick:pick,stop:function(){try{S&&S.cancel()}catch(e){}},get name(){return voice?voice.name+' ('+voice.lang+')':''}};
+window.PetVoice={speak:speak,pick:pick,key:vkey,has:function(t){return !!(MAN&&MAN[vkey(t)])},stop:function(){stopClip();try{S&&S.cancel()}catch(e){}},get name(){return voice?voice.name+' ('+voice.lang+')':''}};
 })();

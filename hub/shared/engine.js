@@ -90,7 +90,7 @@ function words(opt={}){let a=U.words.slice();if(opt.single)a=a.filter(isWord);if
 function sentence(o,i=0){const ps=U.patterns.filter(p=>/\{w\}/.test(p));if(!ps.length)return o.word.charAt(0).toUpperCase()+o.word.slice(1)+'!';let p=ps[i%ps.length];
  /* "Is he {w}?" -> "Is he a boy?": add a / an where English needs it, unless the pattern already has one or the word is plural or a school subject */
  if(/\b(is|it's|that's|this is|he|she|it|got)\s\{w\}/i.test(p)&&!/\b(a|an|the|my|your|his|her)\s\{w\}/i.test(p)&&!/s$/i.test(o.word)&&!/^[A-Z]/.test(o.word)&&o.cat!=='uncount'&&!new Set(['bread','milk','cheese','water','juice','rice','meat','pasta','soup','tea','coffee','money','paper','homework','music','hair','food','fruit','chocolate','lemonade','sugar','salt']).has(o.word.toLowerCase()))p=p.replace('{w}',(/^[aeiou]/i.test(o.word)?'an ':'a ')+'{w}');
- return p.replace('{w}',o.word)}
+ return p.replace('{w}',o.word).replace(/\b([Aa]) (?=[aeiou])/g,'$1n ')}
 function audioFor(t){try{const q=String(t).toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim().replace(/^(the|a|an) /,'');const o=U.words.find(o=>o.audio&&o.word.toLowerCase()===q);return o?o.audio:null}catch(e){return null}}
 let noteShown=false;
 function contentNote(msg){if(noteShown)return;noteShown=true;try{const t=$('.top');if(!t)return;const n=mk('div','unitchip',`<b>${esc(U.custom?U.name:'Từ gốc')}</b>${msg?`<span>${esc(msg)}</span>`:''}`);t.appendChild(n)}catch(e){}}
@@ -160,7 +160,7 @@ const SFX={
 };
 let speakId=0;
 function setTalk(els,on){els.forEach(el=>{if(!el)return;const c=el.querySelector('.critter');if(c)c.classList.toggle('talk',on)});const sec=els[0]&&els[0].closest('.screen');const ear=sec&&$('.ear',sec);if(ear)ear.classList.toggle('on',on)}
-function speak(t,els=[]){const id=++speakId;try{speechSynthesis.cancel()}catch(e){}$$('.critter.talk').forEach(c=>c.classList.remove('talk'));$$('.ear.on').forEach(e=>e.classList.remove('on'));setTalk(els,true);const stop=()=>{if(id===speakId)setTalk(els,false)};setTimeout(stop,Math.min(9000,700+t.length*72));const tts=()=>{try{if(window.PetVoice)PetVoice.speak(t,{onend:stop})}catch(e){}};
+function speak(t,els=[]){const id=++speakId;try{(window.PetVoice?PetVoice.stop():speechSynthesis.cancel())}catch(e){}$$('.critter.talk').forEach(c=>c.classList.remove('talk'));$$('.ear.on').forEach(e=>e.classList.remove('on'));setTalk(els,true);const stop=()=>{if(id===speakId)setTalk(els,false)};setTimeout(stop,Math.min(9000,700+t.length*72));const tts=()=>{try{if(window.PetVoice)PetVoice.speak(t,{onend:stop})}catch(e){}};
  /* v4: a lesson word that comes with its own recording plays that recording instead of the robot voice */
  const au=audioFor(t);if(au){try{const a=new Audio(au);a.onended=stop;const p=a.play();if(p&&p.catch)p.catch(tts)}catch(e){tts()}}else tts()}
 const fx=$('#fx'),ctx=fx.getContext('2d');let parts=[],raf=0,W=0,H=0;
@@ -237,8 +237,8 @@ function kid(p,i=0){const x=p.x,y=fyOf(p),o=st(2.5);let s=`<g class="kid" data-n
 function bird(x,y,c,d){return `<g class="bird" style="animation-delay:${d}s"><path d="M${x+8} ${y}l9-4-3 7z" fill="${c}" ${st(2)}/><ellipse cx="${x}" cy="${y}" rx="10" ry="8" fill="${c}" ${st(2.5)}/><circle cx="${x-4}" cy="${y-2}" r="1.8" fill="${OL}"/><path d="M${x-10} ${y-1}l-5 2 5 2z" fill="#ffb02e" ${st(1.5)}/><path d="M${x-2} ${y+2}q5 4 9-1" fill="none" ${st(1.8)}/></g>`}
 
 let HOOKS={};
-function goBack(){try{speechSynthesis.cancel()}catch(e){}if(window.parent!==window){try{window.parent.postMessage({type:'close-game'},'*')}catch(e){}}else location.href='../index.html'}
-function restart(){try{speechSynthesis.cancel()}catch(e){}if(drag)endDrag(0,0,true);$('#end').hidden=true;if(HOOKS.reset)HOOKS.reset();$('.start').hidden=true;HOOKS.start&&HOOKS.start()}
+function goBack(){try{(window.PetVoice?PetVoice.stop():speechSynthesis.cancel())}catch(e){}if(window.parent!==window){try{window.parent.postMessage({type:'close-game'},'*')}catch(e){}}else location.href='../index.html'}
+function restart(){try{(window.PetVoice?PetVoice.stop():speechSynthesis.cancel())}catch(e){}if(drag)endDrag(0,0,true);$('#end').hidden=true;if(HOOKS.reset)HOOKS.reset();$('.start').hidden=true;HOOKS.start&&HOOKS.start()}
 function init(h){HOOKS=h;
  $('#back').onclick=()=>{SFX.tap();goBack()};
  $('#txt').onclick=e=>{const on=document.body.classList.toggle('notext');e.currentTarget.classList.toggle('off',on);e.currentTarget.setAttribute('aria-pressed',String(!on));SFX.tap()};

@@ -51,7 +51,7 @@ L.game=function(g){G=g;rounds=g.rounds||8;done=[];
  const sc=mk('div','scene','<i class="h1"></i><i class="h2"></i><i class="sun"></i><i class="c1"></i><i class="c2"></i>');document.body.appendChild(sc);
  const top=mk('div','top');top.innerHTML=`<button class="rb" id="back" aria-label="Quay lại">${BACK}</button><div class="title">${g.title}</div><div class="prog" aria-label="Tiến độ"></div><button class="rb" id="snd" aria-label="Bật tắt âm thanh">${SOUND}</button>`;document.body.appendChild(top);prog=$('.prog',top);
  $('#back').onclick=()=>{L.sfx('tap');E.goBack()};
- $('#snd').onclick=()=>{mute=!mute;try{speechSynthesis.cancel()}catch(e){}$('#snd .w').style.display=mute?'none':'';$('#snd .x').style.display=mute?'':'none'};
+ $('#snd').onclick=()=>{mute=!mute;try{(window.PetVoice?PetVoice.stop():speechSynthesis.cancel())}catch(e){}$('#snd .w').style.display=mute?'none':'';$('#snd .x').style.display=mute?'':'none'};
  L.stage=mk('div','stage');document.body.appendChild(L.stage);
  host=mk('div','host','<img alt="Sư tử" src="'+IMG+'idle.webp">');img=$('img',host);document.body.appendChild(host);
  bub=mk('div','bub off',`<button class="ear" aria-label="Nghe lại">${SPK}</button><span class="t"></span>`);document.body.appendChild(bub);
