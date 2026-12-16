@@ -414,7 +414,60 @@ body{color:var(--nv)}
 #sh{filter:drop-shadow(0 6px 0 rgba(42,47,122,.18))!important}
 #sh.ready{animation:shr6 1.1s ease-in-out infinite!important}
 @keyframes shr6{50%{transform-origin:50% 50%;filter:drop-shadow(0 6px 0 rgba(42,47,122,.18)) brightness(1.12)}}
-.gg a .kd{position:absolute;left:38px;top:6px;height:26px;line-height:26px;border-radius:13px;padding:0 9px;font-size:12.5px;font-weight:900;color:#fff;background:#21bcc0}.gg a .kd.g{background:#ff7a1f}</style>
+.gg a .kd{position:absolute;left:38px;top:6px;height:26px;line-height:26px;border-radius:13px;padding:0 9px;font-size:12.5px;font-weight:900;color:#fff;background:#21bcc0}.gg a .kd.g{background:#ff7a1f}
+/* ---------- v13b: điện thoại dọc ---------- */
+@media (max-width:540px) and (orientation:portrait){
+#top{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));flex-wrap:nowrap;gap:4px;align-items:center}
+#top .tl{flex-wrap:nowrap;gap:4px}
+#top .tr{gap:4px;margin-left:auto}
+#top .pill{height:44px;box-sizing:border-box;font-size:15px;gap:5px}
+.lvl{padding:4px 7px!important;flex-direction:column;justify-content:center;gap:2px!important;width:44px}
+.lvl .lb{width:26px;height:26px}
+.lvl .lb b{font-size:12.5px;padding-top:2px}
+.lvl .lx{min-width:0!important;width:30px;gap:0}
+.lvl .lt{display:none}
+.lvl .xb{height:5px}
+.needs{gap:5px!important;padding:4px 7px!important}
+.need{gap:3px}
+.need .ic{width:22px;height:22px}
+.need .nb{width:26px!important;height:5px!important}
+.need .tip{display:none}
+.coinp{padding:4px 10px 4px 6px!important}
+.coinp .coin{width:22px;height:22px}
+.coinp b{min-width:18px}
+.ibtn{position:relative;width:44px;padding:0!important;justify-content:center}
+.ibtn svg{width:26px!important;height:26px!important}
+.ibtn span{display:none}
+#questBtn b{position:absolute;right:-5px;top:-6px;min-width:26px;height:18px;line-height:18px;padding:0 5px;border-radius:9px;background:#ff7a1f;color:#fff;font-size:11px;text-align:center;box-shadow:0 2px 0 rgba(42,47,122,.18)}
+#toast{top:calc(max(8px,env(safe-area-inset-top)) + 56px)}
+.arrow{top:auto;margin-top:0;width:46px;height:46px;font-size:24px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 8px)}
+#prev{left:max(8px,env(safe-area-inset-left))}#next{right:max(8px,env(safe-area-inset-right))}
+.etab{height:64px;min-width:0;margin-top:-32px;padding:4px 6px;border-radius:18px;font-size:20px}
+.etab img{height:42px;max-width:42px}
+#etL{left:0;border-radius:0 18px 18px 0}#etR{right:0;border-radius:18px 0 0 18px}
+.wishp{bottom:max(14px,env(safe-area-inset-bottom));max-width:calc(100vw - 128px);padding:4px 10px 4px 4px;gap:6px;border-radius:18px}
+.wishp img{width:40px;height:40px;border-radius:12px}
+.wishp .wx{min-width:0;flex:1}
+.wishp small{font-size:10.5px}
+.wishp b{font-size:13px;max-width:100%}
+.wishp span{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.wishp .wb{height:6px;margin:2px 0}
+body:has(#chat>*) .wishp,body:has(#chat>*) .arrow{visibility:hidden}
+#chat{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 6px);gap:8px}
+#chat button{font-size:16px;padding:9px 14px 9px 10px}
+#chat button img{width:28px;height:28px}
+}
+@media (max-width:700px){#games .gg{grid-template-columns:repeat(2,1fr);gap:10px}}
+@media (max-width:359px) and (orientation:portrait){
+#top{gap:3px}#top .tl,#top .tr{gap:3px}
+.needs{gap:3px!important;padding:4px 5px!important}
+.need .nb{width:22px!important}
+.need .ic{width:20px;height:20px}
+.coinp{padding:4px 7px 4px 5px!important}
+.ibtn{width:40px}
+.lvl{width:40px}
+}
+</style>
 </head>
 <body><link rel="preload" as="image" href="hub/img/lion/run.webp" fetchpriority="high">
 <style>
@@ -611,6 +664,7 @@ function applyView(){var v=window.__view,t='translate('+v.ox+'px,'+v.oy+'px) sca
 window.__fitWorld=function(){var vw=window.innerWidth,vh=window.innerHeight,por=vw/vh<1.05;
  var s=Math.min(Math.max(vw/1600,vh/1200),vh/(vh<560?960:1105),vw/(por?960:1520));
  var W=1600*s,ox0=(vw-W)/2,v=window.__view;
+ var ph=por&&vw<=540;if(ph)s=Math.min(vh/1200,vw/840);var W=1600*s,ox0=(vw-W)/2,v=window.__view;
  var oy=vh/2-612*s;if(1640*s>=vh)oy=Math.max(vh-1420*s,Math.min(220*s,oy));else oy=(vh-1640*s)/2+220*s;
  v.s=s;v.oy=oy;v.c=ox0;
  if(W>vw+1){v.pmin=vw-W;v.pmax=0;v.ox=Math.max(v.pmin,Math.min(v.pmax,ox0+(v.pan||0)));v.band=0;}else{v.pmin=v.pmax=ox0;v.ox=ox0;v.band=ox0;}
