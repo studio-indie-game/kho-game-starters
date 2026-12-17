@@ -2,6 +2,8 @@
 /*@ {"title":"Bắn gà vũ trụ","scene":"night"} */
 const Q=L.quiz({skills:['listen','read']});let W=Q.W||L.pool({need:6});
 const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
+.clk19{position:absolute;left:2vmin;top:2vmin;z-index:8;display:flex;align-items:center;gap:.6em;background:rgba(42,47,122,.75);color:#fff;font-weight:900;padding:.3em .9em;border-radius:999px;font-size:clamp(13px,2.4vmin,20px);pointer-events:none;white-space:nowrap}
+.clk19 b{display:block;width:clamp(50px,12vmin,120px);height:.6em;border-radius:999px;background:rgba(255,255,255,.25);overflow:hidden}.clk19 b i{display:block;height:100%;background:#ffc531;transform-origin:left}.clk19.low b i{background:#f0442c}
 .ar{position:absolute;left:0;right:0;bottom:0;top:calc(clamp(40px,8vmin,64px) + 1.4vmin);touch-action:none;overflow:hidden;border-radius:3vmin}
 .hud{position:absolute;left:1.4vmin;bottom:1.4vmin;z-index:9;display:flex;align-items:center;gap:.4em;background:rgba(20,24,70,.55);color:#fff;font-weight:900;border-radius:999px;padding:.25em .8em .25em .4em;font-size:clamp(15px,2.6vmin,22px);border:.3vmin solid rgba(255,255,255,.5)}
 .hud svg{width:1.4em;height:1.4em}
@@ -81,7 +83,7 @@ const IRR={mouse:'mice',child:'children',man:'men',woman:'women',foot:'feet',too
 const pl=w=>{const p=w.split(' '),l=p.pop();const r=IRR[l]||(/(s|x|z|ch|sh)$/.test(l)?l+'es':/[^aeiou]y$/.test(l)?l.slice(0,-1)+'ies':/(potato|tomato|mango)$/.test(l)?l+'es':l+'s');return p.concat(r).join(' ')};
 const NW=['zero','one','two','three','four'];
 const canCount=o=>{const w=String(o.word);return /^[a-z][a-z ]*$/.test(w)&&o.cat!=='uncount'&&!L.unc(w)&&(!/s$/.test(w)||/(bus|dress|glass|class)$/.test(w))&&!NW.includes(w)&&w.split(' ').length<=2};
-let A,Wd,Hd,cw,rw,rx=0,tx=null,rkEl,hud,tip,chicks=[],shots=[],last=0,lvl=0,got=0,stars=0,topY=0,clock=0,live=false,busy=false,boss=null,bossHp=0,amp=0,lastCount=null;
+let A,Wd,Hd,cw,rw,rx=0,tx=null,rkEl,hud,tip,chicks=[],shots=[],last=0,lvl=0,got=0,stars=0,topY=0,clock=0,live=false,busy=false,boss=null,bossHp=0,amp=0,lastCount=null,lv=0,waveFail=false,again=[],wEnd=0,wTot=0,clkEl=null;
 function dims(){Wd=A.clientWidth;Hd=A.clientHeight;rw=Math.min(L.vmin()*13,Wd*.17,Hd*.16);
  const bb=document.querySelector('.bub');const ar=A.getBoundingClientRect();topY=Math.max(Hd*.03,bb&&!bb.classList.contains('off')?bb.offsetTop+bb.offsetHeight-ar.top+Hd*.015:Hd*.12);
  A.style.setProperty('--rw',rw+'px');rx=rx||Wd/2;layout()}
@@ -100,17 +102,18 @@ function spawn(opts){chicks.forEach(c=>c.el.remove());chicks=[];
   const lf=Math.max(11,Math.min(cw*.17,cw*.86/(o.label.length*.56)));el.style.setProperty('--lf',lf+'px');
   chicks.push({el,o,good:o.good,state:'in',ph:Math.random()*6.28,enter:0,delay:k*.12,x:Wd/2,y:-cw*2,up:0,fd:k%2?1:-1})});layout()}
 function place(c,dt){if(c.state==='in'||c.state==='idle'){c.enter=Math.min(1,c.enter+(clock>c.delay?dt*1.5:0));if(c.enter>=1&&c.state==='in')c.state='idle'}
- const e=1-Math.pow(1-c.enter,3);let x=c.bx+Math.sin(clock*.45)*amp+Math.sin(clock*1.05+c.ph)*cw*.035,y=c.by+Math.sin(clock*1.5+c.ph)*cw*.04;
+ const e=1-Math.pow(1-c.enter,3);const sw=[1,1.4,1.9,2.4][lv];let x=c.bx+Math.sin(clock*.45*sw)*amp*(lv>=2?1.35:1)+Math.sin(clock*1.05+c.ph)*cw*.035,y=c.by+Math.sin(clock*1.5+c.ph)*cw*.04;
  if(c.state==='win'||c.state==='away'){c.up+=dt;const k=c.up;y-=k*k*Hd*(c.state==='win'?.55:.9);x+=c.state==='win'?Math.sin(k*5)*cw*.12:c.fd*k*Wd*.5;if(y<-cw*3||x<-cw*2||x>Wd+cw*2){c.gone=true;c.el.remove()}}
  y=y*e-(1-e)*cw*2.6;c.x=x;c.y=y;c.el.style.transform=`translate(${x-cw/2}px,${y}px)`}
 function setHud(){hud.innerHTML=STAR+'<span>'+stars+'</span>'}
 function flyStar(x,y,to,fn){const s=L.el('fs',STAR,A);const[tx2,ty2]=to;s.animate([{transform:`translate(${x}px,${y}px) scale(.4)`},{transform:`translate(${(x+tx2)/2}px,${Math.min(y,ty2)-cw*.6}px) scale(1.3) rotate(180deg)`,offset:.45},{transform:`translate(${tx2}px,${ty2}px) scale(.8) rotate(360deg)`}],{duration:RM?10:720,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=()=>{s.remove();fn&&fn()}}
 function hudPt(){const r=hud.getBoundingClientRect(),a=A.getBoundingClientRect();return[r.left-a.left+r.height*.5,r.top-a.top+r.height*.5]}
 let onRight=null,onWrong=null;
-function fire(c){if(busy||!live)return;busy=true;tx=c.x;L.sfx('tap');rkEl.classList.remove('kick');void rkEl.offsetWidth;rkEl.classList.add('kick');
+function fire(c,auto){if(busy||!live)return;if(waveFail&&!auto)return;busy=true;tx=c.x;L.sfx('tap');rkEl.classList.remove('kick');void rkEl.offsetWidth;rkEl.classList.add('kick');
  if(tip){const k=tip;tip=null;k.style.opacity=0;setTimeout(()=>k.remove(),300)}
  const el=L.el('shot','',A);shots.push({el,sx:rx,sy:Hd-rw*1.15,c,t:0})}
 function land(s){const c=s.c;s.el.remove();
+ if(c.good&&waveFail){c.state='win';c.el.classList.remove('hint');c.el.classList.add('win','show');L.sfx('pop');L.speak(c.o.say);setTimeout(()=>{busy=false},450);onRight&&onRight(c,true);return}
  if(c.good){c.state='win';c.el.classList.remove('hint');c.el.classList.add('win','show');L.sfx('pop');L.hit(c.el.querySelector('.cd'));L.speak(c.o.say);
   rkEl.querySelector('img').src='../img/lion/cheer.webp';setTimeout(()=>{rkEl.querySelector('img').src='../img/lion/happy.webp'},1400);
   got++;flyStar(c.x,c.y+cw*.8,hudPt(),()=>{stars++;setHud();L.sfx('coin');hud.animate([{scale:'1'},{scale:'1.3'},{scale:'1'}],{duration:300})});
@@ -126,6 +129,7 @@ function loop(t){const dt=Math.min(.04,(t-(last||t))/1000);last=t;clock+=dt;
  for(const s of shots){s.t+=dt/.32;const c=s.c,k=Math.min(1,s.t),ex=c.x,ey=c.y+cw*.42,mx=(s.sx+ex)/2-(ex-s.sx)*.25,my=s.sy-(s.sy-ey)*.75;
   const x=(1-k)*(1-k)*s.sx+2*(1-k)*k*mx+k*k*ex,y=(1-k)*(1-k)*s.sy+2*(1-k)*k*my+k*k*ey;s.el.style.transform=`translate(${x}px,${y}px) scale(${.7+k*.5})`;if(k>=1){s.done=true;land(s)}}
  shots=shots.filter(s=>!s.done);
+ if(wEnd&&clkEl&&!waveFail){const left=Math.max(0,(wEnd-performance.now())/1000);clkEl.querySelector('i').style.transform=`scaleX(${Math.min(1,left/wTot)})`;clkEl.classList.toggle('low',left<3);if(left<=0&&curW&&curW.fail){wEnd=0;curW.fail()}}
  window._ck={busy,live,hp:bossHp,list:chicks.filter(c=>c.state==='idle').map(c=>({x:c.x,y:c.y,cw,w:c.o.label,good:c.good}))};requestAnimationFrame(loop)}
 /* one wave: build the order and the cards, wait until every target chick is wrapped */
 function makeWave(i,mode,n,dup){let opts,cmd;
@@ -139,17 +143,23 @@ function makeWave(i,mode,n,dup){let opts,cmd;
   return{opts,cmd,say:sayk(tc)}}
  if(mode==='count')mode=i%2?'read':'listen';
  let j=i;for(const d of [0,1,2,3])if(Q.kindAt(i+d)===mode){j=i+d;break}
- const q=Q.round(j,{n:dup?n-1:n});opts=q.opts.map(o=>({b:o,good:o===q.t,label:o.word,say:o.word}));
+ const tq=again.length&&i%2===1?again.shift():null;const q=Q.round(j,tq?{n:dup?n-1:n,t:tq}:{n:dup?n-1:n});opts=q.opts.map(o=>({b:o,good:o===q.t,label:o.word,say:o.word}));
  if(dup)opts.splice(1+Math.floor(Math.random()*(opts.length-1)),0,{b:q.t,good:true,label:q.t.word,say:q.t.word});
- return{opts,cmd:()=>q.call('Find','wave'),say:q.t.word}}
-async function playWave(w){w.cmd();await wait(90);dims();spawn(w.opts);live=true;let wrong=0;
+ return{opts,cmd:()=>q.call('Find','wave'),say:q.t.word,t:q.t}}
+function failWave(w){if(waveFail)return;waveFail=true;wEnd=0;if(clkEl){clkEl.remove();clkEl=null}if(w.t)again.push(w.t);
+ setTimeout(()=>{chicks.forEach(c=>{if(c.good&&c.state==='idle')c.el.classList.add('hint')});L.speak(w.say);
+  const shoot=()=>{const c=chicks.find(c=>c.good&&c.state==='idle');if(!c)return;if(busy){setTimeout(shoot,300);return}fire(c,true);setTimeout(shoot,900)};setTimeout(shoot,1100)},700)}
+let curW=null;
+async function playWave(w){curW=w;w.cmd();await wait(90);dims();spawn(w.opts);live=true;waveFail=false;
+ window.__a=()=>{const c=chicks.find(c=>c.good&&c.state==='idle');return c?c.el.querySelector('.cd'):null};/* test hook */
+ if(lv>=2){wTot=boss?7:[0,0,9,7][lv];wEnd=performance.now()+wTot*1000+600;if(!clkEl)clkEl=L.el('clk19','<span>Thời gian</span><b><i></i></b>',A)}
  const need=w.opts.filter(o=>o.good).length;let left=need;
- await new Promise(res=>{onRight=()=>{left--;if(left<=0)setTimeout(res,750)};onWrong=()=>{wrong++;if(wrong===2){setTimeout(()=>{chicks.forEach(c=>{if(c.good&&c.state==='idle')c.el.classList.add('hint')});w.cmd()},900)}}});
- onRight=onWrong=null;live=false;chicks.forEach(c=>{if(c.state==='idle'||c.state==='in'){c.state='away'}});await wait(650)}
+ await new Promise(res=>{onRight=()=>{left--;if(left<=0)setTimeout(res,750)};onWrong=()=>{L.speak(w.say);failWave(w)};w.fail=()=>{L.miss(rkEl);failWave(w)}});
+ if(clkEl){clkEl.remove();clkEl=null}wEnd=0;window._wv=null;onRight=onWrong=null;live=false;chicks.forEach(c=>{if(c.state==='idle'||c.state==='in'){c.state='away'}});await wait(650)}
 async function banner(t){const b=L.el('wv',t,A);await b.animate([{opacity:0,scale:'.5'},{opacity:1,scale:'1.1',offset:.25},{opacity:1,scale:'1',offset:.75},{opacity:0,scale:'1'}],{duration:RM?300:1300,easing:'ease-out'}).finished;b.remove()}
 const PLAN=['listen','read','count','dup','read','count','boss'];
 L.game({title:'Bắn gà vũ trụ',scene:'night',rounds:7,tags:['v Từ vựng','v Nghe','v Số đếm'],
- how:'Nghe hoặc đọc lệnh của sư tử, rồi chạm vào chú gà ôm hình đúng. Tên lửa tự bay tới và bắn bong bóng. Lượt cuối có gà mẹ!',
+ how:'Nghe hoặc đọc lệnh của sư tử, rồi chạm vào chú gà ôm hình đúng. Tên lửa tự bay tới và bắn bong bóng. Mỗi đợt chỉ được chọn một lần: chọn nhầm là mất tim. Lên cấp cao, gà bay nhanh hơn và có đồng hồ. Lượt cuối có gà mẹ!',
  endText:()=>`Bạn bọc được ${got} chú gà vào bong bóng và thắng gà mẹ!`,
  setup(){const p=L.el('play');A=L.el('ar','',p);dims();addEventListener('resize',dims);
   rkEl=L.el('rk','<img src="../img/lion/happy.webp" alt=""><i class="fl"></i>'+RK,A);hud=L.el('hud','',A);setHud();
@@ -158,16 +168,16 @@ L.game({title:'Bắn gà vũ trụ',scene:'night',rounds:7,tags:['v Từ vựng'
    if(best)fire(best);else if(!busy)tx=Math.max(rw*.5,Math.min(Wd-rw*.5,px))});
   addEventListener('keydown',e=>{const idle=chicks.filter(c=>c.state==='idle').sort((a,b)=>a.x-b.x);const k=+e.key;if(k>=1&&k<=idle.length)fire(idle[k-1])});
   tip=L.el('tip','Chạm vào chú gà ôm hình đúng',A);requestAnimationFrame(loop)},
- async round(i){lvl=i;const m=PLAN[i]||'read';
-  if(m!=='boss'){if(i)await banner('Đợt '+(i+1));const w=makeWave(i,m==='dup'?'listen':m,i<3?3:4,m==='dup');
+ async round(i){lvl=i;lv=L.boss()?3:Math.min(3,L.level||0);const m=PLAN[i]||'read';
+  if(m!=='boss'){if(i)await banner('Đợt '+(i+1));const w=makeWave(i,m==='dup'?'listen':m,[3,4,4,5][lv],m==='dup');
    if(m==='dup'){tip&&tip.remove();tip=L.el('tip','Có 2 chú gà ôm hình này đấy!',A)}
    await playWave(w);return}
   await banner('Gà mẹ tới rồi!');bossHp=3;
   const el=L.el('boss','<div class="hearts">'+HEART.repeat(3)+'</div><div class="bdy">'+CHICK('#ffc531')+'</div>'+CROWN.replace('<svg ','<svg class="crown" '),A);
   boss={el,x:Wd/2,y:0,e:0,cx:Wd/2,cy:0};dims();L.sfx('whoosh');await wait(700);
-  for(let ph=0;ph<3;ph++){const w=makeWave(i+ph,['listen','read','count'][ph],3,false);
+  for(let ph=0;ph<3;ph++){const w=makeWave(i+ph,['listen','read','count'][ph],4,false);
    const hit=async c=>{const sx=c.x,sy=c.y+cw*.5;await wait(450);flyStar(sx,sy,[boss.cx,boss.cy],()=>{bossHp--;el.querySelectorAll('.hearts svg').forEach((h,k)=>h.classList.toggle('x',k>=bossHp));el.classList.remove('ouch');void el.offsetWidth;el.classList.add('ouch');L.sfx('bell')})};
-   const p=playWave(w);const r0=onRight,w0=onWrong;onRight=c=>{r0&&r0(c);hit(c)};onWrong=c=>{w0&&w0(c);el.classList.remove('laugh');void el.offsetWidth;el.classList.add('laugh')};await p;await wait(500)}
+   const p=playWave(w);const r0=onRight,w0=onWrong;onRight=(c,f)=>{r0&&r0(c);if(!f)hit(c)};onWrong=c=>{w0&&w0(c);el.classList.remove('laugh');void el.offsetWidth;el.classList.add('laugh')};await p;await wait(500)}
   el.classList.remove('ouch');const bx=boss.cx;boss=null;L.sfx('fanfare');L.burst(...L.center(el),24);
   await el.animate([{transform:el.style.transform},{transform:`translate(${bx-cw*.5}px,${-cw*3}px) rotate(1080deg) scale(.4)`}],{duration:RM?10:1400,easing:'ease-in'}).finished;el.remove();layout()}
 });

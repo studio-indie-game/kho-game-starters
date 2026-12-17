@@ -2,6 +2,9 @@
 /*@ {"title":"Sút phạt đền","scene":"garden"} */
 const W=L.pool();
 const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
+.clk21{position:absolute;left:2vmin;top:2vmin;z-index:12;display:flex;align-items:center;gap:.6em;background:rgba(20,60,30,.6);color:#fff;font-weight:900;padding:.3em .9em;border-radius:999px;font-size:clamp(13px,2.4vmin,20px);pointer-events:none;white-space:nowrap}
+.clk21 b{display:block;width:clamp(50px,12vmin,120px);height:.6em;border-radius:999px;background:rgba(255,255,255,.25);overflow:hidden}.clk21 b i{display:block;height:100%;background:#ffc531;transform-origin:left}.clk21.low b i{background:#f0442c}
+.kq.noq .q{visibility:hidden}
 body .bub{display:none!important}
 .ar{position:absolute;left:0;right:0;bottom:0;top:calc(clamp(40px,8vmin,64px) + 1.4vmin);overflow:hidden;border-radius:3vmin;background:linear-gradient(#4fae31,#5cbf3a 40%,#4aa82f);touch-action:none;box-shadow:inset 0 0 0 .5vmin rgba(255,255,255,.35)}
 .ar .lawn{position:absolute;left:0;right:0;bottom:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 12.5%,transparent 12.5% 25%)}
@@ -89,7 +92,7 @@ function qa(o,i){const other=L.pick(W.filter(w=>w!==o))||o;const A=w=>L.an(w.wor
  if(k===0){const yes=Math.random()<.5,x=yes?o:other;const ok=yes?'Yes, it is.':"No, it isn't.";return{q:'Is it '+A(x)+'?',ok,opts:[ok,yes?"No, it isn't.":'Yes, it is.',yes?'Yes, it are.':'No, it not.']}}
  if(k===1){const ok="It's "+A(o)+'.';const wrongA=(/^[aeiou]/i.test(o.word)?'a ':'an ')+o.word;return{q:"What's this?",ok,opts:[ok,"It's "+A(other)+'.',L.pick(['It '+A(o)+'.',"It's "+wrongA+'.'])]}}
  const yes=Math.random()<.5,x=yes?o:other;const ok=yes?'Yes, it is.':"No, it isn't.";return{q:'Is this your '+x.word+'?',ok,opts:[ok,yes?"No, it isn't.":'Yes, it is.',yes?'Yes, I is.':"No, it aren't."]}}
-let ar,stand,board,goal,net,dent,kp,kq,ball,bsh,me,aim,hint,ansEl=[],G={},score=[0,0],hist=[],busy=false,cur=null,streak=0;
+let ar,stand,board,goal,net,dent,kp,kq,ball,bsh,me,aim,hint,ansEl=[],G={},score=[0,0],hist=[],busy=false,cur=null,streak=0,lv=0,again=[],sEnd=0,sTot=0,clkEl=null,clkT=null;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function layout(){const w=ar.clientWidth,h=ar.clientHeight,land=w>h*1.05;let gw,gh,gt,at,ah,by;
@@ -140,7 +143,9 @@ function ballTo(x,y,ms,arc,end){const dx=x-G.bx,dy=y-G.by;const kf=[];for(let i=
  bsh.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translate(${dx*.3}px,0) scale(.5)`}],{duration:ms*.5,fill:'forwards'});
  return ball.animate(kf,{duration:ms,easing:'linear',fill:'forwards'}).finished}
 function resetBall(){ball.getAnimations().forEach(a=>a.cancel());bsh.getAnimations().forEach(a=>a.cancel());ball.style.opacity=1;ball.classList.toggle('fire',streak>=2);ball.animate([{transform:'translateY(-40%) scale(.8)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:'cubic-bezier(.3,1.6,.5,1)'})}
-async function kick(k){if(busy||!cur)return;const b=ansEl[k].querySelector('button');if(!b||b.classList.contains('gone'))return;busy=true;L.lock(true);hint.style.opacity=0;
+function stopClock(){sEnd=0;clearInterval(clkT);clkT=null;if(clkEl){clkEl.remove();clkEl=null}}
+async function reveal(){const okb=ansEl.map(a=>a.querySelector('button')).find(x=>x&&x._ok);if(okb){okb.classList.add('ok')}kq.classList.remove('noq');await wait(300);L.speak(cur.ok);if(cur.o)again.push(cur.o);await wait(Math.max(1600,cur.ok.length*90));}
+async function kick(k){if(busy||!cur)return;stopClock();const b=ansEl[k].querySelector('button');if(!b||b.classList.contains('gone'))return;busy=true;L.lock(true);hint.style.opacity=0;
  const good=b._ok;b.classList.add('aim');L.sfx('tap');const hi=Math.random()<.5;const[tx,ty]=zonePt(k,hi);
  aim.innerHTML=`<path d="M${G.bx} ${G.by}Q${(G.bx+tx)/2} ${Math.min(G.by,ty)-G.gh*.35} ${tx} ${ty}"/>`;aim.style.opacity=1;
  kq.classList.add('off');kp.classList.remove('talk');
@@ -160,12 +165,12 @@ async function kick(k){if(busy||!cur)return;const b=ansEl[k].querySelector('butt
   await wait(650);await keeperHome();busy=false;L.lock(false);cur.done()}
  else{await fly;ball.style.opacity=0;kp.classList.add('hold');L.miss(b);b.classList.remove('aim');b.classList.add('no');streak=0;score[1]++;hist.push(0);setBoard();L.sfx('boing');
   await wait(420);await keeperHome();kp.classList.remove('idle');kp.classList.add('up');kp.animate([{transform:'translateY(0)'},{transform:`translateY(${-G.gh*.14}px)`},{transform:'translateY(0)'}],{duration:340,iterations:2,easing:'ease-out'});L.speak('Saved!');
-  await wait(800);kp.classList.remove('hold','up');kp.classList.add('idle');b.classList.add('gone');resetBall();await wait(250);ask(cur.q);busy=false;L.lock(false)}}
+  await wait(800);kp.classList.remove('hold','up');kp.classList.add('idle');await reveal();busy=false;L.lock(false);cur.done()}}
 /* swipe the ball toward a card */
 function swipe(){let s=null;ball.addEventListener('pointerdown',e=>{if(busy||!cur)return;s=[e.clientX,e.clientY];e.preventDefault()});
  addEventListener('pointerup',e=>{if(!s)return;const dx=e.clientX-s[0],dy=e.clientY-s[1];s=null;if(dy>-25)return;const t=(G.gt+G.gh*.5-G.by)/dy;const x=G.bx+dx*t;let best=-1,bd=1e9;ansEl.forEach((a,k)=>{const b=a.querySelector('button');if(!b||b.classList.contains('gone'))return;const cx=G.gl+G.gw*(k+.5)/3;if(Math.abs(cx-x)<bd){bd=Math.abs(cx-x);best=k}});if(best>=0)kick(best)})}
 L.game({title:'Sút phạt đền',scene:'garden',rounds:6,tags:['g Ngữ pháp','v Hỏi đáp'],
- how:'Thủ môn chim cánh cụt hỏi về bức hình. Ba câu trả lời treo trên khung thành: chạm vào câu đúng, hoặc vuốt quả bóng về phía nó để sút. Đúng là vào lưới, sai thì thủ môn bắt được!',
+ how:'Thủ môn chim cánh cụt hỏi về bức hình. Ba câu trả lời treo trên khung thành: chạm vào câu đúng, hoặc vuốt quả bóng về phía nó để sút. Mỗi quả chỉ được sút một lần: sai là thủ môn bắt được và mất tim. Lên cấp cao phải sút kịp giờ và chỉ được nghe câu hỏi.',
  endText:()=>`Sư tử ghi ${score[0]} bàn, thủ môn cản ${score[1]} quả.`,
  setup(){const p=L.el('play');ar=L.el('ar','',p);L.el('lawn','',ar);stand=L.el('stand','',ar);L.el('box','',ar);L.el('spot','',ar);board=L.el('board','',ar);
   goal=L.el('goal','',ar);net=L.el('net',netSvg(),goal);dent=L.el('dent','',net);
@@ -176,12 +181,16 @@ L.game({title:'Sút phạt đền',scene:'garden',rounds:6,tags:['g Ngữ pháp'
   bsh=L.el('bsh','',ar);ball=L.el('ball',BALL,ar);me=L.el('me','<img src="../img/lion/cheer.webp" alt="">',ar);hint=L.el('hint','Chạm câu đúng hoặc vuốt bóng',ar);
   layout();setBoard();addEventListener('resize',()=>{if(!busy)layout()});requestAnimationFrame(idleLoop);swipe();
   ar.addEventListener('pointerdown',e=>{const a=e.target.closest('.ans');if(a){e.preventDefault();kick(ansEl.indexOf(a))}})},
- async round(i){let o=L.pick(W.filter(w=>w!==window._prev))||W[0];window._prev=o;const Q=qa(o,i);const opts=L.shuffle(Q.opts);
+ async round(i){lv=L.boss()?3:Math.min(3,L.level||0);const ag=again.length&&i%2===1?again.shift():null;let o=ag||L.pick(W.filter(w=>w!==window._prev))||W[0];window._prev=o;const Q=qa(o,i);const opts=L.shuffle(Q.opts);
   resetBall();kp.classList.add('idle');kq.classList.add('off');
-  kq.innerHTML=`<div class="pic">${L.art(o)}</div><div class="q">${Q.q}</div><button class="sp" aria-label="Nghe lại">${SPKW}</button>`;kq.querySelector('.sp').addEventListener('pointerdown',e=>{e.stopPropagation();ask(Q.q)});
+  kq.innerHTML=`<div class="pic">${L.art(o)}</div><div class="q">${Q.q}</div><button class="sp" aria-label="Nghe lại">${SPKW}</button>`;kq.classList.toggle('noq',lv>=3);kq.querySelector('.sp').addEventListener('pointerdown',e=>{e.stopPropagation();ask(Q.q)});
   ansEl.forEach((a,k)=>{a.querySelector('button')?.remove();const b=document.createElement('button');b.innerHTML=opts[k]+'<span class="k">'+'ABC'[k]+'</span>';b._ok=opts[k]===Q.ok;a.appendChild(b);if(!RM)b.animate([{translate:'0 -140%',opacity:0},{translate:'0 0',opacity:1}],{duration:520,delay:200+k*120,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'backwards'})});
   L.say(Q.q,null,{voice:false,show:''});await wait(380);ask(Q.q);
-  await new Promise(res=>{cur={q:Q.q,ok:Q.ok,done:res}});cur=null}
+  window.__a=()=>ansEl.map(a=>a.querySelector('button')).find(x=>x&&x._ok);/* test hook */
+  if(lv>=2){sTot=L.boss()?6:[0,0,9,7][lv];sEnd=performance.now()+sTot*1000+900;clkEl=L.el('clk21','<span>Sút nhanh</span><b><i></i></b>',ar);
+   clkT=setInterval(async()=>{if(!sEnd||busy||!cur)return;const left=Math.max(0,(sEnd-performance.now())/1000);clkEl.querySelector('i').style.transform=`scaleX(${Math.min(1,left/sTot)})`;clkEl.classList.toggle('low',left<3);
+    if(left<=0){stopClock();busy=true;L.lock(true);streak=0;score[1]++;hist.push(0);setBoard();L.miss(kp);L.sfx('boing');kp.classList.add('up');L.speak('Time!');await wait(700);kp.classList.remove('up');await reveal();busy=false;L.lock(false);cur&&cur.done()}},100)}
+  await new Promise(res=>{cur={q:Q.q,ok:Q.ok,o:ag?null:o,done:res}});stopClock();cur=null}
 });
 
 })();</script></body></html>
