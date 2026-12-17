@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bắn gà vũ trụ</title><link rel="stylesheet" href="../shared/lion.css?v=21"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21"></script><script src="../shared/engine.js?v=21"></script><script src="../shared/lion.js?v=21"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bắn gà vũ trụ</title><link rel="stylesheet" href="../shared/lion.css?v=21b"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21b"></script><script src="../shared/engine.js?v=21b"></script><script src="../shared/lion.js?v=21b"></script><script>(function(){const E=window.E;
 /*@ {"title":"Bắn gà vũ trụ","scene":"night"} */
 const Q=L.quiz({skills:['listen','read']});let W=Q.W||L.pool({need:6});
 const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
@@ -23,7 +23,7 @@ const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc
 .cd .g{position:absolute;inset:8%;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:4%}
 .cd .g svg{display:block;width:100%;height:100%}
 .cd .g.n2 svg{width:48%;height:auto;aspect-ratio:1}
-.cd .g.n3 svg,.cd .g.n4 svg{width:46%;height:46%}
+.cd .g.n3 svg,.cd .g.n4 svg{width:46%;height:auto;display:block}
 .cd .lbl{position:absolute;left:0;right:0;bottom:0;background:#2a2f7a;color:#fff;font-weight:900;text-align:center;font-size:var(--lf,var(--fs,16px));line-height:1.25;padding:.12em .2em .18em;transform:translateY(105%);transition:transform .25s ease-out;white-space:nowrap}
 .ck.show .lbl{transform:none}
 .ck.win .cd{border-color:#5cc84a}.ck.win .lbl{background:#3a9a2c}

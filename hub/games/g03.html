@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Tàu chữ</title><link rel="stylesheet" href="../shared/lion.css?v=21"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21"></script><script src="../shared/engine.js?v=21"></script><script src="../shared/lion.js?v=21"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Tàu chữ</title><link rel="stylesheet" href="../shared/lion.css?v=21b"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21b"></script><script src="../shared/engine.js?v=21b"></script><script src="../shared/lion.js?v=21b"></script><script>(function(){const E=window.E;
 /*@ {"title":"Tàu chữ","scene":"sky"} */
 let W=L.pool({single:true,max:7,need:5}).filter(o=>o.word.length>=3);if(W.length<4)W=E.words({single:true}).filter(o=>o.word.length>=3&&o.word.length<=8);
 const order=L.shuffle(W);
@@ -29,27 +29,55 @@ const css=`
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 const COLS=['#ffc531','#21bcc0','#9b7bff','#ff8fb3','#3fa9f5','#5cc84a','#ff7a1f'];
-let P;
-L.game({title:'Tàu chữ',scene:'sky',rounds:6,tags:['v Từ vựng','v Đánh vần'],
- how:'Nhìn hình trên đầu tàu, chạm các chữ cái theo đúng thứ tự để ghép thành từ và cho tàu chạy.',
- setup(){P=L.el('play');L.el('rail','',P)},
- async round(i){const t=order[i%order.length],w=t.word.toLowerCase(),n=w.length;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`
+.wagon .slot.bad{background:#ffd9d2;color:#e0442c}
+.fuel{position:absolute;left:50%;top:max(110px,16vmin);transform:translateX(-50%);width:min(60vw,46vmin);height:2.2vmin;border-radius:2vmin;background:rgba(42,47,122,.15);overflow:hidden;display:none}
+.fuel.on{display:block}.fuel i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5a3c,#ffc531 30%,#5cc84a);transform-origin:left;border-radius:2vmin}
+.keys{bottom:auto;top:66%}@media (orientation:portrait){.keys{top:60%}}
+.fuel.low i{animation:blink .4s infinite alternate}@keyframes blink{to{opacity:.4}}
+`}));
+/* v21: one wrong letter costs a heart, the right letter is filled in red, and the word comes back later.
+   Level 0 shows the word, level 1 hides it (picture and sound only), level 2 adds look-alike letters
+   and a fuel bar, level 3 and the boss round have less fuel and no spoken word, only the picture. */
+const LOOK={b:'dp',d:'bp',p:'bq',q:'p',m:'nw',n:'mh',u:'vn',v:'uw',w:'vm',i:'lj',l:'it',e:'ao',a:'eo',o:'ae',c:'ks',k:'c',s:'cz',g:'jq',j:'gi',h:'nk',r:'n',t:'lf',f:'t',y:'v'};
+const again=[];let P,fuel;
+L.game({title:'Tàu chữ',scene:'sky',rounds:7,tags:['v Từ vựng','v Đánh vần'],
+ how:'Nhìn hình trên đầu tàu, chạm các chữ cái theo đúng thứ tự. Chạm sai 1 chữ là mất 1 tim, từ đó sẽ quay lại sau. Lên cấp thì từ bị ẩn, có chữ dễ nhầm như b và d, và tàu có bình xăng đếm ngược.',
+ setup(){P=L.el('play');L.el('rail','',P);fuel=L.el('fuel','<i></i>',P)},
+ async round(i){const lv=L.level,boss=L.boss();
+  let t=again.length&&i%2===0?again.shift():order[i%order.length];
+  if(boss){const lg=[...W].sort((a,b)=>b.word.length-a.word.length)[0];if(lg)t=lg}
+  const w=t.word.toLowerCase(),n=w.length;
   const pw=P.clientWidth;const e=Math.min(L.vmin()*20,pw*.24);const wg=Math.min(L.vmin()*12.5,(pw*.95-e)/(n*1.1));
   const tr=L.el('train come','',P);tr.style.setProperty('--e',e+'px');tr.style.setProperty('--w',wg+'px');
   tr.innerHTML=`<div class="eng"><div class="cab"><div class="win">${L.art(t)}</div></div><div class="boil"></div><div class="chim"></div><div class="wh" style="left:6%"></div><div class="wh" style="left:62%"></div></div>`;
   const wag=[...w].map((c,k)=>{const d=L.el('wagon',`<div class="box" style="--c:${COLS[k%COLS.length]}"><div class="slot"></div></div><div class="wh" style="left:8%;width:${wg*.3}px"></div><div class="wh" style="right:8%;width:${wg*.3}px"></div>`,tr);return d.querySelector('.slot')});
   tr.style.left=Math.max(0,(pw-(e+n*wg*1.1))/2)+'px';
   void tr.offsetWidth;tr.classList.remove('come');L.sfx('whoosh');await L.wait(900);
-  L.say(t.word,'wave',{show:'Spell: '+t.word,voice:t.word+'. Spell '+t.word+'.'});
-  const extra=L.shuffle('abcdefghijklmnoprstuwy'.split('').filter(c=>!w.includes(c))).slice(0,n<=4?2:1);
+  const show=lv===0&&!boss?'Spell: '+t.word:'Đánh vần từ trong hình',voice=lv>=3||boss?'Spell the word in the picture.':t.word+'. Spell '+t.word+'.';
+  L.say(lv>=3||boss?'':t.word,'wave',{show,voice});
+  const nx=[2,3,3,4][lv]+(boss?1:0);
+  let pool=[];if(lv>=2||boss){for(const c of w)for(const x of (LOOK[c]||''))if(!w.includes(x)&&!pool.includes(x))pool.push(x)}
+  pool=L.shuffle(pool).concat(L.shuffle('abcdefghijklmnoprstuwy'.split('').filter(c=>!w.includes(c)&&!pool.includes(c))));
+  const extra=pool.slice(0,nx);
   const keys=L.el('keys','',P);const letters=L.shuffle([...w,...extra]);
-  let pos=0;wag[0].classList.add('next');
-  return new Promise(res=>{letters.forEach(c=>{const k=L.el('key',c,keys);L.tap(k,async()=>{
-    if(c===w[pos]){k.classList.add('used');const s=wag[pos];s.classList.remove('next');s.textContent=c;s.classList.add('on','pop');L.sfx('pick');L.speak(c);pos++;
-      if(pos<n)wag[pos].classList.add('next');
-      else{L.lock(true);await L.wait(350);L.hit(tr.querySelector('.eng'));L.speak(t.word+'!');for(let q=0;q<3;q++)setTimeout(()=>{const pf=L.el('puff','',tr);pf.style.left=e*.74+'px';pf.style.top=-e*.1+'px';setTimeout(()=>pf.remove(),1300)},q*250);
-        L.sfx('bell');await L.wait(1100);tr.classList.add('away');keys.remove();await L.wait(1100);tr.remove();L.lock(false);res()}}
-    else L.miss(k)})})})}
+  let pos=0,clean=true,done=false,tm=null,raf=0;wag[0].classList.add('next');
+  const uses=letters.map(()=>false);
+  window.__a=()=>[...keys.children].find(k=>!k.classList.contains('used')&&k.textContent===w[pos]);/* test hook */
+  return new Promise(res=>{
+   const finish=async ok=>{if(done)return;done=true;clearTimeout(tm);cancelAnimationFrame(raf);fuel.classList.remove('on','low');L.lock(true);await L.wait(350);
+     if(ok&&clean){L.hit(tr.querySelector('.eng'));for(let q=0;q<3;q++)setTimeout(()=>{const pf=L.el('puff','',tr);pf.style.left=e*.74+'px';pf.style.top=-e*.1+'px';setTimeout(()=>pf.remove(),1300)},q*250);L.sfx('bell')}
+     else{if(!again.includes(t))again.push(t);L.say(t.word,'think',{show:t.word+' = '+[...w].join(' - '),voice:t.word+'. '+[...w].join(', ')+'.'});await L.wait(1400)}
+     L.speak(t.word+'!');await L.wait(1100);tr.classList.add('away');keys.remove();await L.wait(1100);tr.remove();L.lock(false);res()};
+   const put=(c,bad)=>{const s=wag[pos];s.classList.remove('next');s.textContent=c;s.classList.add('on','pop');if(bad)s.classList.add('bad');pos++;if(pos<n)wag[pos].classList.add('next');else finish(true)};
+   if(lv>=2||boss){const T=(3+n*(lv>=3||boss?1.25:1.7))*1000,t0=performance.now();fuel.classList.add('on');
+     const tick=()=>{const f=1-(performance.now()-t0)/T;fuel.firstChild.style.transform='scaleX('+Math.max(0,f)+')';fuel.classList.toggle('low',f<.3);
+       if(f<=0){if(done)return;clean=false;L.miss(tr.querySelector('.eng'));L.flash('Hết xăng rồi!');while(pos<n){const c=w[pos];const k=[...keys.children].find(x=>!x.classList.contains('used')&&x.textContent===c);if(k)k.classList.add('used');put(c,true)}return}
+       if(!done)raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+   letters.forEach(c=>{const k=L.el('key',c,keys);L.tap(k,()=>{if(done)return;
+    if(c===w[pos]){k.classList.add('used');L.sfx('pick');L.speak(c);put(c,false)}
+    else{clean=false;L.miss(k);k.classList.add('used');
+      const r=[...keys.children].find(x=>!x.classList.contains('used')&&x.textContent===w[pos]);if(r){r.classList.add('used')}
+      put(w[pos],true)}})})})}
 });
-
 })();</script></body></html>

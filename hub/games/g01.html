@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Chũi nghe lời</title><link rel="stylesheet" href="../shared/lion.css?v=21"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21"></script><script src="../shared/engine.js?v=21"></script><script src="../shared/lion.js?v=21"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Chũi nghe lời</title><link rel="stylesheet" href="../shared/lion.css?v=21b"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21b"></script><script src="../shared/engine.js?v=21b"></script><script src="../shared/lion.js?v=21b"></script><script>(function(){const E=window.E;
 /*@ {"title":"Chũi nghe lời","scene":"garden"} */
 const Q=L.quiz();let W=Q.W;
 const css=`
@@ -17,24 +17,50 @@ const css=`
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`.pit{background:radial-gradient(ellipse at 50% 30%,#21170f 0 40%,#3b2a1c 62%,#5a4029 100%);box-shadow:inset 0 .9vmin 0 rgba(0,0,0,.25)}.mound{left:-12%;right:-12%;bottom:-6%;height:34%;background:radial-gradient(ellipse at 50% 38%,#c48a51 0 46%,#9c6a3c 70%,#7e5330 100%);box-shadow:0 .6vmin 0 #6f4a2b,0 1.2vmin 1.4vmin rgba(40,60,20,.25)}.lip{background:linear-gradient(180deg,#b07a46,#8a5c34);height:24%}.hole::after{content:"";position:absolute;left:-14%;bottom:-8%;width:22%;height:16%;background:radial-gradient(circle at 30% 70%,#6fbf3d 0 30%,transparent 31%),radial-gradient(circle at 70% 60%,#5fb53a 0 34%,transparent 35%);z-index:2;pointer-events:none}.mole .paws i{background:linear-gradient(180deg,#b97a45,#8f5a2f);box-shadow:inset 0 -.3vmin 0 rgba(0,0,0,.15)}`}));
-let holes=[];
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`
+.mole .helm{position:absolute;left:-6%;right:-6%;top:-14%;height:46%;border-radius:50% 50% 12% 12%;background:linear-gradient(180deg,#ffd23f,#e9a400);box-shadow:inset 0 -1vmin 0 rgba(0,0,0,.15),0 .5vmin 0 #b37a00;display:none;z-index:2}
+.mole .helm::after{content:"";position:absolute;left:44%;top:-18%;width:12%;height:30%;border-radius:1vmin;background:#ff5a3c}
+.mole.helmet .helm{display:block}
+.mole.knock .helm{display:block;animation:knock .45s ease-in forwards}
+@keyframes knock{to{transform:translate(60%,-120%) rotate(70deg);opacity:0}}
+.mole.bonk{animation:bonk .3s}
+@keyframes bonk{40%{transform:translateY(14%) scale(1.06,.9)}}
+.mole.miss .pic{filter:grayscale(.7)}
+.tleft{position:absolute;left:2vmin;top:max(64px,12vmin);z-index:5;font-weight:900;color:#2a2f7a;background:#fffaf2;border-radius:999px;padding:.2em .8em;font-size:min(3.4vmin,19px);box-shadow:0 .5vmin 0 rgba(42,47,122,.15)}
+.tleft b{color:#ff6a13}
+`}));
+/* v21: the right card only pops up a few times per round and hides sooner as the level rises.
+   Miss all of them and the round is lost (1 heart). Every wrong whack also costs a heart.
+   Level 1 adds look-alike decoys, level 2 adds a helmet on the right card (2 taps). */
+const STAY=[2600,2200,1800,1500],GAP=[950,850,720,600],TIMES=[4,3,3,2];
+let holes=[],tl;
+function like(t,W){const w=(t.base||t).word||'';const a=W.filter(x=>x!==t&&((x.base||x).word||'')[0]===w[0]);const c=W.filter(x=>x!==t&&(x.base||x).cat&&(x.base||x).cat===(t.base||t).cat);return a.length?a:c.length?c:W.filter(x=>x!==t)}
 L.game({title:'Chũi nghe lời',scene:'garden',rounds:8,tags:['v Từ vựng','v Nghe'],
- how:'Các thẻ nhô lên khỏi hang rồi thụt xuống. Thẻ nào đúng thì chạm vào thật nhanh nhé!',
- setup(){const p=L.el('play');const f=L.el('field','',p);for(let i=0;i<6;i++){const h=L.el('hole','<div class="mound"></div><div class="pit"></div><div class="well"><div class="mole"><div class="pic"></div><div class="paws"><i></i><i></i></div></div></div><div class="lip"></div>',f);h.m=h.querySelector('.mole');holes.push(h)}},
- async round(i){const q=Q.round(i);W=q.pool;const t=q.t;let solved=false,shown=0;
+ how:'Nghe sư tử nói rồi đập đúng chú chũi mang thẻ đó. Chũi đúng chỉ nhô lên vài lần, bỏ lỡ hết là mất 1 tim. Đập nhầm chũi cũng mất 1 tim. Lên cấp, chũi chui nhanh hơn và có chũi đội mũ phải đập 2 lần.',
+ setup(){const p=L.el('play');const f=L.el('field','',p);for(let i=0;i<6;i++){const h=L.el('hole','<div class="mound"></div><div class="pit"></div><div class="well"><div class="mole"><div class="helm"></div><div class="pic"></div><div class="paws"><i></i><i></i></div></div></div><div class="lip"></div>',f);h.m=h.querySelector('.mole');holes.push(h)}
+  tl=L.el('tleft','',p)},
+ async round(i){const q=Q.round(i);W=q.pool;const t=q.t;let solved=false,shown=0,tShown=0,lost=false;
+  const lv=L.level,boss=L.boss(),stay=STAY[lv]*(boss?.85:1),gap=GAP[lv],maxT=boss?2:TIMES[lv],helm=boss||lv>=2;
+  const left=()=>{tl.innerHTML='Còn <b>'+Math.max(0,maxT-tShown)+'</b> lần nhô lên'};left();
   q.call('Find','wave');
-  return new Promise(res=>{
-   const handlers=[];
+  window.__a=()=>holes.find(h=>h.m.classList.contains('up')&&h.w===t);/* test hook */
+  return new Promise(res=>{let iv;
+   const end=async ok=>{solved=true;clearInterval(iv);
+    if(!ok){lost=true;L.miss(null);const h=holes.find(x=>x.m.classList.contains('up')&&x.w===t)||L.pick(holes);h.w=t;h.m.querySelector('.pic').innerHTML=L.art(t);h.m.classList.remove('helmet');h.m.classList.add('up','miss');q.speak();L.flash('Chũi trốn mất rồi!');await L.wait(1800);h.m.classList.remove('miss')}
+    setTimeout(()=>{holes.forEach(x=>{x.m.classList.remove('up','helmet');clearTimeout(x.tm)});setTimeout(res,500)},ok?550:100)};
    holes.forEach(h=>{h.onpointerdown=e=>{if(!h.m.classList.contains('up')||solved)return;e.preventDefault();
-     if(h.w===t){solved=true;L.hit(h.m);q.speak();h.m.querySelector('.pic').animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:400});setTimeout(()=>{holes.forEach(x=>{x.m.classList.remove('up');clearTimeout(x.tm)});clearInterval(iv);setTimeout(res,500)},550)}
-     else{L.miss(h.m);clearTimeout(h.tm);h.tm=setTimeout(()=>h.m.classList.remove('up'),250)}}});
+     h.m.classList.remove('bonk');void h.m.offsetWidth;h.m.classList.add('bonk');
+     if(h.w===t){if(h.m.classList.contains('helmet')){h.m.classList.remove('helmet');h.m.classList.add('knock');L.sfx('pop');setTimeout(()=>h.m.classList.remove('knock'),460);return}
+      L.hit(h.m);q.speak();h.m.querySelector('.pic').animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:400});end(true)}
+     else{L.miss(h.m);clearTimeout(h.tm);h.tm=setTimeout(()=>h.m.classList.remove('up','helmet'),250)}}});
    const pop=()=>{if(solved)return;const free=holes.filter(h=>!h.m.classList.contains('up'));if(!free.length)return;const h=L.pick(free);
      const up=holes.filter(x=>x.m.classList.contains('up')).map(x=>x.w);const tUp=up.includes(t);
-     const w=(!tUp&&(shown%2===1||Math.random()<.45))?t:L.pick(W.filter(x=>x!==t&&!up.includes(x)))||t;
-     shown++;h.w=w;h.m.querySelector('.pic').innerHTML=L.art(w);h.m.classList.add('up');L.sfx('pop');
-     clearTimeout(h.tm);h.tm=setTimeout(()=>h.m.classList.remove('up'),w===t?2600:2000)};
-   pop();setTimeout(pop,450);const iv=setInterval(pop,950);
-  })}
+     const wantT=!tUp&&tShown<maxT&&(shown%2===1||Math.random()<.4);
+     const pool=(lv>=1||boss)?like(t,W):W.filter(x=>x!==t);
+     const w=wantT?t:L.pick(pool.filter(x=>!up.includes(x)))||L.pick(W.filter(x=>x!==t))||t;
+     shown++;h.w=w;h.m.querySelector('.pic').innerHTML=L.art(w);h.m.classList.toggle('helmet',w===t&&helm&&Math.random()<.6);h.m.classList.add('up');L.sfx('pop');
+     if(w===t){tShown++;left()}
+     clearTimeout(h.tm);h.tm=setTimeout(()=>{h.m.classList.remove('up','helmet');if(w===t&&!solved&&tShown>=maxT)end(false)},w===t?stay:stay*.8)};
+   pop();setTimeout(pop,450);iv=setInterval(pop,gap)})}
 });
-
 })();</script></body></html>

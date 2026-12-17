@@ -48,7 +48,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .top{position:fixed;left:0;right:0;top:0;z-index:30;display:flex;align-items:center;gap:1.4vmin;padding:max(1.6vmin,env(safe-area-inset-top)) 2vmin 0}
 .rb{width:clamp(46px,8vmin,66px);height:clamp(46px,8vmin,66px);border-radius:50%;background:var(--cream);box-shadow:var(--lip);display:grid;place-items:center;flex:none;transition:transform .12s}
 .rb:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(42,47,122,.16)}
-.rb svg{width:55%;height:55%}
+.rb svg{width:55%;height:auto;display:block}
 .title{background:var(--cream);box-shadow:var(--lip);border-radius:999px;padding:.5em 1.1em;font-weight:900;font-size:clamp(15px,2.6vmin,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
 .prog{margin-left:auto;display:flex;gap:.7vmin;background:var(--cream);box-shadow:var(--lip);border-radius:999px;padding:1vmin 1.6vmin}
 .prog b{width:clamp(14px,2.4vmin,22px);height:clamp(14px,2.4vmin,22px);border-radius:50%;background:#e6e1f2;transition:transform .3s cubic-bezier(.3,1.8,.5,1),background .2s}
@@ -65,7 +65,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 .bub{position:fixed;z-index:26;left:calc(max(1vmin,env(safe-area-inset-left)) + clamp(96px,21vmin,200px));bottom:clamp(110px,22vmin,210px);max-width:min(52vw,520px);background:#fff;border-radius:22px 22px 22px 6px;box-shadow:var(--lip);padding:.6em .9em .6em .7em;font-weight:800;font-size:clamp(16px,2.9vmin,26px);display:flex;align-items:center;gap:.5em;transform-origin:0 100%;transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .2s}
 .bub.off{transform:scale(.4);opacity:0;pointer-events:none}
 .bub .ear{width:1.8em;height:1.8em;border-radius:50%;background:var(--teal);display:grid;place-items:center;flex:none}
-.bub .ear svg{width:62%;height:62%}
+.bub .ear svg{width:62%;height:auto;display:block}
 .bub.talk .ear{animation:pulse .6s infinite alternate}
 @keyframes pulse{to{transform:scale(1.12)}}
 body.notext .bub .t{display:none}
@@ -164,7 +164,7 @@ body.notext .bub .t{display:none}
 /* fx layer pieces */
 .ring19{position:fixed;z-index:59;pointer-events:none;border-radius:50%;border:.9vmin solid #fff;box-shadow:0 0 0 .7vmin #5cc84a,0 0 3vmin rgba(92,200,74,.7)}
 .tick19{position:fixed;z-index:61;pointer-events:none;width:clamp(30px,6vmin,52px);height:clamp(30px,6vmin,52px);border-radius:50%;background:linear-gradient(180deg,#6fd65c,#3fae30);border:.35vmin solid #fff;box-shadow:0 .4vmin 0 #2b8a22;display:grid;place-items:center}
-.tick19 svg{width:62%;height:62%}
+.tick19 svg{position:absolute;inset:0;margin:auto;width:62%;height:62%;display:block}
 .fly19{position:fixed;z-index:62;pointer-events:none;width:clamp(26px,5vmin,44px);height:clamp(26px,5vmin,44px);left:0;top:0}
 .fly19 svg{width:100%;height:100%;overflow:visible}.fly19 path{fill:var(--yellow);stroke:#e59a00;stroke-width:1.6}
 /* overlays */

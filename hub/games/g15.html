@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đua thuyền ngữ pháp</title><link rel="stylesheet" href="../shared/lion.css?v=21"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21"></script><script src="../shared/engine.js?v=21"></script><script src="../shared/lion.js?v=21"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đua thuyền ngữ pháp</title><link rel="stylesheet" href="../shared/lion.css?v=21b"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21b"></script><script src="../shared/engine.js?v=21b"></script><script src="../shared/lion.js?v=21b"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đua thuyền ngữ pháp","scene":"sea"} */
 /* v21 GDD: design/gdd/g15-dua-thuyen.md
    Steer the lion's boat between three lanes. Each lane has a buoy gate with a word; pass the gate whose word fills the gap.
@@ -94,8 +94,8 @@ L.game({title:'Đua thuyền ngữ pháp',scene:'sea',rounds:8,tags:['g Ngữ ph
     else{L.miss(gs[lane]);me.classList.add('wob');setTimeout(()=>me.classList.remove('wob'),1000);pos.me+=.03;again.push({o,g,at:i+2});const right=gs[opts.indexOf(g.ans)];if(right){right.classList.remove('fade');right.classList.add('ok')}}
     pos.r1+=.1+Math.random()*.03;pos.r2+=.095+Math.random()*.035;showBar();
     L.say(g.s,ok?'cheer':'think',{show:'',keep:false});
-    if(!RM)await gatesEl.animate([{transform:`translateY(${y}px)`},{transform:`translateY(${H}px)`}],{duration:700,easing:'ease-in',fill:'forwards'}).finished;
-    await L.wait(ok?Math.max(900,g.s.length*55):Math.max(1800,g.s.length*80));gatesEl.innerHTML='';gatesEl.style.transform='';L.lock(false);res()}})},
+    let an=null;if(!RM){an=gatesEl.animate([{transform:`translateY(${y}px)`},{transform:`translateY(${H}px)`}],{duration:700,easing:'ease-in',fill:'forwards'});await an.finished}
+    await L.wait(ok?Math.max(900,g.s.length*55):Math.max(1800,g.s.length*80));gatesEl.innerHTML='';if(an)an.cancel();gatesEl.style.transform='translateY(-200%)';L.lock(false);res()}})},
  endText(){const r=rank();return 'Thuyền sư tử về '+(r===1?'nhất, giành cúp!':'hạng '+r+'. Đi đúng cổng liên tiếp để vượt lên nhé.')}
 });
 

@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đúng hay sai</title><link rel="stylesheet" href="../shared/lion.css?v=21"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21"></script><script src="../shared/engine.js?v=21"></script><script src="../shared/lion.js?v=21"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đúng hay sai</title><link rel="stylesheet" href="../shared/lion.css?v=21b"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21b"></script><script src="../shared/engine.js?v=21b"></script><script src="../shared/lion.js?v=21b"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đúng hay sai","scene":"garden"} */
 /* v21 GDD: design/gdd/g06-dung-hay-sai.md
    Nhà máy băng chuyền: one card rides the belt toward the pit. Flick it into the Đúng or Sai crate before it drops.
@@ -31,7 +31,7 @@ const css=`
 .crate.no{left:calc(50% - var(--bw) / 2 - var(--kw) - 2.4vmin)}.crate.yes{left:calc(50% + var(--bw) / 2 + 2.4vmin)}
 .crate .box{position:relative;width:100%;aspect-ratio:1/.8;border-radius:2.4vmin;display:grid;place-items:center;box-shadow:0 1vmin 0 var(--sh),inset 0 -1.4vmin 0 rgba(0,0,0,.12);transition:transform .12s}
 .crate.no .box{background:#f0442c;--sh:#b8301d}.crate.yes .box{background:#5cc84a;--sh:#3a9a2c}
-.crate .box svg{width:46%;height:46%}
+.crate .box svg{width:46%;height:auto;display:block}
 .crate .lid{width:108%;height:1.8vmin;border-radius:1vmin;margin-bottom:.4vmin;background:var(--lc);transform-origin:10% 100%;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
 .crate.no{--lc:#c93520}.crate.yes{--lc:#46a937}
 .crate .lab{margin-top:1.6vmin;font-weight:900;font-size:min(4.2vmin,24px);color:#2a2f7a;background:#fffaf2;border-radius:999px;padding:.15em .7em;box-shadow:0 .5vmin 0 rgba(42,47,122,.15)}

@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đâu rồi nhỉ?</title><link rel="stylesheet" href="../shared/lion.css?v=21"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21"></script><script src="../shared/engine.js?v=21"></script><script src="../shared/lion.js?v=21"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đâu rồi nhỉ?</title><link rel="stylesheet" href="../shared/lion.css?v=21b"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21b"></script><script src="../shared/engine.js?v=21b"></script><script src="../shared/lion.js?v=21b"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đâu rồi nhỉ?","scene":"sun-y"} */
 /* v21 GDD: design/gdd/g07-dau-roi-nhi.md
    Two kinds of round in one room with a box and a table.
@@ -17,7 +17,7 @@ const css=`
 .scene7 .zone.over{background:rgba(255,197,49,.38)}
 .shelf{display:flex;align-items:center;gap:2vmin;min-height:min(22vmin,140px)}
 .thing{width:min(20vmin,120px);aspect-ratio:1;background:#fffaf2;border-radius:2.6vmin;box-shadow:0 1vmin 0 rgba(42,47,122,.18);touch-action:none;cursor:grab;display:grid;place-items:center;position:relative;z-index:8}
-.thing svg{width:86%;height:86%}
+.thing svg{width:86%;height:auto;display:block}
 .thing.fly{position:fixed;margin:0;background:transparent;box-shadow:none;pointer-events:none}
 .thing.pick{outline:.8vmin solid #ffc531}
 .shelf .tip{font-weight:900;color:#2a2f7a;font-size:min(3.6vmin,20px);max-width:44vw}
@@ -28,7 +28,7 @@ const css=`
 .opts7 button.ok{background:#5cc84a;color:#fff;box-shadow:0 .8vmin 0 #3a9a2c}
 .opts7 button.no{background:#f0442c;color:#fff;box-shadow:0 .8vmin 0 #b8301d}
 .mark{position:absolute;width:9%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;transform:translate(-50%,-50%);z-index:5;pointer-events:none}
-.mark.no{background:#f0442c}.mark.ok{background:#5cc84a}.mark svg{width:60%;height:60%}
+.mark.no{background:#f0442c}.mark.ok{background:#5cc84a}.mark svg{position:absolute;inset:0;margin:auto;width:62%;height:62%;display:block}
 @media (orientation:landscape){.room7{gap:1.4vmin;padding-top:1vmin}.scene7{width:min(70vw,98vmin,820px)}.opts7{width:min(56vw,620px);margin-left:clamp(90px,18vmin,180px)}}
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));

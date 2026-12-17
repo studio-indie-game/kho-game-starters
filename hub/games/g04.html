@@ -1,7 +1,6 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đi chợ nhớ đồ</title><link rel="stylesheet" href="../shared/lion.css?v=21"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21"></script><script src="../shared/engine.js?v=21"></script><script src="../shared/lion.js?v=21"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đi chợ nhớ đồ</title><link rel="stylesheet" href="../shared/lion.css?v=21b"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21b"></script><script src="../shared/engine.js?v=21b"></script><script src="../shared/lion.js?v=21b"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đi chợ nhớ đồ","scene":"sun-y"} */
-const W=L.pool({need:7});
-const SIZES=[2,2,3,3,3,4];
+const W=L.pool({need:10});
 const css=`
 .note{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) rotate(-2deg);background:#fffaf2;border-radius:26px;box-shadow:0 1vmin 0 rgba(42,47,122,.18);padding:3vmin 3vmin 2.4vmin;text-align:center;transition:transform .45s cubic-bezier(.5,0,.5,1.4),opacity .3s}
 .note.gone{transform:translate(-50%,-160%) rotate(-12deg);opacity:0}
@@ -24,25 +23,64 @@ const css=`
 @media (orientation:landscape){.shelf{right:calc(min(30vmin,32vw) + 2vmin)}}
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
-let P;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`
+.note .bar{height:1.2vmin;border-radius:1vmin;background:rgba(42,47,122,.12);margin-top:1.6vmin;overflow:hidden}.note .bar i{display:block;height:100%;background:#21bcc0;transform-origin:left}
+.note .ear{font-size:min(9vmin,60px);line-height:1}
+.note .it.wo{width:auto;padding:.6vmin 1.4vmin;border-radius:2vmin;background:#fff1cf;font-size:min(4.4vmin,26px)}
+.shelf.s4{grid-template-columns:repeat(4,1fr)}
+.shelf .pic.wrong{opacity:.25;transform:scale(.8);pointer-events:none;filter:grayscale(1)}
+.shelf .pic.need{box-shadow:0 0 0 .7vmin #ffc531;animation:pulse .7s infinite alternate}
+.basket .mini.x::after{content:"";position:absolute;inset:0;background:center/70% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 2l6 6M8 2l-6 6' stroke='%23e0442c' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")}
+.slots{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(min(30vmin,32vw)*.72 + 1vmin);display:flex;gap:.8vmin}
+.slots i{width:2.4vmin;height:2.4vmin;border-radius:50%;background:#fffaf2;box-shadow:inset 0 0 0 .4vmin #d4471a}.slots i.on{background:#d4471a}
+.clock4{position:absolute;left:50%;top:max(110px,15vmin);transform:translateX(-50%);font-weight:900;background:#fffaf2;border-radius:999px;padding:.3em 1em;font-size:min(3.6vmin,20px);box-shadow:0 .5vmin 0 rgba(42,47,122,.15);z-index:6}
+.clock4.low{color:#e0442c}
+`}));
+/* v21: the list hides by itself (less time each level). Level 1 shows words only, level 2 and the
+   boss only say the list. The basket holds exactly the number of items, so a wrong pick costs a heart
+   and uses up a slot. Decoys come from the same group of words. Level 2 and up has a closing clock.
+   Forgotten items come back in later rounds. */
+const SHOW=[7,6,5,4],again=[];let P;
+
 const and=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 L.game({title:'Đi chợ nhớ đồ',scene:'sun-y',rounds:6,tags:['v Từ vựng','v Ghi nhớ'],
  how:'Sư tử đưa bạn danh sách đồ cần mua. Nhớ thật kỹ, rồi chọn đúng các món trên kệ bỏ vào giỏ.',
  setup(){P=L.el('play')},
- async round(i){const n=Math.min(SIZES[i],W.length-2);const want=L.pickN(W,n);
-  const note=L.el('note',`<h3>Shopping list</h3><div class="list">${want.map(w=>`<div class="it"><div class="pic">${L.art(w)}</div>${w.word}</div>`).join('')}</div><button class="btn teal">Nhớ rồi!</button>`,P);
-  note.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:0},{transform:'translate(-50%,-50%) rotate(-2deg)',opacity:1}],{duration:450,easing:'cubic-bezier(.3,1.6,.5,1)'});L.say('I want '+and(want.map(w=>L.an(w.word).replace(/^an? (?=[A-Z])/,'')))+'.','wave',{show:'Remember!'});
-  await new Promise(r=>note.querySelector('.btn').onclick=()=>{L.sfx('pop');r()});
+ async round(i){const lv=L.level,boss=L.boss();const n=Math.min([2,3,3,4][lv]+(boss?1:0),W.length-3);
+  const want=[];while(again.length&&want.length<n){const x=again.shift();if(!want.includes(x))want.push(x)}
+  want.push(...L.pickN(W,n-want.length,want));
+  const mode=boss||lv>=2?'ear':lv===1?'word':'pic';
+  const say='I want '+and(want.map(w=>L.an(w.word).replace(/^an? (?=[A-Z])/,'')))+'.';
+  const inner=mode==='ear'?'<div class="ear"><svg viewBox="0 0 24 24" width="1.2em" height="1.2em"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#21bcc0"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#21bcc0" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>':`<div class="list">${want.map(w=>mode==='pic'?`<div class="it"><div class="pic">${L.art(w)}</div>${w.word}</div>`:`<div class="it wo">${w.word}</div>`).join('')}</div>`;
+  const note=L.el('note',`<h3>Shopping list</h3>${inner}<div class="bar"><i></i></div><button class="btn teal">Nhớ rồi!</button>`,P);
+  window.__a=()=>note.isConnected?note.querySelector('.btn'):[...P.querySelectorAll('.shelf .pic')].find(c=>c._ok&&!c.classList.contains('got'));/* test hook */
+  note.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:0},{transform:'translate(-50%,-50%) rotate(-2deg)',opacity:1}],{duration:450,easing:'cubic-bezier(.3,1.6,.5,1)'});
+  L.say(mode==='ear'?'':say,'wave',{show:mode==='ear'?'Nghe kỹ danh sách nhé!':'Nhớ nhanh lên!',voice:mode==='ear'?say+' '+say:say});
+  const T=SHOW[lv]*1000*(boss?.85:1)+(mode==='ear'?2500:0);const bar=note.querySelector('.bar i');bar.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:T,easing:'linear',fill:'forwards'});
+  await new Promise(r=>{const tm=setTimeout(r,T);note.querySelector('.btn').onclick=()=>{clearTimeout(tm);L.sfx('pop');r()}});
   note.classList.add('gone');await L.wait(400);note.remove();
-  const shelf=L.el('shelf','',P);const basket=L.el('basket','',P);
-  const items=L.shuffle([...want,...L.pickN(W,6-n,want)]);let got=0;
-  L.say('What do we need?','think',{show:'What was on the list?'});
-  return new Promise(res=>{items.forEach(w=>{const c=L.el('pic',L.art(w),shelf);c._ok=want.includes(w);L.tap(c,async()=>{
-    if(want.includes(w)&&!c.classList.contains('got')){c.classList.add('got');got++;L.sfx('pick');L.speak(w.word);
-      const r=c.getBoundingClientRect();const f=L.el('fly',L.art(w),document.body);Object.assign(f.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
-      const m=L.el('mini',L.art(w),basket);m.style.visibility='hidden';await L.flyTo(f,m,450);f.remove();m.style.visibility='';L.sfx('drop');
-      if(got===n){L.lock(true);L.hit(basket);await L.wait(1000);shelf.remove();basket.remove();L.lock(false);res()}}
-    else L.miss(c)})})})}
+  const size=Math.min(n+(lv>=2||boss?7:4),W.length,12);
+  const pool=W.filter(w=>!want.includes(w));const same=L.shuffle(pool.filter(w=>want.some(x=>x.cat&&x.cat===w.cat)));
+  const dec=(lv>=1||boss?same.concat(L.shuffle(pool.filter(w=>!same.includes(w)))):L.shuffle(pool)).slice(0,size-n);
+  const shelf=L.el('shelf'+(size>9?' s4':''),'',P);const basket=L.el('basket','',P);const slots=L.el('slots',Array(n).fill('<i></i>').join(''),basket);
+  const items=L.shuffle([...want,...dec]);let used=0,good=0,done=false,iv=0;
+  L.say('What do we need?','think',{show:'Giỏ chỉ chứa '+n+' món. Chọn sai là mất chỗ!'});
+  let clk=null;
+  return new Promise(res=>{
+   const finish=async()=>{if(done)return;done=true;clearInterval(iv);L.lock(true);if(clk)clk.remove();
+     const left=[...shelf.children].filter(c=>c._ok&&!c.classList.contains('got'));
+     if(left.length){left.forEach(c=>{c.classList.add('need');again.push(c._w)});L.say(and(left.map(c=>c._w.word)),'think',{show:'Bạn quên: '+left.map(c=>c._w.word).join(', ')});await L.wait(2200)}
+     else if(good===n){L.hit(basket);L.sfx('bell');await L.wait(900)}
+     shelf.remove();basket.remove();L.lock(false);res()};
+   if(lv>=2||boss){let sec=Math.round((4+n*2.6)*(boss?.9:1));clk=L.el('clock4','⏰ '+sec+'s',P);
+     iv=setInterval(()=>{sec--;clk.textContent='⏰ '+sec+'s';clk.classList.toggle('low',sec<=3);if(sec<=0){L.flash('Chợ đóng cửa!');for(let k=used;k<n;k++)L.miss(basket);finish()}},1000)}
+   items.forEach(w=>{const c=L.el('pic',L.art(w),shelf);c._ok=want.includes(w);c._w=w;L.tap(c,async()=>{
+    if(done||c.classList.contains('got')||c.classList.contains('wrong'))return;const ok=c._ok;c.classList.add(ok?'got':'wrong');used++;slots.children[used-1].classList.add('on');
+    if(ok){good++;L.sfx('pick');L.speak(w.word)}else{L.miss(c)}
+    const r=c.getBoundingClientRect();const f=L.el('fly',L.art(w),document.body);Object.assign(f.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+    const m=L.el('mini'+(ok?'':' x'),L.art(w),basket);m.style.visibility='hidden';await L.flyTo(f,m,420);f.remove();m.style.visibility='';L.sfx('drop');
+    if(used>=n&&!done){await L.wait(300);finish()}})})})},
+ endText(){return 'Giỏ chỉ chứa đúng số món cần mua, chọn sai là mất chỗ và mất tim. Món bị quên sẽ quay lại lần sau.'}
 });
 
 })();</script></body></html>
