@@ -103,7 +103,7 @@ body.notext .bub .t{display:none}
 #fxd{position:fixed;inset:0;pointer-events:none;z-index:80}
 #fxd i{position:absolute;left:0;top:0;border-radius:2px}#fxd i.c{border-radius:50%}
 #fxd i.s{clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 /* play area that keeps clear of the lion: beside it on wide screens, above it on tall ones */
 :root{--hostw:clamp(110px,24vmin,230px)}
 .play{position:absolute;left:calc(var(--hostw) * .92);right:2.5vmin;top:1vmin;bottom:3vmin}
