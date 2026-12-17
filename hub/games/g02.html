@@ -1,43 +1,99 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Sư tử qua suối</title><link rel="stylesheet" href="../shared/lion.css"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js"></script><script src="../shared/engine.js"></script><script src="../shared/lion.js"></script><script>(function(){const E=window.E;
 /*@ {"title":"Sư tử qua suối","scene":"sea"} */
 const Q=L.quiz();let W=Q.W;
-const css=`
-.host{display:none}.bub{left:2vmin;bottom:3vmin}
-.river{position:absolute;inset:0}
-.pad{position:absolute;width:min(20vmin,19vw);aspect-ratio:1;border-radius:50%;background:#5cc84a;box-shadow:0 1.2vmin 0 #3a9a2c;display:grid;place-items:center;transition:left .7s cubic-bezier(.4,0,.2,1),top .7s,transform .4s,opacity .4s;transform:translate(-50%,-50%)}
-.pad::before{content:"";position:absolute;right:8%;top:6%;width:30%;height:30%;background:#4cc3e8;clip-path:polygon(0 0,100% 0,0 100%);transform:rotate(30deg);border-radius:4px}
-.pad .pic{width:66%;aspect-ratio:1;border-radius:50%}
-.pad.rock{background:#c9b89a;box-shadow:0 1.2vmin 0 #9c8a6a}.pad.rock::before{display:none}
-.pad.sink{transform:translate(-50%,-50%) scale(.2);opacity:0}
-.pad.rise{animation:rise .5s cubic-bezier(.3,1.6,.5,1)}
-@keyframes rise{from{transform:translate(-50%,-50%) scale(.2);opacity:0}}
-.jumper{position:absolute;width:min(17vmin,16vw);transform:translate(-50%,-92%);transition:left .7s cubic-bezier(.4,0,.2,1),top .7s;z-index:5;pointer-events:none}
-.jumper img{width:100%;display:block}
-.ripple{position:absolute;width:10vmin;height:4vmin;border:.6vmin solid #fff;border-radius:50%;transform:translate(-50%,-50%);animation:rip .8s ease-out forwards;pointer-events:none}
-@keyframes rip{to{width:26vmin;height:9vmin;opacity:0}}
-@media (orientation:portrait){.pad{width:min(22vmin,24vw)}.jumper{width:20vmin}}
+const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
+.rv{position:absolute;left:0;right:0;bottom:0;top:calc(clamp(40px,8vmin,64px) + 1.4vmin);overflow:hidden;border-radius:3vmin;touch-action:none;background:#3fb6e0}
+.bank{position:absolute;left:0;right:0;background:linear-gradient(#7fd45f,#5cbf3a);z-index:1}
+.bank.top{top:0;border-bottom:1.2vmin solid #e8d3a0;box-shadow:0 .8vmin 0 rgba(20,80,120,.25)}
+.bank.bot{bottom:0;border-top:1.2vmin solid #e8d3a0}
+.bank i{position:absolute;bottom:18%;width:5vmin;height:5vmin;border-radius:50% 50% 45% 45%;background:#3a9a2c;box-shadow:2.4vmin .6vmin 0 -.6vmin #46a836}
+.flag{position:absolute;bottom:10%;width:7vmin;height:12vmin;z-index:2}
+.flag svg{width:100%;height:100%;overflow:visible}
+.flag .fg{transform-box:fill-box;transform-origin:0 50%;animation:wave 1.2s ease-in-out infinite alternate}
+@keyframes wave{to{transform:skewY(-8deg) scaleX(.9)}}
+.lane{position:absolute;left:0;right:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.0) 0 7vmin,rgba(255,255,255,.18) 7vmin 9vmin,rgba(255,255,255,0) 9vmin 18vmin);background-size:18vmin 100%;animation:flow 3s linear infinite}
+.lane.r{animation-direction:reverse}.lane:nth-of-type(odd){background-color:rgba(255,255,255,.04)}
+.lane::after{content:"";position:absolute;left:0;right:0;top:46%;height:.5vmin;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 3vmin,transparent 3vmin 14vmin)}
+@keyframes flow{to{background-position:18vmin 0}}
+.pad{position:absolute;left:0;top:0;width:var(--ps);height:var(--ps);z-index:3;will-change:transform}
+.pad .lf{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#8ee27e,#5cc84a 60%,#3a9a2c);box-shadow:0 .9vmin 0 #2f8a24,0 1.4vmin 1.6vmin rgba(0,60,90,.35)}
+.pad .lf::before{content:"";position:absolute;right:6%;top:8%;width:28%;height:28%;background:#3fb6e0;clip-path:polygon(0 0,100% 0,0 100%);transform:rotate(30deg)}
+.pad .pic{position:absolute;left:12%;top:10%;width:76%;height:76%;border-radius:50%;box-shadow:0 .5vmin 0 #d9c7a4;pointer-events:none}
+.pad.next .lf{box-shadow:0 .9vmin 0 #2f8a24,0 0 0 .7vmin #fff,0 0 3vmin #fff}
+.pad.next{animation:bob 1s ease-in-out infinite alternate}
+@keyframes bob{to{margin-top:-.8vmin}}
+.pad.far{opacity:.75;filter:saturate(.7)}
+.pad.sink .lf,.pad.sink .pic{transition:transform .6s ease-in,opacity .6s;transform:scale(.2);opacity:0}
+.pad.home .pic{display:none}
+.lion{position:absolute;left:0;top:0;width:var(--lw);z-index:6;pointer-events:none;will-change:transform}
+.lion img{display:block;width:100%}
+.lion::before{content:"";position:absolute;left:18%;right:18%;bottom:-3%;height:9%;border-radius:50%;background:rgba(0,40,60,.25)}
+.lion.swim::before{display:none}
+.rip{position:absolute;width:12vmin;height:4.5vmin;border:.6vmin solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
+.drop{position:absolute;width:1.6vmin;height:1.6vmin;border-radius:50%;background:#bff3ff;pointer-events:none;z-index:7}
+.fish{position:absolute;width:6vmin;height:3.4vmin;z-index:2;pointer-events:none}
+.tip{position:absolute;left:50%;transform:translateX(-50%);z-index:8;background:rgba(10,60,90,.6);color:#fff;font-weight:900;padding:.35em 1em;border-radius:999px;font-size:clamp(13px,2.4vmin,20px);pointer-events:none;white-space:nowrap;transition:opacity .3s}
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
-let rv,jp,stone,pads=[];
-const X=()=>innerWidth>innerHeight?[16,42,64,86]:[14,38,62,86];
-function at(el,x,y){el.style.left=x+'%';el.style.top=y+'%'}
-async function jumpTo(x,y){const a=jp.getBoundingClientRect();const host=rv.getBoundingClientRect();const tx=host.left+host.width*x/100,ty=host.top+host.height*y/100;
- const dx=tx-(a.left+a.width/2),dy=ty-(a.bottom-a.height*.08);
- jp.style.transition='none';const an=jp.animate([{transform:'translate(-50%,-92%)'},{transform:`translate(calc(-50% + ${dx/2}px),calc(-92% + ${dy/2-L.vmin()*18}px)) rotate(8deg)`},{transform:`translate(calc(-50% + ${dx}px),calc(-92% + ${dy}px))`}],{duration:620,easing:'ease-in-out'});
- jp.querySelector('img').src='../img/lion/wow.webp';L.sfx('boing');await new Promise(r=>an.onfinish=r);at(jp,x,y);void jp.offsetWidth;jp.style.transition='';jp.querySelector('img').src='../img/lion/happy.webp';const r=L.el('ripple','',rv);at(r,x,y+6);setTimeout(()=>r.remove(),900);L.sfx('splash')}
-L.game({title:'Sư tử qua suối',scene:'sea',rounds:8,tags:['v Từ vựng','v Nghe'],
- how:'Chạm vào lá sen đúng để sư tử nhảy qua suối. Chọn sai thì lá sen chìm xuống đó!',
- setup(){const p=L.el('play');rv=L.el('river','',p);stone=L.el('pad rock','',rv);at(stone,X()[0],56);jp=L.el('jumper','<img src="../img/lion/idle.webp" alt="">',rv);at(jp,X()[0],56)},
- async round(i){const q=Q.round(i);W=q.pool;const opts=q.opts,t=q.t;
-  pads=opts.map((w,k)=>{const d=L.el('pad rise','<div class="pic">'+L.art(w)+'</div>',rv);d.w=w;at(d,X()[k+1],k===1?42:66);return d});
-  q.call('Jump to','wave',{voice:t.word+'! Jump to the '+t.word+'!'});
-  jp.querySelector('img').src='../img/lion/idle.webp';
-  return new Promise(res=>{let ok=false;pads.forEach(d=>L.tap(d,async()=>{if(ok)return;
-   if(d.w===t){ok=true;L.lock(true);await jumpTo(parseFloat(d.style.left),parseFloat(d.style.top));L.hit(d);q.speak();
-     await L.wait(500);pads.forEach(x=>{if(x!==d)x.classList.add('sink')});stone.classList.add('sink');
-     await L.wait(350);stone.remove();d.classList.remove('rise');d.classList.add('rock');d.querySelector('.pic').remove();stone=d;at(d,X()[0],56);at(jp,X()[0],56);
-     await L.wait(750);pads.forEach(x=>{if(x!==d)x.remove()});L.lock(false);res()}
-   else{L.miss(d);const r=L.el('ripple','',rv);at(r,parseFloat(d.style.left),parseFloat(d.style.top)+6);setTimeout(()=>r.remove(),900)}}))})}
+const FLAG='<svg viewBox="0 0 40 70"><path d="M6 4v64" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/><path class="fg" d="M8 6h28l-7 10 7 10H8z" fill="#ff7a1f"/><circle cx="20" cy="16" r="4" fill="#ffc531"/></svg>';
+const FISH='<svg viewBox="0 0 60 34"><path d="M4 17q16-16 36-6l14-9v30l-14-9Q20 33 4 17z" fill="#ff9a3c"/><circle cx="16" cy="14" r="3" fill="#2a2f7a"/></svg>';
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const NL=3;
+let rv,top,bot,flag,lionEl,img,tipEl,lanes=[],G={},clock=0,last=0,at=null,hop=null,busy=true,cur=null,q=null,fishT=2;
+function dims(){const w=rv.clientWidth,h=rv.clientHeight,land=w>h;const tb=h*(land?.14:.13),bb=h*(land?.2:.17);const lh=(h-tb-bb)/NL;
+ const ps=Math.min(lh*.84,w*(land?.16:.26));G={w,h,land,tb,bb,lh,ps,lw:ps*.95,np:land?4:3};
+ rv.style.setProperty('--ps',ps+'px');rv.style.setProperty('--lw',G.lw+'px');top.style.height=tb+'px';bot.style.height=bb+'px';
+ lanes.forEach((l,k)=>{l.y=h-bb-lh*(k+.5);Object.assign(l.el.style,{top:(h-bb-lh*(k+1))+'px',height:lh+'px'})});
+ flag.style.left=(w*.84)+'px';tipEl.style.bottom=(bb*.2)+'px'}
+function laneDef(k){return{amp:G.w*(G.land?.07:.05),om:(.55+k*.12)*(k%2?-1:1),ph:Math.random()*6.28}}
+function padXY(p){const l=lanes[p.lane];return[p.bx+l.amp*Math.sin(l.om*clock+l.ph),l.y]}
+function spot(){if(!at)return[G.w/2,G.h-G.bb*.45];if(at.type==='bank')return[at.x,at.y];const[x,y]=padXY(at.pad);return[x,y-G.ps*.08]}
+/* one river crossing = 3 lanes; every lane has the target picture once among other words */
+function build(){lanes.forEach(l=>l.pads.forEach(p=>p.el.remove()));
+ lanes.forEach((l,k)=>{Object.assign(l,laneDef(k));const n=G.np;const ws=L.shuffle([q.t,...L.pickN(q.pool,n-1,[q.t])]);
+  l.pads=ws.map((w,j)=>{const el=L.el('pad','<div class="lf"></div><div class="pic">'+L.art(w)+'</div>',rv);el.dataset.ok=w===q.t?'1':'0';return{el,w,lane:k,bx:G.w*.5+(j-(n-1)/2)*Math.min(G.w/n,G.ps*(G.land?1.6:1.2)),ok:w===q.t,alive:true}});
+  l.pads.forEach(p=>{p.el.animate([{opacity:0,transform:'scale(.2)'},{opacity:1,transform:'scale(1)'}],{duration:450,delay:k*140+Math.random()*120,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'backwards',composite:'add'})})})}
+function mark(){const nl=at&&at.type==='pad'?at.pad.lane+1:0;lanes.forEach((l,k)=>l.pads.forEach(p=>{p.el.classList.toggle('next',k===nl&&p.alive);p.el.classList.toggle('far',k>nl)}))}
+function tick(t){const dt=Math.min(.04,(t-(last||t))/1000);last=t;if(!RM)clock+=dt;
+ for(const l of lanes)for(const p of l.pads){const[x,y]=padXY(p);p.el.style.transform=`translate(${x-G.ps/2}px,${y-G.ps/2}px)`}
+ let x,y,lift=0;
+ if(hop){hop.t=Math.min(1,hop.t+dt/hop.d);const e=hop.t<.5?2*hop.t*hop.t:1-Math.pow(-2*hop.t+2,2)/2;const to=hop.to();x=hop.from[0]+(to[0]-hop.from[0])*e;y=hop.from[1]+(to[1]-hop.from[1])*e;lift=Math.sin(Math.PI*hop.t)*G.lh*.55;if(hop.t>=1){const h=hop;hop=null;h.done()}}
+ else[x,y]=spot();
+ if(lionEl.classList.contains('swim'))y+=G.lw*.35+Math.sin(clock*6)*G.lw*.03;
+ lionEl.style.transform=`translate(${x-G.lw/2}px,${y-G.lw*1.02-lift}px)`;
+ fishT-=dt;if(fishT<=0&&lanes.length){fishT=3+Math.random()*4;jumpFish()}
+ requestAnimationFrame(tick)}
+function jumpFish(){if(RM)return;const l=L.pick(lanes);const f=L.el('fish',FISH,rv);const x=Math.random()*G.w*.8+G.w*.1,dir=Math.random()<.5?-1:1;f.style.left=x+'px';f.style.top=l.y+'px';
+ f.animate([{transform:`translate(0,0) scaleX(${dir}) rotate(${dir*-30}deg)`,opacity:0},{transform:`translate(${dir*G.w*.04}px,${-G.lh*.6}px) scaleX(${dir})`,opacity:1,offset:.5},{transform:`translate(${dir*G.w*.08}px,0) scaleX(${dir}) rotate(${dir*30}deg)`,opacity:0}],{duration:900,easing:'ease-in-out'}).onfinish=()=>f.remove()}
+function ripple(x,y,big){const r=L.el('rip','',rv);r.style.left=x+'px';r.style.top=y+'px';r.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(-50%,-50%) scale(${big?2.6:1.8})`,opacity:0}],{duration:big?900:700,easing:'ease-out'}).onfinish=()=>r.remove();
+ if(big)for(let i=0;i<8;i++){const d=L.el('drop','',rv);d.style.left=x+'px';d.style.top=y+'px';const a=-Math.PI*(i+.5)/8;d.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:`translate(${Math.cos(a)*G.lw*.6}px,${Math.sin(a)*G.lw*.7}px)`,opacity:1,offset:.5},{transform:`translate(${Math.cos(a)*G.lw*.9}px,${G.lw*.2}px)`,opacity:0}],{duration:700,easing:'ease-out'}).onfinish=()=>d.remove()}}
+const face=n=>{img.src='../img/lion/'+n+'.webp'};
+function jumpTo(to,d){return new Promise(res=>{hop={from:spot(),to,t:0,d:d||.55,done:res};face('wow');L.sfx('boing')})}
+async function tapPad(p){if(busy||!p.alive)return;const nl=at.type==='pad'?at.pad.lane+1:0;
+ if(p.lane!==nl){if(p.lane>nl){tipEl.textContent='Nhảy lần lượt từng làn nhé!';tipEl.style.opacity=1;clearTimeout(tapPad.t);tapPad.t=setTimeout(()=>tipEl.style.opacity=0,1600);p.el.animate([{translate:'-6px 0'},{translate:'6px 0'},{translate:'0 0'}],{duration:240})}return}
+ busy=true;tipEl.style.opacity=0;mark();lanes.forEach(l=>l.pads.forEach(x=>x.el.classList.remove('next')));
+ await jumpTo(()=>{const[x,y]=padXY(p);return[x,y-G.ps*.08]});const[px,py]=padXY(p);
+ if(p.ok){at={type:'pad',pad:p};face('happy');ripple(px,py+G.ps*.3);L.sfx('splash');p.el.animate([{marginTop:'0'},{marginTop:G.ps*.08+'px'},{marginTop:'0'}],{duration:300});L.speak(q.t.word);
+  const[cx,cy]=L.center(p.el);L.burst(cx,cy,10);L.sfx('good');
+  if(p.lane===NL-1){await wait(450);const hx=G.w*.84-G.lw*.55;await jumpTo(()=>[hx,G.tb*.78],.6);at={type:'bank',x:hx,y:G.tb*.78};face('cheer');L.hit(flag);q.speak();flag.animate([{scale:'1'},{scale:'1.3'},{scale:'1'}],{duration:500});await wait(1300);cur&&cur()}
+  else{busy=false;mark()}}
+ else{p.alive=false;L.miss(p.el);L.speak(p.w.word);p.el.classList.add('sink');lionEl.classList.add('swim');face('wow');ripple(px,py+G.ps*.25,true);L.sfx('splash');
+  await wait(1100);const back=at;await jumpTo(()=>{if(back.type==='bank')return[back.x,back.y];const[x,y]=padXY(back.pad);return[x,y-G.ps*.08]},.6);lionEl.classList.remove('swim');face('idle');q.remind&&q.remind();busy=false;mark()}}
+L.game({title:'Sư tử qua suối',scene:'sea',rounds:5,tags:['v Từ vựng','v Nghe'],
+ how:'Lá sen trôi qua lại trên ba làn nước. Mỗi làn có một lá sen đúng với từ sư tử cần. Chạm lá sen ở làn kế tiếp để nhảy, qua đủ ba làn là cập bờ. Nhảy nhầm lá là bị rơi xuống nước đó!',
+ setup(){const p=L.el('play');rv=L.el('rv','',p);top=L.el('bank top','<i style="left:8%"></i><i style="left:80%"></i>',rv);bot=L.el('bank bot','<i style="left:12%"></i><i style="right:14%"></i>',rv);
+  for(let k=0;k<NL;k++){const el=L.el('lane'+(k%2?' r':''),'',rv);lanes.push({el,pads:[],y:0,amp:0,om:0,ph:0})}
+  flag=L.el('flag',FLAG,top);lionEl=L.el('lion','<img src="../img/lion/idle.webp" alt="">',rv);img=lionEl.querySelector('img');tipEl=L.el('tip','Chạm lá sen có sáng viền để nhảy',rv);
+  dims();addEventListener('resize',dims);
+  rv.addEventListener('pointerdown',e=>{e.preventDefault();const r=rv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=G.ps*.62;
+   lanes.forEach(l=>l.pads.forEach(p=>{if(!p.alive)return;const[px,py]=padXY(p);const d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best=p}}));if(best)tapPad(best)});
+  requestAnimationFrame(tick)},
+ async round(i){q=Q.round(i,{n:G.np});W=q.pool;
+  if(i>0)lionEl.animate([{opacity:0},{opacity:1}],{duration:500});
+  at={type:'bank',x:G.w/2,y:G.h-G.bb*.45};face('idle');build();mark();
+  q.call('Jump to','wave');busy=false;
+  await new Promise(res=>{cur=res});cur=null;busy=true}
 });
 
 })();</script></body></html>
