@@ -31,15 +31,11 @@ body .bub{display:none!important}
 .ans button.no{background:linear-gradient(180deg,#ff8a74,#f0442c);color:#fff;box-shadow:0 .8vmin 0 #b8301e}
 .ans button.gone{opacity:.35;filter:grayscale(.7);pointer-events:none;animation:none}
 .kp{position:absolute;z-index:3;pointer-events:none;transform-origin:50% 62%}
-.kp .ks{width:100%;height:100%;animation:sway 2.4s ease-in-out infinite alternate}
-@keyframes sway{from{transform:translateX(-16%)}to{transform:translateX(16%)}}
-.kp.still .ks{animation-play-state:paused}
+.kp .ks{width:100%;height:100%}
 .kp svg{display:block;width:100%;height:100%;overflow:visible}
 .kp .arm{transform-box:fill-box;transition:transform .18s}
 .kp .al{transform-origin:100% 15%}.kp .arr{transform-origin:0 15%}
-.kp.idle .al{animation:flapl .7s ease-in-out infinite alternate}.kp.idle .arr{animation:flapr .7s ease-in-out infinite alternate}
-@keyframes flapl{from{transform:rotate(14deg)}to{transform:rotate(-26deg)}}
-@keyframes flapr{from{transform:rotate(-14deg)}to{transform:rotate(26deg)}}
+.kp.idle .arm{transition:none}
 .kp.up .al{transform:rotate(-110deg)}.kp.up .arr{transform:rotate(110deg)}
 .kp .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blink 4s infinite}
 @keyframes blink{0%,92%,100%{transform:scaleY(0)}95%{transform:scaleY(1)}}
@@ -133,6 +129,13 @@ async function dive(dir,reach,ms){kp.classList.remove('idle');kp.classList.add('
  if(dir!==0)setTimeout(()=>{const a=kp.querySelector(dir<0?'.al':'.arr');a.style.transform=`rotate(${dir<0?-70:70}deg)`},ms*.25);
  await wait(ms);if(dir!==0)puff(G.kx+G.kw/2+dx*1.05,G.ky+G.kh*.92)}
 async function keeperHome(){const from=getComputedStyle(kp).transform;const old=kp.getAnimations();kp.animate([{transform:from==='none'?'none':from},{transform:'translate(0,-12%) scale(.95,1.05)',offset:.6},{transform:'none'}],{duration:460,easing:'ease-out',fill:'forwards'});old.forEach(x=>x.cancel());kp.classList.remove('up');kp.querySelectorAll('.arm').forEach(a=>a.style.transform='');await wait(470);kp.getAnimations().forEach(x=>x.cancel());kp.classList.add('idle');kp.classList.remove('still')}
+/* idle motion runs from one frame clock: the sway and the arm flap stay in step and never jump */
+let armsJS=false;
+function idleLoop(t){if(kp&&kp.isConnected){const s=t/1000,ks=kp.querySelector('.ks'),al=kp.querySelector('.al'),arr=kp.querySelector('.arr');
+ if(!kp.classList.contains('still')&&!RM)ks.style.transform=`translateX(${(Math.sin(s*Math.PI*2/4.8)*16).toFixed(2)}%)`;
+ if(kp.classList.contains('idle')&&!RM){const a=-6+20*Math.sin(s*Math.PI*2/1.4);al.style.transform=`rotate(${a.toFixed(1)}deg)`;arr.style.transform=`rotate(${(-a).toFixed(1)}deg)`;armsJS=true}
+ else if(armsJS){armsJS=false;al.style.transform='';arr.style.transform=''}}
+ requestAnimationFrame(idleLoop)}
 function ballTo(x,y,ms,arc,end){const dx=x-G.bx,dy=y-G.by;const kf=[];for(let i=0;i<=8;i++){const t=i/8,e=1-Math.pow(1-t,1.5);kf.push({transform:`translate(${dx*e}px,${dy*e-arc*Math.sin(Math.PI*t)}px) scale(${1-(1-end)*e}) rotate(${t*720}deg)`})}
  bsh.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translate(${dx*.3}px,0) scale(.5)`}],{duration:ms*.5,fill:'forwards'});
  return ball.animate(kf,{duration:ms,easing:'linear',fill:'forwards'}).finished}
@@ -171,7 +174,7 @@ L.game({title:'Sút phạt đền',scene:'garden',rounds:6,tags:['g Ngữ pháp'
   for(let k=0;k<3;k++)ansEl.push(L.el('ans','<i class="rope"></i>',ar));
   aim=document.createElementNS('http://www.w3.org/2000/svg','svg');aim.setAttribute('class','aimln');ar.appendChild(aim);
   bsh=L.el('bsh','',ar);ball=L.el('ball',BALL,ar);me=L.el('me','<img src="../img/lion/cheer.webp" alt="">',ar);hint=L.el('hint','Chạm câu đúng hoặc vuốt bóng',ar);
-  layout();setBoard();addEventListener('resize',()=>{if(!busy)layout()});swipe();
+  layout();setBoard();addEventListener('resize',()=>{if(!busy)layout()});requestAnimationFrame(idleLoop);swipe();
   ar.addEventListener('pointerdown',e=>{const a=e.target.closest('.ans');if(a){e.preventDefault();kick(ansEl.indexOf(a))}})},
  async round(i){let o=L.pick(W.filter(w=>w!==window._prev))||W[0];window._prev=o;const Q=qa(o,i);const opts=L.shuffle(Q.opts);
   resetBall();kp.classList.add('idle');kq.classList.add('off');
