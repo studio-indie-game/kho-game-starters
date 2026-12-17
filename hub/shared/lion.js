@@ -95,13 +95,14 @@ function misOne(w){const a=[...w],n=a.length,r=Math.random;const k=1+Math.floor(
  ()=>{const m={c:'k',k:'c',s:'z',i:'y',y:'i',f:'ph',ph:'f'};for(let j=1;j<n;j++){if(m[a[j]]){const b=a.slice();b[j]=m[a[j]];return b.join('')}}return null}]);return f()}
 L.misspell=(word,n=2)=>{const parts=word.split(' ');let li=0;parts.forEach((p,i)=>{if(p.length>parts[li].length)li=i});const out=new Set();let guard=0;
  while(out.size<n&&guard++<60){const p=parts.slice();const m=misOne(p[li].toLowerCase());if(!m)continue;p[li]=(p[li][0]===p[li][0].toUpperCase()&&p[li][0]!==p[li][0].toLowerCase())?m[0].toUpperCase()+m.slice(1):m;const s=p.join(' ');if(s!==word)out.add(s)}return[...out]};
-const GM={"a":["an","am"],"an":["a","and"],"It's":["Its","It"],"is":["are","am"],"Is":["Are","Am"],"are":["is","am"],"Are":["Is","Am"],"I've":["I","I'm"],"got":["get","gets"],"This":["These","Those"],"this":["these","those"],"my":["me","I"],"My":["Me","I"],"your":["you","you're"],"like":["likes","liking"],"Do":["Does","Are"],"do":["does","am"],"Who's":["Who","Whose"],"What's":["What","Whats"],"He's":["He","His"],"She's":["She","Her"],"isn't":["aren't","not"],"don't":["doesn't","not"],"I'm":["I","I is"],"can":["cans","to can"]};
+const GM={"saw":["see","seed"],"found":["find","finded"],"going":["go","goes"],"bigger":["big","more big"],"has":["have","haves"],"There":["Their","They"],"Where":["Were","What"],"ever":["every","never"],"Have":["Has","Having"],"Can":["Cans","Is"],"a":["an","am"],"an":["a","and"],"It's":["Its","It"],"is":["are","am"],"Is":["Are","Am"],"are":["is","am"],"Are":["Is","Am"],"I've":["I","I'm"],"got":["get","gets"],"This":["These","Those"],"this":["these","those"],"my":["me","I"],"My":["Me","I"],"your":["you","you're"],"like":["likes","liking"],"Do":["Does","Are"],"do":["does","am"],"Who's":["Who","Whose"],"What's":["What","Whats"],"He's":["He","His"],"She's":["She","Her"],"isn't":["aren't","not"],"don't":["doesn't","not"],"I'm":["I","I is"],"can":["cans","to can"]};
 L.gapOf=(o,i,W)=>{const s=L.sentence(o,i);const toks=s.split(' ');const cand=[];toks.forEach((t,k)=>{const m=t.match(/^([A-Za-z']+)([?.!,]*)$/);if(m&&GM[m[1]]&&m[1].toLowerCase()!==o.word.toLowerCase())cand.push([k,m[1],m[2]])});
  if(cand.length){const[k,w,p]=L.pick(cand);const g=toks.slice();g[k]='___'+p;return{full:s,show:g.join(' '),ok:w,bad:GM[w].slice(0,2)}}
  const others=L.pickN((W||[]).filter(x=>x.word!==o.word),2).map(x=>x.word);const g=s.replace(o.word,'___');return{full:s,show:g===s?'___ ('+s+')':g,ok:o.word,bad:others}};
 L.quiz=(opt={})=>{const base=L.pool(opt.pool);const allow=(opt.skills||['listen','read','pic','spell','gram']).filter(k=>SKILL[k]);
  let want=QP.get('skill')||'mix';if(want!=='mix'&&!allow.includes(want))want='mix';
- let rot=want==='mix'?L.shuffle(opt.mixOnly?allow.filter(k=>opt.mixOnly.includes(k)):allow):[want];if(!rot.length)rot=[allow[0]];
+ let rot=want==='mix'?L.shuffle(opt.mixOnly?allow.filter(k=>opt.mixOnly.includes(k)):allow):[want];
+ if(want==='mix'&&rot.length>2){const cf=E.CEFR||'pa1';const drop=cf==='pa1'?['gram','spell']:cf==='a2'?['listen']:[];const r2=rot.filter(k=>!drop.includes(k));if(r2.length>=2)rot=r2}if(!rot.length)rot=[allow[0]];
  const persist=!!opt.persist;if(persist&&want==='mix')rot=rot.filter(k=>k==='listen'||k==='read');if(!rot.length)rot=['listen'];
  const Q={skill:want,base,rot};let prev=null;
  Q.kindAt=i=>rot[i%rot.length];
@@ -142,7 +143,7 @@ const PRAISE=['Great!','Super!','Yes!','Well done!','Brilliant!','You got it!'];
 let rounds=0,done=0,clean=0,slip=false,G=null;
 /* v21 rules for every game: one heart lost per wrong answer, three hearts, points that are hard to earn (streaks, speed, harder levels, boss round), difficulty that climbs with skill */
 let hearts=3,score=0,missRun=0,roundIx=0,roundT0=0,hud=null,overRes=null,isOver=false,best=0;
-L.level=0;L.MAXLV=3;
+L.cefr=E.CEFR||'pa1';L.level=L.cefr==='pa1'?0:1;L.MAXLV=3;
 L.boss=()=>roundIx===rounds-1;
 L.score=()=>score;L.hearts=()=>hearts;L.addScore=(n,at)=>{if(isOver||!(n>0))return;score+=n;floatPts(at||[innerWidth/2,innerHeight*.3],'+'+n);drawHud(true)};
 const HEART='<svg viewBox="0 0 24 22"><path d="M12 21C5 15.5 1 12 1 7.2 1 3.8 3.6 1.3 6.8 1.3c2.1 0 3.9 1.1 5.2 2.9 1.3-1.8 3.1-2.9 5.2-2.9 3.2 0 5.8 2.5 5.8 5.9C23 12 19 15.5 12 21z"/></svg>';

@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Mê cung ăn chấm</title><link rel="stylesheet" href="../shared/lion.css?v=21b"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21b"></script><script src="../shared/engine.js?v=21b"></script><script src="../shared/lion.js?v=21b"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Mê cung ăn chấm</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
 /*@ {"title":"Mê cung ăn chấm","scene":"studio"} */
 const Q=L.quiz();let W=Q.W;
 const MAP=['#############','#.....#.....#','#.###.#.###.#','#...........#','#.#.##.##.#.#','#.#.......#.#','#.###.#.###.#','#.....#.....#','#############'];
@@ -71,7 +71,7 @@ L.game({title:'Mê cung ăn chấm',scene:'studio',rounds:6,tags:['v Từ vựng
   if(lv>=2&&ghosts.length<3){const [r,cc]=T([5,6]);const el=L.el('gh',GH('#f0442c'),mz);ghosts.push({el,x:cc,y:r,hx:cc,hy:r,d:[0,0]})}
   const nI=boss?5:[3,4,4,5][lv];const tq=again.length&&i%2===1?again.shift():null;
   const sp=L.shuffle(SPOTS.filter(([r,c])=>Math.abs(r-mr)+Math.abs(c-mc)>=4)).slice(0,nI);const q=Q.round(i,tq?{n:nI,t:tq}:{n:nI});W=q.pool;const ws=[q.t,...q.opts.filter(x=>x!==q.t)];const tw=ws[0];
-  items=sp.map(([r,c],k)=>{const el=L.el('it pic',L.art(ws[k]),mz);el.style.left=(c+.5)*100/CL+'%';el.style.top=(r+.5)*100/RW+'%';el.style.animationDelay=k*90+'ms,0s';return{r,c,w:ws[k],el}});
+  items=ws.filter(Boolean).slice(0,sp.length).map((w,k)=>{const [r,c]=sp[k];const el=L.el('it pic',L.art(w),mz);el.style.left=(c+.5)*100/CL+'%';el.style.top=(r+.5)*100/RW+'%';el.style.animationDelay=k*90+'ms,0s';return{r,c,w,el}});
   target=items[0];q.call('Find','wave');if(lv>=2){tTot=boss?16:[0,0,22,18][lv];tEnd=performance.now()+tTot*1000;clk=L.el('clk18','<span>Thời gian</span><b><i></i></b>',mz.parentNode)}
   await new Promise(res=>{cb=it=>{if(it===target){cb=null;it.used=true;it.el.classList.remove('goal');it.el.classList.add('got');if(failed){again.push(q.t);L.sfx('pop')}else L.hit(it.el);if(clk){clk.remove();clk=null}q.speak();target=null;setTimeout(res,900)}
    else if(!it.used){it.used=true;it.el.classList.add('say','miss');if(!it.w.txt)L.speak(it.w.word);if(!failed)fail();else L.sfx('pop')}}})}
