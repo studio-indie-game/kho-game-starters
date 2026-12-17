@@ -12,6 +12,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(#f6dcb
 #stage{position:fixed;inset:0;overflow:hidden}
 #world{position:absolute;left:0;top:0;width:1600px;height:1200px;transform-origin:0 0}
 .ly{position:absolute;inset:0;will-change:transform;pointer-events:none}
+/* v20e phones: no giant always-on layers, hide the house behind the park map, room change by a short fade */
+html.ph .ly{will-change:auto}html.ph body:has(#games.on) #world{visibility:hidden}
+.phx{position:absolute;inset:0;z-index:6;background:#cfe8f5 center/cover no-repeat;opacity:0;pointer-events:none}
 .sp{position:absolute;display:block;pointer-events:none;transform-origin:50% 100%}
 #mbox{position:absolute;left:579.83px;top:446px;width:440.34px;height:574px}
 #amb{position:absolute;left:0;top:0;width:1600px;height:1200px;transform-origin:0 0;pointer-events:none}
@@ -31,7 +34,7 @@ body.gaming>*:not(#gplay):not(#ldr){visibility:hidden!important}body.gaming *:no
 #glow{position:absolute;left:-330px;top:30px;width:800px;height:800px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,130,.85),rgba(255,190,100,.35) 45%,rgba(255,180,90,0));mix-blend-mode:screen;opacity:0;transition:opacity .5s;pointer-events:none}
 #glow2{position:absolute;left:-40px;top:250px;width:220px;height:200px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,240,190,.95),rgba(255,220,150,0));mix-blend-mode:screen;opacity:0;transition:opacity .4s;pointer-events:none}
 #rain{position:absolute;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .6s}
-#rain i{position:absolute;top:-20px;width:2px;height:18px;border-radius:2px;background:rgba(240,248,255,.8);animation:fall .7s linear infinite}
+#rain i{position:absolute;top:-20px;width:2px;height:18px;border-radius:2px;background:rgba(240,248,255,.8);animation:fall .7s linear infinite}#rain:not(.on) i{animation:none;display:none}
 @keyframes fall{to{transform:translate(-8px,380px)}}
 .chalk{position:absolute;color:#f5f3ea;text-shadow:0 0 2px rgba(255,255,255,.35);pointer-events:none;text-align:center}
 #wotd{font-size:17px;white-space:nowrap;font-weight:800;letter-spacing:.5px;opacity:.85}
@@ -1194,7 +1197,7 @@ window.__test={say:say,chirp:chirp,tone:tone,burst:burst,hop:hop,walk:walk,toSta
 (function(){
 "use strict";
 /* v20e phones: smaller room backgrounds and fewer rooms kept in memory, so iPhone browsers do not run out of memory */
-window.__PH=Math.min(screen.width||innerWidth,screen.height||innerHeight)<600;
+window.__PH=Math.min(screen.width||innerWidth,screen.height||innerHeight)<600;if(window.__PH)document.documentElement.classList.add('ph');
 var RM=window.ROOMS_META,T=window.__test,$=function(i){return document.getElementById(i)};
 var stage=$('stage');
 function D(e){var v=window.__view;return{x:(e.clientX-v.ox)/v.s,y:(e.clientY-v.oy)/v.s};}
@@ -1381,7 +1384,7 @@ function ambient(){var n=0;if(room==='living')n=weather==='night'?.6:(weather===
  fade($('glow'),room==='living'&&lampOn?(weather==='night'?1:.55):0);fade($('glow2'),room==='living'&&lampOn?1:0);fade($('glowb'),room==='bedroom'&&bedLight?.85:0);}
 /* ---------- living room: talk with the lion ---------- */
 function setLamp(on){lampOn=on;ambient();}
-function setWeather(w){weather=w;$('sky').src='img/living/sky_'+w+'.webp';$('rain').style.opacity=w==='rain'?1:0;if(w==='night')lampOn=true;ambient();}
+function setWeather(w){weather=w;$('sky').src='img/living/sky_'+w+'.webp';$('rain').style.opacity=w==='rain'?1:0;$('rain').classList.toggle('on',w==='rain');if(w==='night')lampOn=true;ambient();}
 var LINES={day:"It's sunny!",rain:"It's rainy!",night:'Good night!'};
 var ACT={living:{
  window:function(){var nx={day:'rain',rain:'night',night:'day'}[weather];setWeather(nx);learnWord('living:window',LINES[nx].replace('!',''),{day:'trời nắng',rain:'trời mưa',night:'buổi tối'}[nx],365,120,LINES[nx]);
@@ -1904,10 +1907,19 @@ function walk(dir,dur,steps){var mb=$('mbox'),L=dir*Math.min(80,36+16*steps);
  mb.animate([{transform:'none'},{transform:'translateX('+(L*.6)+'px)',offset:.25},{transform:'translateX('+L+'px)',offset:.55},{transform:'translateX('+(L*.35)+'px)',offset:.85},{transform:'none'}],{duration:dur,easing:'ease-in-out'});
  if(T.walk)T.walk(dir,dur/1000);else for(var k=0;k<steps;k++)(function(k){setTimeout(function(){T.hop(30,.3);},k*dur/steps);})(k);
  T.st.tgt={x:dir*.9,y:-.1};T.st.lastPtr=T.P.t+dur/1000;}
+/* v20e phones: sliding five 1600px rooms across a 3x screen made huge layers and crashed iPhone Safari; phones dip through a screen-sized cover instead */
+function arrive(to){ambient();busy=false;if(to==='bathroom'&&washP>0)rebuildFoam();updPoint();updTabs();T.setExpr(to==='kitchen'?'happy':to==='bedroom'?'think':'wave',true);T.st.exprUntil=T.P.t+2;talk(hello(to));}
+function phSwap(from,to){var c=document.createElement('div');c.className='phx';c.style.backgroundImage='url(img/'+to+'/amb.webp)';$('stage').appendChild(c);
+ var a1=c.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-in',fill:'forwards'});
+ a1.onfinish=function(){var bk=$('s_'+to+'_back'),t0=Date.now();
+  (function wait(){if(bk&&!(bk.complete&&bk.naturalWidth)&&Date.now()-t0<1500){setTimeout(wait,60);return;}
+   window.__ambRoom(spr('back',to).src||('img/'+to+'/back.webp'));show(to);fade($('night'),0);
+   var a2=c.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-out',fill:'forwards'});a2.onfinish=function(){c.remove();arrive(to);};})();};}
 function go2(i,dir,instant){var to=ORDER[i],from=room;if(to===from||busy)return;load(to);lastAct=Date.now();setTimeout(function(){near(to).forEach(load);},1200);
  if(from==='bedroom'&&sleeping)wake(true,true);if(from==='living')endChat();if(from==='bathroom'){FO=[];PRT=[];if(SHW)endShower(true);ptEl.remove();}if(from==='kitchen'&&fridgeOpen)setFridge(false);
  card.classList.remove('on');room=to;keepR=from;clearTimeout(window.__trimT);window.__trimT=setTimeout(trimRooms,1800);window.__light&&__light(to);if(window.__view.pmin<window.__view.pmax)window.__pan(window.__view.c,500);ptEl.remove();
  if(instant){window.__ambRoom(spr('back',to).src||('img/'+to+'/back.webp'));show(to);ambient();if(to==='bathroom'&&washP>0)rebuildFoam();updPoint();return;}
+ if(window.__PH){busy=true;phSwap(from,to);history.replaceState&&history.replaceState(null,'','#'+to);return;}
  busy=true;var fi=ORDER.indexOf(from),n=Math.abs(i-fi);dir=i>fi?1:-1;
  var dur=n===1?820:Math.min(1500,820+240*(n-1)),ease='cubic-bezier(.6,0,.3,1)',END=-dir*n*RW;
  var parts=[[$('rb_'+from),0],[$('rf_'+from),0],[$('rb_'+to),dir*n*RW],[$('rf_'+to),dir*n*RW]],tmp=[],lb=$('lyBack');
