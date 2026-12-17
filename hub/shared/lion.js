@@ -144,7 +144,7 @@ let rounds=0,done=0,clean=0,slip=false,G=null;
 let hearts=3,score=0,missRun=0,roundIx=0,roundT0=0,hud=null,overRes=null,isOver=false,best=0;
 L.level=0;L.MAXLV=3;
 L.boss=()=>roundIx===rounds-1;
-L.score=()=>score;L.hearts=()=>hearts;
+L.score=()=>score;L.hearts=()=>hearts;L.addScore=(n,at)=>{if(isOver||!(n>0))return;score+=n;floatPts(at||[innerWidth/2,innerHeight*.3],'+'+n);drawHud(true)};
 const HEART='<svg viewBox="0 0 24 22"><path d="M12 21C5 15.5 1 12 1 7.2 1 3.8 3.6 1.3 6.8 1.3c2.1 0 3.9 1.1 5.2 2.9 1.3-1.8 3.1-2.9 5.2-2.9 3.2 0 5.8 2.5 5.8 5.9C23 12 19 15.5 12 21z"/></svg>';
 function mult(){return streak>=8?4:streak>=5?3:streak>=3?2:1}
 function drawHud(pop){if(!hud)return;hud.querySelector('.hs').innerHTML=[0,1,2].map(i=>'<i class="'+(i<hearts?'on':'')+'">'+HEART+'</i>').join('');hud.querySelector('.pt').textContent=score;const m=mult();const mx=hud.querySelector('.mx');mx.textContent=m>1?'×'+m:'';mx.classList.toggle('off',m<2);if(pop&&!RM19)hud.querySelector('.pt').animate([{scale:'1'},{scale:'1.35'},{scale:'1'}],{duration:360,easing:'cubic-bezier(.3,1.6,.5,1)'})}

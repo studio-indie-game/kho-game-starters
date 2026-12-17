@@ -21,7 +21,7 @@ const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 const KART=(c,d,me)=>`<svg viewBox="0 0 100 62"><rect x="1" y="30" width="19" height="30" rx="7" fill="#2a2f7a"/><rect x="80" y="30" width="19" height="30" rx="7" fill="#2a2f7a"/><rect x="22" y="8" width="5" height="18" fill="${d}"/><rect x="73" y="8" width="5" height="18" fill="${d}"/><rect x="8" y="4" width="84" height="9" rx="4.5" fill="${d}"/><rect x="12" y="22" width="76" height="32" rx="13" fill="${c}"/><rect x="12" y="40" width="76" height="14" rx="7" fill="${d}"/><circle cx="50" cy="35" r="8.5" fill="#fffaf2"/>${me?'<path d="M45.5 35.5l3 3 6-6.5" stroke="#ff7a1f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':''}<circle cx="34" cy="56" r="3" fill="#2a2f7a"/><circle cx="66" cy="56" r="3" fill="#2a2f7a"/></svg>`;
 const HELM=c=>`<svg viewBox="0 0 100 62" style="position:absolute;left:0;bottom:62%;z-index:0"><circle cx="50" cy="40" r="22" fill="${c}"/><rect x="34" y="34" width="32" height="10" rx="5" fill="#2a2f7a" opacity=".85"/></svg>`;
-let A,cv,cx,Wd=0,Hd=0,hy=0,dist=0,v=0,vT=3,lane=0,lx=0,kart,signs=[],rivals=[],rankEl,hint,cb=null,boostT=0,slowT=0,last=0,finish=null;
+const again=[];let run=0;let A,cv,cx,Wd=0,Hd=0,hy=0,dist=0,v=0,vT=3,lane=0,lx=0,kart,signs=[],rivals=[],rankEl,hint,cb=null,boostT=0,slowT=0,last=0,finish=null;
 const S=z=>1/(1+z*.55);
 const Y=z=>hy+(Hd*1.02-hy)*S(z);
 const RW=z=>S(z)*Wd*.47;
@@ -47,15 +47,15 @@ function tick(t){const dt=Math.min(.05,(t-(last||t))/1000);last=t;
  for(const s of signs){s.z-=v*dt;const sz=S(s.z)*Math.min(Wd*.2,Hd*.26);s.el.style.width=sz+'px';s.el.style.transform=`translate(${LX(s.l,s.z)-sz/2}px,${Y(s.z)-sz*1.35}px)`;s.el.style.zIndex=Math.round(100-s.z*5);
   if(!s.done&&s.z<=.55){s.done=true;s.cb&&s.cb()}}
  signs=signs.filter(s=>{if(s.z<-1.4){s.el.remove();return false}return true});
- const vr=vT*1.02;for(const r of rivals){r.z+=(vr-v)*dt*.9;const vis=r.z>-1.3&&r.z<14;r.el.style.display=vis?'':'none';if(vis){const k=Math.min(Wd*.2,Hd*.3)*S(r.z)/S(.12);r.el.style.width=k+'px';r.el.style.transform=`translate(${LX(r.l,r.z)-k/2}px,${Y(r.z)-k*.62}px)`;r.el.style.zIndex=Math.round(100-r.z*5)}}
+ const vr=vT*(1.02+.03*L.level);for(const r of rivals){r.z+=(vr-v)*dt*.9;const vis=r.z>-1.3&&r.z<14;r.el.style.display=vis?'':'none';if(vis){const k=Math.min(Wd*.2,Hd*.3)*S(r.z)/S(.12);r.el.style.width=k+'px';r.el.style.transform=`translate(${LX(r.l,r.z)-k/2}px,${Y(r.z)-k*.62}px)`;r.el.style.zIndex=Math.round(100-r.z*5)}}
  if(finish)finish.z-=v*dt;
  const k=Math.min(Wd*.2,Hd*.3),kxp=LX(lx,.12)-k/2,bob=Math.sin(t/170)*(v>.5?1:0);kart.style.transform=`translate(${kxp}px,${Hd-k*.62-L.vmin()*1.6+bob}px) rotate(${(lane-lx)*-10}deg)`;kart.classList.toggle('boost',boostT>0);
  const rk=1+rivals.filter(r=>r.z>.12).length;if(rankEl._r!==rk){rankEl._r=rk;rankEl.innerHTML='Hạng <b>'+rk+'</b>/4'}
  draw();requestAnimationFrame(tick)}
 function steer(d){const n=Math.max(-1,Math.min(1,lane+d));if(n!==lane){lane=n;L.sfx('tap')}if(hint){hint.remove();hint=null}}
-function spawn(t){const others=L.pickN(W,2,[t]);const ws=L.shuffle([t,...others]);const out=[];ws.forEach((w,i)=>{const el=L.el('obj sign','<div class="pic">'+L.art(w)+'</div><i></i>',A);el._ok=w===t;el._l=i-1;el.style.setProperty('--s','100%');const s={el,l:i-1,z:12.5,w};signs.push(s);out.push(s)});return out}
+function spawn(t){const sim=(L.level>=1||L.boss())?W.filter(x=>x!==t&&x.cat&&x.cat===t.cat):[];const others=sim.length>=2?L.pickN(sim,2):sim.length?[sim[0],...L.pickN(W,1,[t,sim[0]])]:L.pickN(W,2,[t]);const ws=L.shuffle([t,...others]);const out=[];ws.forEach((w,i)=>{const el=L.el('obj sign','<div class="pic">'+L.art(w)+'</div><i></i>',A);el._ok=w===t;el._l=i-1;el.style.setProperty('--s','100%');const s={el,l:i-1,z:12.5,w};signs.push(s);out.push(s)});return out}
 L.game({title:'Đua xe sư tử',scene:'sky',rounds:8,gap:200,tags:['v Từ vựng','v Nghe'],
- how:'Lái xe vào làn có biển đúng để tăng tốc vượt các xe khác. Vuốt hoặc chạm sang trái, sang phải, hay chạm thẳng vào biển hình.',
+ how:'Lái xe vào làn có biển đúng để tăng tốc vượt các xe khác. Vuốt hoặc chạm sang trái, sang phải, hay chạm thẳng vào biển hình. Sai làn thì xe trượt, mất 1 tim và bị bỏ lại. Đúng liên tiếp thì nitro mạnh dần. Lên cấp xe chạy nhanh hơn và biển dễ nhầm hơn.',
  setup(){const p=L.el('play');A=L.el('track','',p);cv=document.createElement('canvas');A.appendChild(cv);cx=cv.getContext('2d');dims();addEventListener('resize',dims);
   kart=L.el('obj kart','<img src="../img/lion/happy.webp" alt="">'+KART('#ff7a1f','#d4471a',1),A);kart.style.zIndex=120;
   [['#21bcc0','#14898d','#ffc531'],['#9b7bff','#6a49de','#fffaf2'],['#f0442c','#b8301d','#21bcc0']].forEach((c,i)=>{const el=L.el('obj kart',HELM(c[2])+KART(c[0],c[1]),A);rivals.push({el,l:[-1,1,0][i],z:2.2+i*2.1})});
@@ -67,11 +67,14 @@ L.game({title:'Đua xe sư tử',scene:'sky',rounds:8,gap:200,tags:['v Từ vự
   addEventListener('pointerup',()=>{sx=null});
   addEventListener('keydown',e=>{if(e.key==='ArrowLeft')steer(-1);if(e.key==='ArrowRight')steer(1)});
   requestAnimationFrame(tick)},
- async round(i){vT=i<2?2.5:i<5?3:3.4;const q=Q.round(i);W=q.pool;const t=q.t;await L.wait(i?300:900);const ss=spawn(t);window._signs=ss;
-  q.call('Drive to','wave');const rep=setTimeout(()=>q.remind(),2400);
+ async round(i){const lv=L.level,boss=L.boss();vT=[2.5,3,3.5,4][lv]*(boss?1.1:1);
+  const t0=again.length&&i%2===1?again.shift():null;const q=t0?Q.round(i,{t:t0}):Q.round(i);W=q.pool;const t=q.t;await L.wait(i?300:900);const ss=spawn(t);window._signs=ss;
+  const good0=ss.find(s=>s.el._ok);window.__a=()=>good0.el;/* test hook */
+  q.call(boss?'Last lap! Drive to':'Drive to','wave');const rep=setTimeout(()=>q.remind(),2400);
   await new Promise(res=>{ss[0].cb=res});clearTimeout(rep);
   const good=ss.find(s=>s.el._ok);ss.forEach(s=>s.el.classList.add(s===good?'ok':'no'));
-  if(good.l===lane){L.hit(good.el);boostT=1.4;L.sfx('whoosh')}else{L.miss();slowT=.7}
+  if(good.l===lane){run++;L.hit(good.el);boostT=1.1+.35*Math.min(run,4);L.sfx('whoosh');if(run>=3)L.flash('Nitro ×'+Math.min(run,4)+'!')}
+  else{run=0;L.miss(kart);slowT=.8+.35*lv;kart.animate([{rotate:'0deg'},{rotate:'340deg'},{rotate:'360deg'}],{duration:700,easing:'ease-out'});if(!again.includes(t))again.push(t);L.flash('Sai làn, xe bị trượt!')}
   q.speak();
   if(i===7){finish={z:5};await L.wait(Math.max(600,(5/(vT*1.6))*1000));L.say('You finished! Rank '+(1+rivals.filter(r=>r.z>.12).length)+'!','cheer',{show:'Về đích!'})}
   await L.wait(700)},
