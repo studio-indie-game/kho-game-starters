@@ -1,6 +1,7 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bay qua cổng</title><link rel="stylesheet" href="../shared/lion.css?v=21b"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21b"></script><script src="../shared/engine.js?v=21b"></script><script src="../shared/lion.js?v=21b"></script><script>(function(){const E=window.E;
 /*@ {"title":"Bay qua cổng","scene":"sky"} */
-const Q=L.quiz();let W=Q.W;
+const Q=L.quiz();let W=Q.W;const again=[];/* v21: wrong gate costs a heart; from level 1 a crash into a pillar does too. Faster with level; level 2+ shows words instead of pictures. */
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.gate .pic .wd{font-weight:900;color:#2a2f7a;font-size:calc(var(--gw)*.2);text-align:center;line-height:1.05;padding:0 4%}'}));
 const css=`
 .host{display:none}.bub{left:2vmin;bottom:3vmin}
 .sky2{position:absolute;inset:0;overflow:hidden;touch-action:none}
@@ -23,29 +24,30 @@ let A,fl,Hs=0,Ws=0,y=0,vy=0,x=0,run=false,gates=[],cb=null,tapHint;
 const GAP=[.08,.36],GAP2=[.56,.84];
 function dims(){Ws=A.clientWidth;Hs=A.clientHeight;A.style.setProperty('--f',Math.min(L.vmin()*15,Hs*.16)+'px');A.style.setProperty('--gw',Math.min(L.vmin()*22,Ws*.2)+'px')}
 function flap(){if(!run)return;vy=-L.vmin()*.95;L.sfx('pop');if(tapHint){tapHint.remove();tapHint=null}}
-function mkGate(t){const g=L.el('gate','',A);const wrong=L.pick(W.filter(w=>w!==t))||t;const up=Math.random()<.5;const top=up?t:wrong,bot=up?wrong:t;
- g.innerHTML=`<div class="pil t" style="height:${GAP[0]*100+2}%"></div><div class="hole" style="top:${GAP[0]*100}%;height:${(GAP[1]-GAP[0])*100}%"><div class="pic">${L.art(top)}</div></div><div class="pil" style="top:${GAP[1]*100}%;height:${(GAP2[0]-GAP[1])*100}%"></div><div class="hole" style="top:${GAP2[0]*100}%;height:${(GAP2[1]-GAP2[0])*100}%"><div class="pic">${L.art(bot)}</div></div><div class="pil b" style="height:${(1-GAP2[1])*100+2}%"></div>`;
+function mkGate(t){const g=L.el('gate','',A);const sim=W.filter(w=>w!==t&&w.cat&&w.cat===t.cat);const wrong=L.pick(L.level>=1&&sim.length?sim:W.filter(w=>w!==t))||t;const up=Math.random()<.5;const top=up?t:wrong,bot=up?wrong:t;const rd=L.level>=2||L.boss();const face=w=>rd?'<b class="wd">'+w.word+'</b>':L.art(w);
+ g.innerHTML=`<div class="pil t" style="height:${GAP[0]*100+2}%"></div><div class="hole" style="top:${GAP[0]*100}%;height:${(GAP[1]-GAP[0])*100}%"><div class="pic">${face(top)}</div></div><div class="pil" style="top:${GAP[1]*100}%;height:${(GAP2[0]-GAP[1])*100}%"></div><div class="hole" style="top:${GAP2[0]*100}%;height:${(GAP2[1]-GAP2[0])*100}%"><div class="pic">${face(bot)}</div></div><div class="pil b" style="height:${(1-GAP2[1])*100+2}%"></div>`;
  const o={g,gx:Ws+20,okTop:up,t,passed:false};gates.push(o);return o}
 let tl=0;
 function tick(t){if(!run){tl=0;return}const f=t&&tl?Math.min(2.5,(t-tl)/16.667):1;if(t)tl=t;const fw=Math.min(L.vmin()*15,Hs*.16),fh=fw*1.27,gw=Math.min(L.vmin()*22,Ws*.2);
  vy+=L.vmin()*.04*f;vy=Math.min(vy,L.vmin()*1.1);y+=vy*f;if(y<fh*.3){y=fh*.3;vy=0}if(y>Hs-fh){y=Hs-fh;vy=0}
- const sp=Ws/420;
+ const sp=Ws/420*(L.boss()?1.7:[1,1.2,1.4,1.6][L.level]);
+ if(window.__auto){const o=gates.find(g=>!g.passed);if(o){const c=(o.okTop?(GAP[0]+GAP[1])/2:(GAP2[0]+GAP2[1])/2)*Hs;if(y+fh*.55>c&&vy>=-.1)flap()}}
  for(const o of gates){o.gx-=sp*f;o.g.style.transform=`translateX(${o.gx}px)`;
   const fx0=x+fw*.2,fx1=x+fw*.8,fy0=y+fh*.12,fy1=y+fh*.9;const px0=o.gx+gw*.12,px1=o.gx+gw*.88;
   if(fx1>px0&&fx0<px1){const segs=[[-1e9,GAP[0]*Hs],[GAP[1]*Hs,GAP2[0]*Hs],[GAP2[1]*Hs,1e9]];
-   for(const[a,b]of segs){if(fy1>a&&fy0<b){/* bump a pillar: push back gently */const mid=(a+b)/2;if(mid<fy0){y+=L.vmin()*.6;vy=Math.abs(vy)*.3}else{y-=L.vmin()*.6;vy=-Math.abs(vy)*.3}if(!o.bonk){o.bonk=1;L.sfx('boing')}}}}
-  if(!o.passed&&fx0>px1){o.passed=true;const mid=y+fh/2;const inTop=mid<(GAP[1]+GAP2[0])/2*Hs;const ok=inTop===o.okTop;cb&&cb(o,ok)}}
+   for(const[a,b]of segs){if(fy1>a&&fy0<b){/* bump a pillar: push back gently */const mid=(a+b)/2;if(mid<fy0){y+=L.vmin()*.6;vy=Math.abs(vy)*.3}else{y-=L.vmin()*.6;vy=-Math.abs(vy)*.3}if(!o.bonk){o.bonk=1;L.sfx('boing');if(L.level>=1||L.boss()){o.crash=true;L.flash('Va vào cột!')}}}}}
+  if(!o.passed&&fx0>px1){o.passed=true;const mid=y+fh/2;const inTop=mid<(GAP[1]+GAP2[0])/2*Hs;const ok=inTop===o.okTop&&!o.crash;cb&&cb(o,ok)}}
  gates=gates.filter(o=>{if(o.gx<-gw-20){o.g.remove();return false}return true});
  fl.style.transform=`translate(${x}px,${y}px) rotate(${Math.max(-14,Math.min(18,vy*3))}deg)`;requestAnimationFrame(tick)}
 L.game({title:'Bay qua cổng',scene:'sky',rounds:8,gap:0,tags:['v Từ vựng','v Nghe'],
- how:'Chạm vào màn hình để sư tử bay lên rồi bay qua cổng đúng. Va vào cột cũng không sao đâu!',
+ how:'Chạm vào màn hình để sư tử bay lên rồi bay qua cổng đúng. Bay qua cổng sai là mất 1 tim. Từ cấp 2 trở đi, va vào cột cũng mất tim. Lên cấp bay nhanh hơn, và cổng ghi chữ thay cho hình.',
  setup(){const p=L.el('play');A=L.el('sky2','',p);fl=L.el('flyer','<div class="bal"></div><img src="../img/lion/happy.webp" alt="">',A);dims();addEventListener('resize',dims);x=Ws*.12;y=Hs*.4;
   A.addEventListener('pointerdown',e=>{e.preventDefault();flap()});addEventListener('keydown',e=>{if(e.code==='Space')flap()});
   tapHint=L.el('tap','Chạm để bay lên',A);run=true;tick()},
- async round(i){const q=Q.round(i,{n:2});W=q.pool;const t=q.t;await L.wait(i?600:1200);const o=mkGate(t);window._gate=o;window._fl=()=>({y,Hs,fh:Math.min(L.vmin()*15,Hs*.16)*1.27});q.call('Fly through','wave');
+ async round(i){const tq=again.length&&i%2===1?again.shift():null;const q=Q.round(i,tq?{n:2,t:tq}:{n:2});window.__a=()=>{window.__auto=1;return null};/* test hook */W=q.pool;const t=q.t;await L.wait(i?600:1200);const o=mkGate(t);window._gate=o;window._fl=()=>({y,Hs,fh:Math.min(L.vmin()*15,Hs*.16)*1.27});q.call('Fly through','wave');
   const rep=setTimeout(()=>q.remind(),2600);
   return new Promise(res=>{cb=(g,ok)=>{if(g!==o)return;clearTimeout(rep);const h=g.g.querySelectorAll('.hole')[g.okTop?0:1];h.classList.add('ok');
-   if(ok){L.hit(h);q.speak()}else{L.miss();q.speak()}res()}})}
+   if(ok){L.hit(h);q.speak()}else{L.miss(fl);if(!again.includes(t))again.push(t);L.say(t.word,'think',{show:'Cổng đúng là: '+t.word,voice:t.word})}res()}})}
 });
 
 })();</script></body></html>

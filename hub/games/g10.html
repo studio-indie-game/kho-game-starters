@@ -20,30 +20,32 @@ const css=`
 .leg{display:flex;gap:2vmin;font-weight:800;color:#fff;font-size:min(2.8vmin,16px)}.leg i{display:inline-block;width:1.2em;height:1.2em;border-radius:5px;vertical-align:-.2em;margin-right:.3em}
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
-let P,tries=[];
+let P,tries=[];const again=[];/* v21: a few guesses only (5 at level 0, 3 at level 3 and the boss). Running out costs a heart, shows the word and brings it back later. More decoy letters as the level rises. */
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.left10{font-weight:900;color:#2a2f7a;background:#fffaf2;border-radius:999px;padding:.2em .9em;font-size:min(3.4vmin,19px);box-shadow:0 .5vmin 0 rgba(42,47,122,.15);align-self:center}.left10 b{color:#ff6a13}'}));
 function score(g,w){const r=Array(w.length).fill('x'),rest={};[...w].forEach((c,i)=>{if(g[i]===c)r[i]='g';else rest[c]=(rest[c]||0)+1});[...g].forEach((c,i)=>{if(r[i]!=='g'&&rest[c]){r[i]='y';rest[c]--}});return r}
 L.game({title:'Đoán chữ',scene:'studio',rounds:6,tags:['v Từ vựng','v Đánh vần'],
- how:'Nhìn hình, gõ từ tiếng Anh rồi bấm OK. Ô xanh lá: đúng chữ đúng chỗ. Ô vàng: có chữ đó nhưng sai chỗ. Cứ thử đến khi ra từ nhé!',
+ how:'Nhìn hình, gõ từ tiếng Anh rồi bấm OK. Ô xanh lá: đúng chữ đúng chỗ. Ô vàng: có chữ đó nhưng sai chỗ. Mỗi từ chỉ có vài lượt đoán, hết lượt là mất 1 tim. Đoán ra trong 1 hoặc 2 lượt mới được điểm đầy đủ.',
  stars:()=>{const a=tries.reduce((s,x)=>s+x,0)/tries.length;return a<=1.6?3:a<=2.6?2:1},
  endText:()=>'Trung bình bạn đoán '+(tries.reduce((s,x)=>s+x,0)/tries.length).toFixed(1)+' lần mỗi từ.',
  setup(){P=L.el('play')},
- async round(i){const o=order[i%order.length],w=o.word.toLowerCase(),n=w.length;
+ async round(i){const lv=L.level,boss=L.boss();const o=again.length&&i%2===1?again.shift():order[i%order.length],w=o.word.toLowerCase(),n=w.length;const MAX=boss?3:[5,4,4,3][lv];
   const wr=L.el('wrap','',P);wr._w=w;L.el('pic pop',L.art(o),wr);const rows=L.el('rows','',wr);
   const s=Math.min(L.vmin()*9,(P.clientWidth*.9)/n-L.vmin());rows.style.setProperty('--s',s+'px');
   const kb=L.el('kb','',wr);L.el('leg','<span><i style="background:#5cc84a"></i>đúng chỗ</span><span><i style="background:#ffc531"></i>sai chỗ</span><span><i style="background:#6a5aa8"></i>không có</span>',wr);
-  const letters=L.shuffle([...new Set([...w,...L.shuffle('abcdefghiklmnoprstuy'.split('').filter(c=>!w.includes(c))).slice(0,Math.max(2,9-new Set(w).size))])]);
-  L.say('What is it?','think',{show:'Từ này có '+n+' chữ cái',voice:'What is it?'});
+  const letters=L.shuffle([...new Set([...w,...L.shuffle('abcdefghiklmnoprstuy'.split('').filter(c=>!w.includes(c))).slice(0,Math.max(2+lv,9+lv*2-new Set(w).size))])]);
+  L.say('What is it?','think',{show:'Từ này có '+n+' chữ cái',voice:'What is it?'});const lf=L.el('left10','',wr);wr.insertBefore(lf,kb);const upd=k=>lf.innerHTML='Còn <b>'+k+'</b> lượt đoán';upd(MAX);
   return new Promise(res=>{let cur=[],row,cells,n_try=0,keys={};
    const newRow=()=>{row=L.el('rowx','',rows);cells=[...w].map(()=>L.el('cell','',row));if(rows.children.length>4)rows.firstChild.remove();cur=[]};newRow();
    const show=()=>cells.forEach((c,k)=>{c.textContent=cur[k]||'';c.classList.toggle('f',!!cur[k])});
    letters.forEach(c=>{const k=L.el('k',c,kb);keys[c]=k;L.tap(k,()=>{if(cur.length<n){cur.push(c);show();L.sfx('tap');L.speak(c)}})});
    const del=L.el('k del','⌫',kb);L.tap(del,()=>{cur.pop();show();L.sfx('tap')});
-   const ent=L.el('k ent','OK',kb);L.tap(ent,async()=>{if(cur.length<n){row.classList.remove('shake');void row.offsetWidth;row.classList.add('shake');return}
+   const ent=L.el('k ent','OK',kb);window.__a=()=>cur.length<n?keys[w[cur.length]]:ent;/* test hook */L.tap(ent,async()=>{if(cur.length<n){row.classList.remove('shake');void row.offsetWidth;row.classList.add('shake');return}
     L.lock(true);n_try++;const g=cur.join(''),sc=score(g,w);
     for(let k=0;k<n;k++){cells[k].classList.add('flip');await L.wait(160);cells[k].classList.add(sc[k]);L.sfx('tap');const kk=keys[g[k]];if(kk&&!kk.classList.contains('g'))kk.className='k '+(sc[k]==='g'?'g':(kk.classList.contains('y')?'y':sc[k]))}
     await L.wait(250);
     if(g===w){tries.push(n_try);if(n_try>2)L.slip();L.hit(row);L.speak(o.word);await L.wait(1300);wr.remove();L.lock(false);res()}
-    else{L.lion('think',1400);if(n_try===3){L.say(o.word,'wave',{show:'Gợi ý: '+w[0].toUpperCase()+'…',voice:o.word+'. '+[...w].join(' ')})}newRow();L.lock(false)}})})}
+    else if(n_try>=MAX){tries.push(MAX+1);L.miss(row);if(!again.includes(o))again.push(o);L.say(o.word,'think',{show:'Từ đúng là: '+o.word,voice:o.word+'. '+[...w].join(', ')});await L.wait(2200);wr.remove();L.lock(false);res()}
+    else{upd(MAX-n_try);L.lion('think',1400);if(n_try===3&&lv<2){L.say(o.word,'wave',{show:'Gợi ý: '+w[0].toUpperCase()+'…',voice:o.word+'. '+[...w].join(' ')})}newRow();L.lock(false)}})})}
 });
 
 })();</script></body></html>
