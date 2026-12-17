@@ -13,6 +13,7 @@ const css=`
 .bank{display:flex;flex-wrap:wrap;gap:1.6vmin;justify-content:center;max-width:96%}
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`.line{background:linear-gradient(180deg,rgba(255,250,240,.92),rgba(255,244,226,.92));border:.35vmin solid #fff;box-shadow:0 .7vmin 0 rgba(42,47,122,.14),0 1.4vmin 2vmin rgba(42,47,122,.14)}.chip2{background:linear-gradient(180deg,#fff,#fff4e2);border:.3vmin solid #fff;box-shadow:0 .7vmin 0 #e2cfae,0 1.2vmin 1.6vmin rgba(42,47,122,.18)}.chip2.slot{background:rgba(42,47,122,.05);border:.3vmin dashed rgba(42,47,122,.22);box-shadow:none}.chip2.set{background:linear-gradient(180deg,#ffd75e,#ffc531);box-shadow:0 .7vmin 0 #e59a00}.line.done .chip2{background:linear-gradient(180deg,#7ad866,#4fbb3c);box-shadow:0 .7vmin 0 #3a9a2c}`}));
 let P;
 function toks(s){let t=s.split(/\s+/);if(t.length>7){const q=s.indexOf('? ');if(q>0)t=s.slice(0,q+1).split(/\s+/)}return t}
 L.game({title:'Xếp câu',scene:'sky',rounds:6,tags:['g Ngữ pháp','v Câu'],

@@ -18,6 +18,7 @@ const css=`
 .tap{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:900;color:#fff;font-size:min(4.4vmin,26px);background:rgba(42,47,122,.55);padding:.4em 1em;border-radius:999px;pointer-events:none;white-space:nowrap}
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`.pil{background:linear-gradient(90deg,#2f9e4d,#58d27a 28%,#3dbb60 55%,#22813c);border:.45vmin solid #1b6a31;border-radius:1vmin;box-shadow:none}.pil::before,.pil::after{content:"";position:absolute;left:-13%;right:-13%;height:min(5vmin,40%);background:inherit;border:inherit;border-radius:1.2vmin}.pil::before{top:-.5vmin}.pil::after{bottom:-.5vmin}.pil.t::before{display:none}.pil.b::after{display:none}.hole .pic{box-shadow:0 0 0 .9vmin #fff,0 1.2vmin 2vmin rgba(42,47,122,.22)}.flyer .bal{background:radial-gradient(circle at 35% 30%,#ff8a74,#f0442c 60%,#c8301d)}`}));
 let A,fl,Hs=0,Ws=0,y=0,vy=0,x=0,run=false,gates=[],cb=null,tapHint;
 const GAP=[.08,.36],GAP2=[.56,.84];
 function dims(){Ws=A.clientWidth;Hs=A.clientHeight;A.style.setProperty('--f',Math.min(L.vmin()*15,Hs*.16)+'px');A.style.setProperty('--gw',Math.min(L.vmin()*22,Ws*.2)+'px')}

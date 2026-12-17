@@ -17,6 +17,7 @@ const css=`
 .cd.done{animation:popin .4s}
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`.cd .b{background:radial-gradient(rgba(255,255,255,.2) 16%,transparent 18%) 0 0/24% 24%,linear-gradient(155deg,#ffa54d,#ff7a1f 55%,#f0601a);border:.45vmin solid #fff;box-shadow:0 .8vmin 0 #d4471a,0 1.6vmin 2vmin rgba(42,47,122,.22)}.cd .b::before{content:"";grid-area:1/1;width:64%;height:64%;border-radius:50%;background:rgba(255,255,255,.22)}.cd .b::after{grid-area:1/1;width:46%;height:46%;border-radius:0;background:linear-gradient(180deg,#ffe27a,#ffc531);box-shadow:none;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}.cd .f{background:linear-gradient(180deg,#fff,#fff6e6);border:.45vmin solid #fff;box-shadow:0 .8vmin 0 #e8d9bf,0 1.6vmin 2vmin rgba(42,47,122,.18)}.cd.done .f{background:linear-gradient(180deg,#eefbe6,#d6f3c6);box-shadow:0 .8vmin 0 #9fd88a,0 0 2.4vmin rgba(92,200,74,.55)}`}));
 let P,flips=0,best=0;
 L.game({title:'Lật thẻ',scene:'garden',rounds:3,gap:700,tags:['v Từ vựng','v Ghi nhớ'],
  how:'Lật hai thẻ một lượt. Tìm cặp hình và chữ giống nhau. Sư tử sẽ đọc từ khi bạn ghép đúng.',

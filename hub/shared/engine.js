@@ -88,7 +88,7 @@ const hsh=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;retu
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const slug=w=>String(w).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'w';
 /* a picture card for words that have no drawing yet: lit paper tile with the word */
-function cardArt(w){const [a,b]=PALC[hsh(w)%PALC.length];const t=String(w);const n=t.length;const fs=n<=4?30:n<=6?24:n<=8?19:15;const fit=n>9?` textLength="76" lengthAdjust="spacingAndGlyphs"`:'';
+function cardArt(w){const [a,b]=PALC[hsh(w)%PALC.length];const t=String(w);const n=t.length;const fs=n<=3?36:n<=4?33:n<=5?29:n<=6?26:n<=8?22:18;const fit=n*fs*.56>76?` textLength="76" lengthAdjust="spacingAndGlyphs"`:'';
  return `<rect x="8" y="12" width="84" height="76" rx="18" fill="${a}" ${st(4)}/><path d="M14 30q0-12 14-12h44" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/><circle cx="78" cy="76" r="5" fill="${b}" opacity=".5"/><circle cx="22" cy="78" r="3.5" fill="${b}" opacity=".45"/><text x="50" y="${58+fs*.12}" text-anchor="middle" font-family="'Patrick Hand','Baloo 2',cursive" font-weight="400" font-size="${fs}" fill="${OL}"${fit}>${esc(t)}</text>`}
 const LBL={};
 function regWord(o){if(o.art){const k='x_'+slug(o.word);ART[k]=o.art;LBL[k]=o.word;o.k=k;o.drawn=true;return o}
