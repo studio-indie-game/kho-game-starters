@@ -7,9 +7,9 @@ const RULES=[
  [/\bI've got\b/,()=>'I has got'],[/\bI like\b/,()=>'I likes'],[/\bDo you\b/,()=>'Does you'],[/\bYes, I do\b/,()=>'Yes, I does'],[/^Is it\b/,()=>'Are it'],[/^Is this\b/,()=>'Are this'],
  [/\bWho's\b/,()=>'Who'],[/\bHe's\b/,()=>'He are'],[/\bShe's\b/,()=>'She are'],[/\b(a|an) (\w)/,(m,a,c)=>(a==='a'?'an ':'a ')+c],[/\bis\b/,()=>'are'],[/\bam\b/,()=>'is']
 ];
-function wrongs(s,o){const out=new Set();for(const[re,f]of L.shuffle(RULES)){if(re.test(s)){const t=s.replace(re,f);if(t!==s)out.add(t)}if(out.size>=2)break}
- if(out.size<2){const other=L.pick(W.filter(x=>x!==o));if(other)out.add(s.replace(o.word,other.word))}
- if(out.size<2)out.add(s.replace(/\.$/,'').split(' ').reverse().join(' ')+'.');return[...out].slice(0,2)}
+function wrongs(s,o,n=2){const out=new Set();for(const[re,f]of L.shuffle(RULES)){if(re.test(s)){const t=s.replace(re,f);if(t!==s)out.add(t)}if(out.size>=n)break}
+ for(let k=0;k<4&&out.size<n;k++){const other=L.pick(W.filter(x=>x!==o));if(other){const t=s.replace(o.word,other.word);if(t!==s)out.add(t)}}
+ if(out.size<n)out.add(s.replace(/\.$/,'').split(' ').reverse().join(' ')+'.');return[...out].slice(0,n)}
 const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
 body .bub{display:none!important}
 .show{position:absolute;left:0;right:0;bottom:0;top:calc(clamp(40px,8vmin,64px) + 1.4vmin);overflow:hidden;border-radius:3vmin;background:radial-gradient(ellipse at 50% 0,#5b4bd6,#2a2470 70%);touch-action:manipulation}
@@ -37,6 +37,7 @@ body .bub{display:none!important}
 .pods{position:absolute;left:0;right:0;bottom:2%;display:flex;justify-content:center;align-items:flex-end;z-index:6;pointer-events:none}
 .pod{position:relative;display:flex;flex-direction:column;align-items:center}
 .pod .av{position:relative;width:var(--av);height:var(--av);display:grid;place-items:end center}
+.pod.out{opacity:.45;filter:grayscale(.8)}
 .pod .av img,.pod .av svg{width:100%;height:100%;object-fit:contain}
 .pod .ring{position:absolute;left:50%;top:-6%;width:calc(var(--av)*.5);aspect-ratio:1;transform:translate(-50%,-100%);border-radius:50%;background:conic-gradient(#ffc531 calc(var(--p,0)*360deg),rgba(255,255,255,.18) 0);display:grid;place-items:center}
 .pod .ring::after{content:"…";width:72%;aspect-ratio:1;border-radius:50%;background:#2a2470;color:#fff;font-weight:900;display:grid;place-items:center;font-size:calc(var(--av)*.14)}
@@ -58,7 +59,7 @@ const PARROT='<svg viewBox="0 0 100 110"><path d="M30 96q-6-30 14-50q-8-22 10-36
 const RIVALS=[{n:'Robo',svg:ROBO,acc:.55},{n:'Vẹt',svg:PARROT,acc:.5}];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-let S,board,scr,askEl,al,pods={},sc={me:0,Robo:0,'Vẹt':0},G={},beams=[],timer=null,st=null,rounds=7;
+let S,board,scr,askEl,al,pods={},sc={me:0,Robo:0,'Vẹt':0},G={},beams=[],timer=null,st=null,rounds=7,again=[];
 function lay(){const w=S.clientWidth,h=S.clientHeight,land=w>h*1.1;const av=Math.min(h*(land?.17:.12),w*(land?.12:.2));S.style.setProperty('--av',av+'px');
  const podTop=h-av*1.6;
  if(land){const sw=Math.min(h*.42,w*.28);Object.assign(board.style,{left:(w*.12)+'px',top:(h*.08)+'px',width:(sw+w*.02)+'px'});Object.assign(scr.style,{width:sw+'px',height:sw+'px'});
@@ -71,35 +72,35 @@ function setScore(){for(const k of ['me','Robo','Vẹt'])pods[k].querySelector('
 function banner(t,ms){const b=L.el('bn',t,S);b.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:0},{transform:'translate(-50%,-50%) scale(1.08)',opacity:1,offset:.25},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.8},{transform:'translate(-50%,-50%) scale(.9)',opacity:0}],{duration:ms||1300}).onfinish=()=>b.remove()}
 function sweep(target){if(RM)return;beams.forEach((b,k)=>{let to;if(target){const r=target.getBoundingClientRect(),s=S.getBoundingClientRect();const x=r.left+r.width/2-s.left,bx=b.offsetLeft+b.offsetWidth/2;to=Math.atan2(bx-x,r.top-s.top+r.height)*180/Math.PI}else to=(k?1:-1)*(10+Math.random()*25);b.animate([{rotate:getComputedStyle(b).rotate},{rotate:to+'deg'}],{duration:target?500:1400,easing:'ease-in-out',fill:'forwards'})})}
 L.game({title:'Đố vui sân khấu',scene:'studio',rounds,tags:['g Ngữ pháp','v Đọc hiểu'],
- how:'Bạn thi cùng Robo và Vẹt. Nhìn hình rồi chạm câu viết đúng trước khi vòng suy nghĩ của bạn kia chạy hết. Trả lời nhanh được thêm điểm. Bạn kia trả lời sai thì bạn được cướp lượt!',
+ how:'Bạn thi cùng Robo và Vẹt. Nhìn hình rồi chạm câu viết đúng trước khi vòng suy nghĩ của bạn kia chạy hết. Mỗi câu bạn chỉ được chọn một lần: chọn sai là mất tim và nhường lượt. Bạn kia trả lời sai thì bạn được cướp lượt!',
  endText:()=>{const arr=[['bạn',sc.me],['Robo',sc.Robo],['Vẹt',sc['Vẹt']]].sort((a,b)=>b[1]-a[1]);const rank=arr.findIndex(x=>x[0]==='bạn')+1;return `Bạn được ${sc.me} điểm, xếp thứ ${rank} trên sân khấu.`},
  setup(){const p=L.el('play');S=L.el('show','',p);L.el('cur l','',S);L.el('cur r','',S);L.el('val','',S);L.el('floor','',S);
   for(const x of [18,62]){const b=L.el('beam','',S);b.style.left=x+'%';beams.push(b)}
   board=L.el('board','',S);scr=L.el('scr','<i class="bulbs"></i><div class="pic"></div>',board);askEl=L.el('ask','Câu nào đúng?',board);al=L.el('ansl','',S);
   pods.wrap=L.el('pods','',S);pod('Robo',ROBO,'Robo');pod('me','<img src="../img/lion/happy.webp" alt="">','Bạn');pod('Vẹt',PARROT,'Vẹt');
   lay();addEventListener('resize',lay);setScore();sweep()},
- async round(i){const o=L.pick(W),s=L.sentence(o,i);const opts=L.shuffle([s,...wrongs(s,o)]);const last=i===rounds-1,mult=last?2:1;
+ async round(i){const lv=L.boss()?3:Math.min(3,L.level||0);const ag=again.length&&i%2===1?again.shift():null;const o=ag?ag.o:L.pick(W),s=ag?ag.s:L.sentence(o,i);const opts=L.shuffle([s,...wrongs(s,o,lv>=2?3:2)]);const last=i===rounds-1,mult=last?2:1;window.__a=()=>bs.find(x=>x._t===s);/* test hook */
   scr.querySelector('.pic').innerHTML=L.art(o);scr.animate([{scale:'.6',opacity:0},{scale:'1.06',opacity:1,offset:.7},{scale:'1'}],{duration:450,easing:'ease-out'});
   askEl.textContent=last?'Câu cuối, điểm nhân đôi!':'Câu nào đúng?';askEl.classList.toggle('x2',last);if(last)banner('Điểm x2!');
-  al.innerHTML='';const bs=opts.map((t,k)=>{const b=L.el('an','<i>'+'ABC'[k]+'</i><span>'+t+'</span>',al);b._t=t;b.animate([{transform:'translateX(30%)',opacity:0},{transform:'none',opacity:1}],{duration:420,delay:150+k*120,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'backwards'});return b});
+  al.innerHTML='';const bs=opts.map((t,k)=>{const b=L.el('an','<i>'+'ABCD'[k]+'</i><span>'+t+'</span>',al);b._t=t;b.animate([{transform:'translateX(30%)',opacity:0},{transform:'none',opacity:1}],{duration:420,delay:150+k*120,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'backwards'});return b});
   L.say('Which sentence is right?',null,{voice:'Which sentence is right?',show:''});sweep();
-  const T=Math.max(7,13-i*.9)*1000;const R=RIVALS.map(r=>({...r,t:T*(.95+Math.random()*.35),out:false}));let t0=performance.now(),paused=0,pausedAt=0,tries=0,over=false;
-  for(const k in pods)if(pods[k].classList)pods[k].classList.remove('buzz','win');
+  const T=(last?7:[13,11,9,7.5][lv])*1000;const R=RIVALS.map(r=>({...r,acc:Math.min(.92,r.acc+lv*.12),t:T*(.95+Math.random()*.35),out:false}));let meOut=false;let t0=performance.now(),paused=0,pausedAt=0,tries=0,over=false;
+  for(const k in pods)if(pods[k].classList)pods[k].classList.remove('buzz','win','out');
   return new Promise(res=>{
-   const finish=async(winner,b)=>{over=true;cancelAnimationFrame(timer);const okB=bs.find(x=>x._t===s);okB.classList.add('ok');okB.classList.remove('gone');bs.forEach(x=>x.style.pointerEvents='none');
+   const finish=async(winner,b)=>{over=true;if(winner!=='me'&&!ag)again.push({o,s});cancelAnimationFrame(timer);const okB=bs.find(x=>x._t===s);okB.classList.add('ok');okB.classList.remove('gone');bs.forEach(x=>x.style.pointerEvents='none');
     if(winner)pods[winner].classList.add('win');sweep(winner?pods[winner]:null);setScore();
     await wait(winner==='me'?400:200);L.speak(s);await wait(Math.max(1900,s.length*80));res()};
    const rivalBuzz=async r=>{if(over)return;pausedAt=performance.now();const pd=pods[r.n];pd.classList.add('buzz');L.sfx('bell');banner(r.n+' bấm chuông!',1000);await wait(1100);if(over)return;
     const left=bs.filter(x=>!x.classList.contains('gone'));const right=Math.random()<r.acc||left.length===1;const pick=right?left.find(x=>x._t===s):L.pick(left.filter(x=>x._t!==s));
     pick.insertAdjacentHTML('beforeend','<span class="who">'+r.svg+'</span>');
     if(right){sc[r.n]+=100*mult;L.miss(null,{soft:1});L.sfx('bad');finish(r.n,pick)}
-    else{r.out=true;pick.classList.add('no','gone');pd.classList.remove('buzz');L.sfx('boing');banner('Sai rồi! Bạn cướp lượt nào!',1300);paused+=performance.now()-pausedAt;pausedAt=0}};
+    else{r.out=true;pick.classList.add('no','gone');pd.classList.remove('buzz');L.sfx('boing');if(R.every(x=>x.out)&&meOut){finish(null);return}banner(meOut?'Sai rồi!':'Sai rồi! Bạn cướp lượt nào!',1300);paused+=performance.now()-pausedAt;pausedAt=0}};
    const tick=()=>{if(over)return;const now=performance.now();const el=now-t0-paused-(pausedAt?now-pausedAt:0);
     for(const r of R){const p=Math.min(1,el/r.t);pods[r.n].style.setProperty('--p',r.out?0:p);if(!r.out&&p>=1&&!pausedAt){rivalBuzz(r)}}
     timer=requestAnimationFrame(tick)};timer=requestAnimationFrame(tick);
-   bs.forEach(b=>L.tap(b,()=>{if(over||pausedAt||b.classList.contains('gone'))return;
+   bs.forEach(b=>L.tap(b,()=>{if(over||pausedAt||meOut||b.classList.contains('gone'))return;
     if(b._t===s){const el=performance.now()-t0-paused;const bonus=tries?0:Math.round(Math.max(0,1-el/T)*50);sc.me+=(tries?50:100+bonus)*mult;L.hit(b);if(bonus>0)L.flash('+'+((100+bonus)*mult));finish('me',b)}
-    else{tries++;b.classList.add('no','gone');L.miss(b);L.speak(b._t)}}))})}
+    else{tries++;meOut=true;b.classList.add('no','gone');L.miss(b);L.speak(b._t);pods.me.classList.add('out');banner('Sai rồi! Lượt này bạn dừng lại.',1300);const el=performance.now()-t0-paused;R.forEach((r,k)=>{if(!r.out)r.t=Math.min(r.t,el+1400+k*900)});if(R.every(x=>x.out))finish(null)}}))})}
 });
 
 })();</script></body></html>

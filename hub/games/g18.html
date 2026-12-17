@@ -20,11 +20,17 @@ const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc
 .me i img{position:absolute;width:160%;left:-30%;top:-17%}
 .me.dz i{animation:dz .7s linear infinite}@keyframes dz{to{transform:rotate(360deg)}}
 .gh svg{width:100%;height:100%;animation:wig 1.5s ease-in-out infinite alternate}@keyframes wig{to{transform:translateY(-4%)}}
+.clk18{position:absolute;left:50%;bottom:1%;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:.6em;background:rgba(42,47,122,.82);color:#fff;font-weight:900;padding:.3em .9em;border-radius:999px;font-size:clamp(13px,2.4vmin,20px);pointer-events:none;white-space:nowrap}
+.clk18 b{display:block;width:clamp(60px,14vmin,140px);height:.6em;border-radius:999px;background:rgba(255,255,255,.25);overflow:hidden}.clk18 b i{display:block;height:100%;background:#ffc531;transform-origin:left}
+.clk18.low b i{background:#f0442c}
+.it.miss{animation:none;opacity:.35;filter:grayscale(1)}
+.it.goal{animation:glow18 .9s ease-in-out infinite alternate}@keyframes glow18{to{box-shadow:0 0 0 .7vmin #ffc531,0 .5vmin 0 rgba(0,0,0,.25)}}
+.it.goal .lb{opacity:1}
 .tip{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);background:rgba(42,47,122,.75);color:#fff;font-weight:900;padding:.4em 1em;border-radius:999px;font-size:clamp(15px,2.8vmin,24px);pointer-events:none;white-space:nowrap;z-index:9}
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 const GH=c=>`<svg viewBox="0 0 40 40"><path d="M9 33a7 7 0 0 1-1-14 9 9 0 0 1 12-9 9 9 0 0 1 13 7 8 8 0 0 1-1 16z" fill="${c}"/><circle cx="11" cy="27" r="3" fill="#ff9aa8" opacity=".6"/><circle cx="29" cy="27" r="3" fill="#ff9aa8" opacity=".6"/><circle cx="14" cy="18" r="5" fill="#fff"/><circle cx="26" cy="18" r="5" fill="#fff"/><circle cx="15" cy="19" r="2.4" fill="#2a2f7a"/><circle cx="27" cy="19" r="2.4" fill="#2a2f7a"/></svg>`;
-let mz,cell=40,me={r:5,c:6,x:TALL?5:6,y:TALL?6:5,d:[0,0],q:[0,0],dz:0},ghosts=[],dots=[],items=[],target=null,cb=null,last=0,tip;
+let gsp=1.6,lv=0,failed=false,again=[],tEnd=0,tTot=0,clk=null,mz,cell=40,me={r:5,c:6,x:TALL?5:6,y:TALL?6:5,d:[0,0],q:[0,0],dz:0},ghosts=[],dots=[],items=[],target=null,cb=null,last=0,tip;
 const SPOTS=[[1,1],[1,11],[7,1],[7,11],[5,3],[5,9],[1,5],[1,7],[7,5],[7,7]].map(T);
 function dims(){const p=mz.parentNode.getBoundingClientRect();cell=Math.floor(Math.min(p.width/CL,p.height/RW));mz.style.setProperty('--c',cell+'px')}
 function walls(){let s='';const t=.12;for(let r=0;r<RW;r++)for(let c=0;c<CL;c++)if(!open(r,c)){s+=`<rect x="${c+t}" y="${r+t}" width="${1-2*t}" height="${1-2*t}" rx=".28" fill="#2a2f7a"/>`;if(!open(r,c+1)&&c+1<CL)s+=`<rect x="${c+.5}" y="${r+t}" width="1" height="${1-2*t}" fill="#2a2f7a"/>`;if(r+1<RW&&!open(r+1,c))s+=`<rect x="${c+t}" y="${r+.5}" width="${1-2*t}" height="1" fill="#2a2f7a"/>`}
@@ -38,14 +44,20 @@ function stepEnt(e,sp,dt,choose){const cx=Math.round(e.x),cy=Math.round(e.y),nea
 function loop(t){const dt=Math.min(.04,(t-(last||t))/1000);last=t;
  if(me.dz>0){me.dz-=dt;if(me.dz<=0)mz.querySelector('.me').classList.remove('dz')}
  else stepEnt(me,3.4,dt,(cx,cy)=>{if((me.q[0]||me.q[1])&&open(cy+me.q[1],cx+me.q[0]))return me.q;if(!open(cy+me.d[1],cx+me.d[0]))return[0,0];return null});
- for(const g of ghosts)stepEnt(g,1.8,dt,(cx,cy)=>{if(g.lc===cx+','+cy)return null;g.lc=cx+','+cy;const ds=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>open(cy+d[1],cx+d[0]));let ok=ds.filter(d=>!(d[0]===-g.d[0]&&d[1]===-g.d[1]));if(!ok.length)ok=ds;return L.pick(ok)});
- put(meEl,me.x,me.y);ghosts.forEach(g=>{put(g.el,g.x,g.y);if(me.dz<=0&&Math.hypot(g.x-me.x,g.y-me.y)<.62){me.dz=1.2;meEl.classList.add('dz');L.sfx('boing');L.lion('wow',900);g.x=g.hx;g.y=g.hy;g.d=[0,0];g.lc=null}});
+ for(const g of ghosts)stepEnt(g,gsp,dt,(cx,cy)=>{if(g.lc===cx+','+cy)return null;g.lc=cx+','+cy;const ds=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>open(cy+d[1],cx+d[0]));let ok=ds.filter(d=>!(d[0]===-g.d[0]&&d[1]===-g.d[1]));if(!ok.length)ok=ds;if(lv>=3&&Math.random()<.55){ok.sort((a,b)=>Math.hypot(cx+a[0]-me.x,cy+a[1]-me.y)-Math.hypot(cx+b[0]-me.x,cy+b[1]-me.y));return ok[0]}return L.pick(ok)});
+ if(window.__auto&&target&&me.dz<=0){const st=path(Math.round(me.y),Math.round(me.x),target.r,target.c);if(st)me.q=st}
+ if(clk&&target&&!failed){const left=Math.max(0,(tEnd-t)/1000);clk.querySelector('i').style.transform=`scaleX(${left/tTot})`;clk.classList.toggle('low',left<5);if(left<=0)fail()}
+ put(meEl,me.x,me.y);ghosts.forEach(g=>{put(g.el,g.x,g.y);if(me.dz<=0&&!window.__auto&&Math.hypot(g.x-me.x,g.y-me.y)<.62){me.dz=1.2;meEl.classList.add('dz');L.sfx('boing');L.lion('wow',900);if(lv>=1&&target)L.miss(meEl);g.x=g.hx;g.y=g.hy;g.d=[0,0];g.lc=null}});
  const mr=Math.round(me.y),mc=Math.round(me.x);if(Math.abs(me.x-mc)+Math.abs(me.y-mr)<.3){const d=dots.find(d=>d.r===mr&&d.c===mc&&!d.e);if(d){d.e=1;d.el.classList.add('e');if(Math.random()<.5)L.sfx('tap');if(dots.every(d=>d.e)){setTimeout(fillDots,600)}}
   const it=items.find(i=>i.r===mr&&i.c===mc&&!i.used);if(it&&cb)cb(it)}
  window._mz={r:mr,c:mc,x:me.x,y:me.y,tr:target&&target.r,tc:target&&target.c,items:items.filter(i=>!i.used).map(i=>[i.r,i.c])};requestAnimationFrame(loop)}
 let meEl;
+function path(r0,c0,r1,c1){if(r0===r1&&c0===c1)return null;const K=(r,c)=>r*CL+c,prev=new Map([[K(r0,c0),-1]]),qq=[[r0,c0]];
+ while(qq.length){const [r,c]=qq.shift();if(r===r1&&c===c1){let k=K(r,c);while(prev.get(k)!==K(r0,c0))k=prev.get(k);return [k%CL-c0,Math.floor(k/CL)-r0]}
+  for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const nr=r+dr,nc=c+dc;if(open(nr,nc)&&!prev.has(K(nr,nc))&&!items.some(it=>!it.used&&it!==target&&it.r===nr&&it.c===nc)){prev.set(K(nr,nc),K(r,c));qq.push([nr,nc])}}}return null}
+function fail(){if(failed||!target)return;failed=true;L.miss(target.el);target.el.classList.add('goal');L.speak(target.w.word);if(clk){clk.remove();clk=null}}
 L.game({title:'Mê cung ăn chấm',scene:'studio',rounds:6,tags:['v Từ vựng','v Nghe'],
- how:'Vuốt hoặc chạm để sư tử chạy trong mê cung, ăn chấm vàng. Tìm đến thẻ đúng mà sư tử cần. Gặp mây nghịch ngợm thì sư tử chóng mặt một chút thôi.',
+ how:'Vuốt hoặc chạm để sư tử chạy trong mê cung và tìm đến thẻ đúng. Ăn nhầm thẻ là mất tim. Từ cấp 2, chạm phải mây nghịch ngợm cũng mất tim, và có đồng hồ đếm ngược.',
  setup(){const p=L.el('play');const wr=L.el('wrap','',p);mz=L.el('mz',walls(),wr);dims();addEventListener('resize',dims);fillDots();
   meEl=L.el('me','<i><img src="../img/lion/happy.webp" alt=""></i>',mz);
   [['#21bcc0',...T([1,1])],['#9b7bff',...T([7,11])]].forEach(([c,r,cc])=>{const el=L.el('gh',GH(c),mz);ghosts.push({el,x:cc,y:r,hx:cc,hy:r,d:[0,0]})});
@@ -54,12 +66,15 @@ L.game({title:'Mê cung ăn chấm',scene:'studio',rounds:6,tags:['v Từ vựng
   mz.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>26){setQ(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]);mv=true;sx=null}});
   mz.addEventListener('pointerup',e=>{if(sx!=null&&!mv){const r=mz.getBoundingClientRect();const dx=(e.clientX-r.left)/cell-me.x-.5,dy=(e.clientY-r.top)/cell-me.y-.5;setQ(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)])}sx=null});
   tip=L.el('tip','Vuốt hoặc chạm để chạy',mz);requestAnimationFrame(loop)},
- async round(i){items.forEach(it=>it.el.remove());const mr=Math.round(me.y),mc=Math.round(me.x);
-  const sp=L.shuffle(SPOTS.filter(([r,c])=>Math.abs(r-mr)+Math.abs(c-mc)>=4)).slice(0,3);const q=Q.round(i);W=q.pool;const ws=[q.t,...q.opts.filter(x=>x!==q.t)];const tw=ws[0];
+ async round(i){items.forEach(it=>it.el.remove());const mr=Math.round(me.y),mc=Math.round(me.x);failed=false;if(clk){clk.remove();clk=null}
+  const boss=L.boss();lv=boss?3:Math.min(3,L.level||0);gsp=[1.6,2,2.3,2.6][lv];window.__a=()=>{window.__auto=1;return null};/* test hook */
+  if(lv>=2&&ghosts.length<3){const [r,cc]=T([5,6]);const el=L.el('gh',GH('#f0442c'),mz);ghosts.push({el,x:cc,y:r,hx:cc,hy:r,d:[0,0]})}
+  const nI=boss?5:[3,4,4,5][lv];const tq=again.length&&i%2===1?again.shift():null;
+  const sp=L.shuffle(SPOTS.filter(([r,c])=>Math.abs(r-mr)+Math.abs(c-mc)>=4)).slice(0,nI);const q=Q.round(i,tq?{n:nI,t:tq}:{n:nI});W=q.pool;const ws=[q.t,...q.opts.filter(x=>x!==q.t)];const tw=ws[0];
   items=sp.map(([r,c],k)=>{const el=L.el('it pic',L.art(ws[k]),mz);el.style.left=(c+.5)*100/CL+'%';el.style.top=(r+.5)*100/RW+'%';el.style.animationDelay=k*90+'ms,0s';return{r,c,w:ws[k],el}});
-  target=items[0];q.call('Find','wave');
-  await new Promise(res=>{cb=it=>{if(it===target){cb=null;it.used=true;it.el.classList.add('got');L.hit(it.el);q.speak();target=null;setTimeout(res,900)}
-   else if(!it.used){it.used=true;it.el.classList.add('say');L.miss(it.el);if(!it.w.txt)L.speak(it.w.word);setTimeout(()=>{it.used=false;it.el.classList.remove('say')},1800);setTimeout(()=>q.call('Find','think'),900)}}})}
+  target=items[0];q.call('Find','wave');if(lv>=2){tTot=boss?16:[0,0,22,18][lv];tEnd=performance.now()+tTot*1000;clk=L.el('clk18','<span>Thời gian</span><b><i></i></b>',mz.parentNode)}
+  await new Promise(res=>{cb=it=>{if(it===target){cb=null;it.used=true;it.el.classList.remove('goal');it.el.classList.add('got');if(failed){again.push(q.t);L.sfx('pop')}else L.hit(it.el);if(clk){clk.remove();clk=null}q.speak();target=null;setTimeout(res,900)}
+   else if(!it.used){it.used=true;it.el.classList.add('say','miss');if(!it.w.txt)L.speak(it.w.word);if(!failed)fail();else L.sfx('pop')}}})}
 });
 
 })();</script></body></html>
