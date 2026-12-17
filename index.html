@@ -962,7 +962,7 @@ function rigidTN(A,t,n,o){armTN(A,SA,0,RQ);var h=RQ[2],d=(t-SA)*A.len*A.sf,c=Mat
 function armFn(side){var A=ARM[side];return function(x,y,o){var px=x-A.AS[0],py=y-A.AS[1],t=(px*A.ux+py*A.uy)/A.len,n=-px*A.uy+py*A.ux;
  armTN(A,t,n,o);};}
 /* sleeve: one rigid piece that turns about the shoulder pivot with the upper arm */
-var SLV=0,SB0=-.75,SB1=-.42,SLS=1.8,SWS=1.25,ST0=-.3;function sleeveFn(side){var A=ARM[side];return function(x,y,o){var px=x-A.AS[0],py=y-A.AS[1],t=(px*A.ux+py*A.uy)/A.len,n=(-px*A.uy+py*A.ux)/A.wk;t=t<ST0?t:ST0+(t-ST0)*SLS;n=A.c+(n-A.c)*SWS;SLV=1;armTN(A,t,n,o);SLV=0;};}
+var SLV=0,SB0=-.75,SB1=-.42,SLS=1.3,SWS=1.0,ST0=-.3;function sleeveFn(side){var A=ARM[side];return function(x,y,o){var px=x-A.AS[0],py=y-A.AS[1],t=(px*A.ux+py*A.uy)/A.len,n=(-px*A.uy+py*A.ux)/A.wk;t=t<ST0?t:ST0+(t-ST0)*SLS;n=A.c+(n-A.c)*SWS;SLV=1;armTN(A,t,n,o);SLV=0;};}
 /* fingers: anchor (t,n) on the palm, spread angle, length scale */
 var FDEF=[{t:.88,n:34,sp:22},{t:.90,n:6,sp:4},{t:.88,n:-22,sp:-14},{t:.74,n:-52,sp:-62}];
 
@@ -1061,7 +1061,7 @@ var zzT;
 function zzz(){clearInterval(zzT);zzT=setInterval(function(){if(st.expr!=='sleep'){clearInterval(zzT);return}var h=toStage(1080,560);particle('z',h.x,h.y,'#7a8bd6',26+Math.random()*14,60+Math.random()*40,-140,2200,-12);},900);}
 var AC;function tone(f,d,type,v){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.value=0;o.connect(g);g.connect(AC.destination);var n=AC.currentTime;g.gain.linearRampToValueAtTime(v||.08,n+.02);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.start(n);o.stop(n+d+.05);}catch(e){}}
 function chirp(a){a.forEach(function(f,i){setTimeout(function(){tone(f,.16,'triangle',.07)},i*90)})}
-var CHP=[88,8,60,9],WVP=[85,4,60,14];var LINES={idle:'Hi there!',happy:'Yay!',love:'I love it!',wow:'Wow!',think:'Hmm...',sleep:'Zzz...',cheer:'Great job!',wave:'Hello!'};
+var CHP=[104,9,44,9],WVP=[100,4,46,14];var LINES={idle:'Hi there!',happy:'Yay!',love:'I love it!',wow:'Wow!',think:'Hmm...',sleep:'Zzz...',cheer:'Great job!',wave:'Hello!'};
 function hop(h,dur){st.jumpT=P.t;st.jumpH=h;st.jumpDur=dur||.62;}function walk(dir,dur){var n=Math.max(2,Math.round(dur/.21/2)*2);st.walkT=P.t||0;st.walkDur=dur;st.walkPer=dur/(n/2);st.walkDir=dir||1;window.__act=performance.now();}
 var D2R=Math.PI/180;
 function setExpr(name,quiet){window.__act=performance.now();st.expr=name;setEyes(name,true);
