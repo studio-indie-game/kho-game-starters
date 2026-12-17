@@ -1,33 +1,117 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đâu rồi nhỉ?</title><link rel="stylesheet" href="../shared/lion.css?v=21"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21"></script><script src="../shared/engine.js?v=21"></script><script src="../shared/lion.js?v=21"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đâu rồi nhỉ?","scene":"sun-y"} */
-let W=L.pool().filter(o=>!/^(desk|chair|board|poster|table|box)$/.test(o.word));if(W.length<3)W=L.pool();
+/* v21 GDD: design/gdd/g07-dau-roi-nhi.md
+   Two kinds of round in one room with a box and a table.
+   Đặt đồ: the lion says "Put the cat under the table." Drag the thing (or tap a spot) to put it there. One try.
+   Tìm câu (from level 1): the thing hides by itself; pick the sentence that says where it is. One try.
+   A wrong place or sentence costs a heart, the lion shows the right place, and that command comes back later.
+   Level adds the reading rounds, then decoy sentences with the same word but the other furniture, then "behind". Boss: two things in a row. */
+let W=L.pool().filter(o=>E.ART[o.k]&&!/^(desk|chair|board|poster|table|box)$/.test(o.word));if(W.length<3)W=L.pool().filter(o=>E.ART[o.k]);if(W.length<2)W=L.pool();
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css=`
-.grid{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2.4vmin;place-items:center;padding:1vmin}
-.opt{width:min(100%,34vmin);aspect-ratio:1;background:#fffaf2;border-radius:26px;box-shadow:0 1vmin 0 rgba(42,47,122,.18);transition:transform .2s}
-.opt svg.sc{width:100%;height:100%}
-.opt.right{background:#dff5d2}
-@media (orientation:landscape){.grid{grid-template-columns:repeat(4,1fr);grid-template-rows:1fr}.opt{width:min(100%,30vmin)}}
+.room7{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2vmin;padding-top:clamp(30px,6vmin,48px)}
+.scene7{position:relative;width:min(96vw,118vmin,760px);aspect-ratio:230/110;background:linear-gradient(#fff8ec 0 86%,#f1dcc0 86%);border-radius:3vmin;box-shadow:0 1vmin 0 rgba(42,47,122,.18);touch-action:none}
+.scene7 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.scene7 .zone{position:absolute;border-radius:2vmin;cursor:pointer}
+.scene7.drag .zone{background:rgba(255,197,49,.12);outline:.4vmin dashed rgba(255,150,30,.5)}
+.scene7 .zone.over{background:rgba(255,197,49,.38)}
+.shelf{display:flex;align-items:center;gap:2vmin;min-height:min(22vmin,140px)}
+.thing{width:min(20vmin,120px);aspect-ratio:1;background:#fffaf2;border-radius:2.6vmin;box-shadow:0 1vmin 0 rgba(42,47,122,.18);touch-action:none;cursor:grab;display:grid;place-items:center;position:relative;z-index:8}
+.thing svg{width:86%;height:86%}
+.thing.fly{position:fixed;margin:0;background:transparent;box-shadow:none;pointer-events:none}
+.thing.pick{outline:.8vmin solid #ffc531}
+.shelf .tip{font-weight:900;color:#2a2f7a;font-size:min(3.6vmin,20px);max-width:44vw}
+.cmd{font-weight:900;color:#2a2f7a;background:#fffaf2;border-radius:999px;padding:.35em 1em;font-size:min(4.4vmin,26px);box-shadow:0 .7vmin 0 rgba(42,47,122,.15)}
+.cmd b{color:#ff6a13}
+.opts7{display:flex;flex-direction:column;gap:1.6vmin;width:min(90vw,560px)}
+.opts7 button{font:inherit;font-weight:900;font-size:min(4.3vmin,25px);color:#2a2f7a;background:#fffaf2;border-radius:2.4vmin;padding:.55em .8em;box-shadow:0 .8vmin 0 rgba(42,47,122,.18);text-align:left}
+.opts7 button.ok{background:#5cc84a;color:#fff;box-shadow:0 .8vmin 0 #3a9a2c}
+.opts7 button.no{background:#f0442c;color:#fff;box-shadow:0 .8vmin 0 #b8301d}
+.mark{position:absolute;width:9%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;transform:translate(-50%,-50%);z-index:5;pointer-events:none}
+.mark.no{background:#f0442c}.mark.ok{background:#5cc84a}.mark svg{width:60%;height:60%}
+@media (orientation:landscape){.room7{gap:1.4vmin;padding-top:1vmin}.scene7{width:min(70vw,98vmin,820px)}.opts7{width:min(56vw,620px);margin-left:clamp(90px,18vmin,180px)}}
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 const ink='#3a2f5a';
-const BOXB=`<rect x="26" y="54" width="48" height="34" rx="3" fill="#c98a4b"/>`,BOXF=`<rect x="24" y="64" width="52" height="26" rx="3" fill="#e0a25e" stroke="${ink}" stroke-width="1.6"/><path d="M24 64l6-10h40l6 10" fill="#b5773b" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>`;
-const BOX=(dx=0)=>`<g transform="translate(${dx} 0)">${BOXB}<rect x="24" y="56" width="52" height="34" rx="3" fill="#e0a25e" stroke="${ink}" stroke-width="1.6"/><path d="M30 56h40" stroke="#b5773b" stroke-width="3"/></g>`;
-const TABLE=(dx=0)=>`<g transform="translate(${dx} 0)"><rect x="18" y="50" width="64" height="7" rx="2" fill="#ff7a1f" stroke="${ink}" stroke-width="1.6"/><rect x="23" y="57" width="5" height="33" fill="#d4471a" stroke="${ink}" stroke-width="1.4"/><rect x="72" y="57" width="5" height="33" fill="#d4471a" stroke="${ink}" stroke-width="1.4"/></g>`;
-const IT=(o,x,y,s)=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100">${E.ART[o.k]}</svg>`;
-const FL=`<ellipse cx="50" cy="91" rx="40" ry="3" fill="#2a2f7a" opacity=".12"/>`;
-const SETS={
- box:{in:o=>FL+BOXB+IT(o,32,30,36)+BOXF,on:o=>FL+BOX()+IT(o,33,22,34),'next to':o=>FL+BOX(-14)+IT(o,62,56,32),behind:o=>FL+IT(o,36,30,42)+BOX(-4)},
- table:{on:o=>FL+TABLE()+IT(o,34,18,32),under:o=>FL+TABLE()+IT(o,34,60,30),'next to':o=>FL+TABLE(-12)+IT(o,70,58,30)}
-};
-let P;
+const BOXB=`<rect x="36" y="64" width="48" height="32" rx="3" fill="#c98a4b"/>`;
+const BOXF=`<rect x="34" y="70" width="52" height="26" rx="3" fill="#e0a25e" stroke="${ink}" stroke-width="1.6"/><path d="M34 70l6-10h40l6 10" fill="#b5773b" stroke="${ink}" stroke-width="1.6" stroke-linejoin="round"/>`;
+const BOX=`<g>${BOXB}<rect x="34" y="62" width="52" height="34" rx="3" fill="#e0a25e" stroke="${ink}" stroke-width="1.6"/><path d="M40 62h40" stroke="#b5773b" stroke-width="3"/></g>`;
+const TABLE=`<g><rect x="128" y="56" width="64" height="7" rx="2" fill="#ff7a1f" stroke="${ink}" stroke-width="1.6"/><rect x="133" y="63" width="5" height="33" fill="#d4471a" stroke="${ink}" stroke-width="1.4"/><rect x="182" y="63" width="5" height="33" fill="#d4471a" stroke="${ink}" stroke-width="1.4"/></g>`;
+const SH=`<ellipse cx="60" cy="97" rx="30" ry="2.4" fill="#2a2f7a" opacity=".12"/><ellipse cx="160" cy="97" rx="36" ry="2.4" fill="#2a2f7a" opacity=".12"/>`;
+/* where a thing sits for each place: [x,y,size] in the 230x110 room */
+const SPOT={'in|box':[45,39,30],'on|box':[45,31,30],'behind|box':[47,38,30],'next to|box':[3,66,30],'on|table':[145,27,30],'under|table':[146,68,26],'next to|table':[196,66,30]};
+/* drop zones [x0,y0,x1,y1] */
+const ZONE={'in|box':[34,62,86,100],'on|box':[34,14,86,62],'next to|box':[0,30,33,100],'on|table':[126,10,194,56],'under|table':[126,63,194,100],'next to|table':[196,30,230,100]};
+const IT=(o,[x,y,s])=>`<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 100 100">${E.ART[o.k]||''}</svg>`;
+function draw(items){/* items: [{o,key}] */
+ const at=k=>items.filter(t=>t.key===k).map(t=>IT(t.o,SPOT[k])).join('');
+ return SH+at('behind|box')+BOXB+at('in|box')+BOXF+at('on|box')+at('next to|box')+TABLE+at('on|table')+at('under|table')+at('next to|table')}
+const KEYS0=['in|box','on|box','next to|box','on|table','under|table','next to|table'];
+const say=(o,k)=>{const[p,f]=k.split('|');return `The ${o.word} is ${p} the ${f}.`};
+const put=(o,k)=>{const[p,f]=k.split('|');return `Put the ${o.word} ${p} the ${f}.`};
+const vi={'in':'trong','on':'trên','under':'dưới','next to':'bên cạnh','behind':'phía sau'};
+let R,again=[],placed=[];
 L.game({title:'Đâu rồi nhỉ?',scene:'sun-y',rounds:8,tags:['g Ngữ pháp','g Giới từ'],
- how:'Nghe sư tử nói đồ vật ở đâu: in, on, under, next to, behind. Chạm vào bức tranh đúng.',
- setup(){P=L.el('play')},
- async round(i){const objn=i%2?'table':'box';const set=SETS[objn];const o=L.pick(W);const preps=Object.keys(set);const t=L.pick(preps);
-  const g=L.el('grid','',P);const s=`The ${o.word} is ${t} the ${objn}.`;
-  L.say(s,'think');
-  return new Promise(res=>{L.shuffle(preps).forEach(p=>{const c=L.el('opt pop',`<svg class="sc" viewBox="0 0 100 100">${set[p](o)}</svg>`,g);c._ok=p===t;L.tap(c,async()=>{
-    if(p===t){L.lock(true);c.classList.add('right');L.hit(c);L.speak(s);await L.wait(1500);g.remove();L.lock(false);res()}else L.miss(c)})})})}
+ how:'Nghe sư tử nói rồi kéo đồ vật đặt vào đúng chỗ: in, on, under, next to. Từ cấp 2, đồ vật tự trốn và bạn chọn câu tả đúng chỗ nó trốn. Mỗi lượt chỉ được làm một lần, sai mất 1 tim.',
+ setup(){},
+ async round(i){
+  const boss=L.boss(),lv=L.level;placed=[];
+  R=L.el('room7');R.innerHTML=`<div class="scene7"><svg viewBox="0 0 230 110"></svg></div>`;const sc=R.querySelector('.scene7'),svg=sc.querySelector('svg');
+  const redraw=()=>svg.innerHTML=draw(placed);redraw();
+  let job=again.findIndex(a=>a.at<=i);job=job>=0?again.splice(job,1)[0]:null;
+  const mode=job?job.mode:(lv>=1&&i%2===1&&!boss?'read':'drag');
+  if(mode==='read')return readRound(i,job,sc,redraw);
+  const n=boss?2:1;let bad=false;
+  for(let k=0;k<n;k++){const o=job?job.o:L.pick(W.filter(x=>!placed.some(p=>p.o===x)))||L.pick(W);
+   const keys=lv===0?KEYS0.filter(x=>x.endsWith(i%2?'|table':'|box')):KEYS0;const key=job?job.key:L.pick(keys.filter(x=>!placed.some(p=>p.key===x)));job=null;
+   const ok=await dragOne(o,key,sc,redraw,boss);if(!ok){bad=true;again.push({o,key,mode:'drag',at:i+2})}if(L.hearts()<=0)return}
+  if(!bad)L.hit(sc);
+  await L.wait(1200);R.remove()}
 });
+function dragOne(o,key,sc,redraw,boss){
+ const[p,f]=key.split('|');
+ const cmd=L.el('cmd',`Put the ${o.word} <b>${p}</b> the ${f}.`,R);
+ const shelf=L.el('shelf','',R);const th=L.el('thing',`<svg viewBox="0 0 100 100">${E.ART[o.k]||''}</svg>`,shelf);L.el('tip',boss?'Lượt trùm: đặt 2 món!':'Kéo vào đúng chỗ, hoặc chạm vào chỗ đó',shelf);
+ L.say(put(o,key),'think',{show:'Nghe rồi đặt vào đúng chỗ',voice:put(o,key)});
+ const zs={};for(const k of Object.keys(ZONE)){const[x0,y0,x1,y1]=ZONE[k];const z=document.createElement('div');z.className='zone';Object.assign(z.style,{left:x0/2.3+'%',top:y0/1.1+'%',width:(x1-x0)/2.3+'%',height:(y1-y0)/1.1+'%'});sc.appendChild(z);zs[k]=z}
+ const clear=()=>{Object.values(zs).forEach(z=>z.remove());sc.classList.remove('drag')};
+ window.__a=()=>zs[key];/* test hook */
+ return new Promise(res=>{let done=false,drag=null,fly=null;
+  const answer=async k=>{if(done)return;done=true;L.lock(true);clear();shelf.remove();
+   placed.push({o,key:k});redraw();const good=k===key;const[x,y,s]=SPOT[k];
+   const mk=document.createElement('div');mk.className='mark '+(good?'ok':'no');mk.style.left=(x+s+3)/2.3+'%';mk.style.top=(y+4)/1.1+'%';mk.innerHTML=good?E.CHECK:E.CROSS;sc.appendChild(mk);
+   if(good){L.sfx('pick');L.speak(say(o,key));await L.wait(900)}
+   else{L.miss(mk);L.say(put(o,key),'think',{show:'Bạn đặt '+vi[k.split('|')[0]]+'. Đúng phải là '+vi[p]+' '+(f==='box'?'cái hộp':'cái bàn')+'.',voice:'Oops! Look. '+put(o,key)});
+    await L.wait(1500);placed[placed.length-1].key=key;redraw();const[x2,y2,s2]=SPOT[key];mk.className='mark ok';mk.innerHTML=E.CHECK;mk.style.left=(x2+s2+3)/2.3+'%';mk.style.top=(y2+4)/1.1+'%';await L.wait(1300)}
+   setTimeout(()=>mk.remove(),200);cmd.remove();L.lock(false);res(good)};
+  for(const[k,z]of Object.entries(zs))z.addEventListener('pointerdown',e=>{if(drag||done)return;e.preventDefault();answer(k)});
+  const hitZone=(cx,cy)=>{const r=sc.getBoundingClientRect();const x=(cx-r.left)/r.width*230,y=(cy-r.top)/r.height*110;for(const[k,[x0,y0,x1,y1]]of Object.entries(ZONE))if(x>=x0&&x<=x1&&y>=y0&&y<=y1)return k;return null};
+  th.addEventListener('pointerdown',e=>{if(done)return;e.preventDefault();th.setPointerCapture(e.pointerId);const r=th.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top,w:r.width};
+   fly=th.cloneNode(true);fly.classList.add('fly');fly.style.width=r.width+'px';document.body.appendChild(fly);th.style.opacity=.25;sc.classList.add('drag');move(e)});
+  const move=e=>{if(!drag)return;fly.style.left=(e.clientX-drag.dx)+'px';fly.style.top=(e.clientY-drag.dy)+'px';const k=hitZone(e.clientX,e.clientY);for(const[kk,z]of Object.entries(zs))z.classList.toggle('over',kk===k)};
+  th.addEventListener('pointermove',move);
+  const up=e=>{if(!drag)return;drag=null;fly.remove();th.style.opacity='';sc.classList.remove('drag');Object.values(zs).forEach(z=>z.classList.remove('over'));
+   const k=hitZone(e.clientX,e.clientY);if(k)answer(k)};
+  th.addEventListener('pointerup',up);th.addEventListener('pointercancel',()=>{if(!drag)return;drag=null;fly.remove();th.style.opacity='';sc.classList.remove('drag')})})}
+async function readRound(i,job,sc,redraw){
+ const lv=L.level;const o=job?job.o:L.pick(W);
+ const pool=lv>=2?KEYS0.concat(['behind|box']):KEYS0;const key=job?job.key:L.pick(pool);
+ /* the thing pops in from the shelf side and hides */
+ L.say('Where is the '+o.word+'?','think',{show:'Nó trốn ở đâu nhỉ?'});
+ placed=[{o,key}];redraw();
+ if(!RM){const g=sc.querySelector('svg');g.animate([{opacity:.2,transform:'translateY(-3%)'},{opacity:1,transform:'none'}],{duration:500,easing:'ease-out'})}
+ const[p,f]=key.split('|');const other=f==='box'?'table':'box';
+ let wrong=[];
+ if(lv>=2&&SPOT[p+'|'+other])wrong.push(p+'|'+other);
+ wrong=wrong.concat(L.shuffle(pool.filter(k=>k!==key&&!wrong.includes(k))));wrong=wrong.slice(0,2);
+ const opts=L.shuffle([key].concat(wrong));
+ const box=L.el('opts7','',R);
+ window.__a=()=>[...box.children].find(b=>b.textContent===say(o,key));/* test hook */
+ return new Promise(res=>{opts.forEach(k=>{const b=document.createElement('button');b.textContent=say(o,k);box.appendChild(b);L.tap(b,async()=>{
+   L.lock(true);const good=k===key;b.classList.add(good?'ok':'no');
+   if(good){L.hit(b);L.speak(say(o,key));await L.wait(1500)}
+   else{L.miss(b);[...box.children].find(x=>x.textContent===say(o,key)).classList.add('ok');again.push({o,key,mode:'read',at:i+2});
+    L.say(say(o,key),'think',{show:'Nó ở '+vi[p]+' '+(f==='box'?'cái hộp':'cái bàn')+'.'});await L.wait(2400)}
+   R.remove();L.lock(false);res()})})})}
 
 })();</script></body></html>

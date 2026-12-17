@@ -1,39 +1,120 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đúng hay sai</title><link rel="stylesheet" href="../shared/lion.css?v=21"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21"></script><script src="../shared/engine.js?v=21"></script><script src="../shared/lion.js?v=21"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đúng hay sai","scene":"garden"} */
+/* v21 GDD: design/gdd/g06-dung-hay-sai.md
+   Nhà máy băng chuyền: one card rides the belt toward the pit. Flick it into the Đúng or Sai crate before it drops.
+   One answer per card. A wrong crate or a dropped card costs a heart, the lion explains, and the card comes back later.
+   Level raises belt speed and makes the false sentence use a word from the same topic. */
 const W=L.pool();
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css=`
-.wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vmin}
-.tf{width:min(46vmin,70vw);background:#fffaf2;border-radius:30px;box-shadow:0 1vmin 0 rgba(42,47,122,.18);padding:3vmin 3vmin 2.6vmin;text-align:center;touch-action:none;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
-.tf .pic{width:72%;aspect-ratio:1;margin:0 auto 2vmin;box-shadow:none;background:#eef9e6}
-.tf .s{font-weight:900;font-size:min(4.8vmin,32px);line-height:1.2}
-.tf.dragging{transition:none}
-.tf .tag{position:absolute;top:6%;padding:.2em .6em;border-radius:14px;font-weight:900;font-size:min(5vmin,30px);color:#fff;opacity:0}
-.tf .tag.y{right:6%;background:#5cc84a;transform:rotate(10deg)}.tf .tag.n{left:6%;background:#f0442c;transform:rotate(-10deg)}
-.tf{position:relative}
-.ans{display:flex;gap:8vmin}
-.ans button{width:min(16vmin,20vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;transition:transform .1s}
-.ans button svg{width:52%;height:52%}
-.ans .no{background:#f0442c;box-shadow:0 .9vmin 0 #b8301d}.ans .yes{background:#5cc84a;box-shadow:0 .9vmin 0 #3a9a2c}
-.ans button:active{transform:translateY(.8vmin)}
+.fac{position:absolute;inset:0;--bw:min(46vw,330px);--cw:min(40vw,270px);--kw:min(23vw,150px);overflow:hidden;touch-action:none}
+.belt{position:absolute;left:50%;top:0;bottom:30%;width:var(--bw);margin-left:calc(var(--bw) / -2);border-radius:0 0 3vmin 3vmin;
+ background:#4a4f7d;box-shadow:inset 1.2vmin 0 0 #3a3f6a,inset -1.2vmin 0 0 #3a3f6a,0 1vmin 0 rgba(42,47,122,.25)}
+.belt::before{content:"";position:absolute;inset:0 1.6vmin;background:repeating-linear-gradient(180deg,#5d6396 0 3.2vmin,#545a8b 3.2vmin 6.4vmin);background-size:100% 6.4vmin;animation:roll var(--sp,1.2s) linear infinite}
+.fac.rm .belt::before{animation:none}
+.fac.stop .belt::before{animation-play-state:paused}
+@keyframes roll{to{background-position:0 6.4vmin}}
+.belt .rail{position:absolute;top:0;bottom:0;width:1.2vmin;background:#ffc531}.belt .rail.l{left:-1.2vmin}.belt .rail.r{right:-1.2vmin}
+.pit{position:absolute;left:50%;bottom:22%;width:calc(var(--bw) + 4vmin);margin-left:calc(var(--bw) / -2 - 2vmin);height:8%;border-radius:2vmin;
+ background:repeating-linear-gradient(135deg,#2a2f7a 0 2vmin,#ffc531 2vmin 4vmin);box-shadow:0 .8vmin 0 rgba(0,0,0,.2)}
+.pit::after{content:"";position:absolute;inset:22% 6%;border-radius:1.4vmin;background:#1b1e4d}
+.gear{position:absolute;width:9vmin;height:9vmin;bottom:19%;z-index:2}
+.gear svg{width:100%;height:100%;animation:spin 3s linear infinite}.gear.r svg{animation-direction:reverse}
+.fac.rm .gear svg,.fac.stop .gear svg{animation:none}
+.gear.l{left:calc(50% - var(--bw) / 2 - 6vmin)}.gear.r{left:calc(50% + var(--bw) / 2 - 3vmin)}
+.lamp{position:absolute;left:50%;top:1vmin;width:5vmin;height:5vmin;margin-left:-2.5vmin;border-radius:50%;background:#7a7fa8;z-index:3;box-shadow:0 0 0 .7vmin #2a2f7a}
+.fac.boss .lamp{background:#ff5a3c;box-shadow:0 0 0 .7vmin #2a2f7a,0 0 4vmin #ff5a3c;animation:blink .5s steps(2) infinite}
+.fac.rm.boss .lamp{animation:none}
+@keyframes blink{50%{opacity:.35}}
+.fac.boss .belt::before{background:repeating-linear-gradient(180deg,#8e4b5d 0 3.2vmin,#7d4153 3.2vmin 6.4vmin);background-size:100% 6.4vmin}
+.crate{position:absolute;top:24%;width:var(--kw);display:flex;flex-direction:column;align-items:center;z-index:4;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.crate.no{left:calc(50% - var(--bw) / 2 - var(--kw) - 2.4vmin)}.crate.yes{left:calc(50% + var(--bw) / 2 + 2.4vmin)}
+.crate .box{position:relative;width:100%;aspect-ratio:1/.8;border-radius:2.4vmin;display:grid;place-items:center;box-shadow:0 1vmin 0 var(--sh),inset 0 -1.4vmin 0 rgba(0,0,0,.12);transition:transform .12s}
+.crate.no .box{background:#f0442c;--sh:#b8301d}.crate.yes .box{background:#5cc84a;--sh:#3a9a2c}
+.crate .box svg{width:46%;height:46%}
+.crate .lid{width:108%;height:1.8vmin;border-radius:1vmin;margin-bottom:.4vmin;background:var(--lc);transform-origin:10% 100%;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.crate.no{--lc:#c93520}.crate.yes{--lc:#46a937}
+.crate .lab{margin-top:1.6vmin;font-weight:900;font-size:min(4.2vmin,24px);color:#2a2f7a;background:#fffaf2;border-radius:999px;padding:.15em .7em;box-shadow:0 .5vmin 0 rgba(42,47,122,.15)}
+.crate .n{position:absolute;top:-1.4vmin;right:-1.4vmin;min-width:5.4vmin;height:5.4vmin;border-radius:999px;background:#fffaf2;color:#2a2f7a;font-weight:900;font-size:min(3.4vmin,20px);display:grid;place-items:center;box-shadow:0 .5vmin 0 rgba(42,47,122,.2)}
+.crate.open .lid{transform:rotate(-38deg)}
+.crate.press .box{transform:translateY(.8vmin)}
+.crate.glow .box{box-shadow:0 1vmin 0 var(--sh),0 0 0 1vmin #fff,0 0 5vmin 1vmin #ffe36b}
+.crate.bad .box{filter:saturate(.4) brightness(.8)}
+.tf{position:absolute;left:50%;top:0;width:var(--cw);margin-left:calc(var(--cw) / -2);background:#fffaf2;border-radius:2.6vmin;padding:1.6vmin 1.6vmin 1.4vmin;text-align:center;
+ box-shadow:0 1.2vmin 0 rgba(20,22,60,.35);z-index:5;touch-action:none;will-change:transform;cursor:grab}
+.tf .pic{width:64%;aspect-ratio:1;margin:0 auto 1vmin;box-shadow:none;background:#eef9e6;border-radius:2vmin}
+.tf .s{font-weight:900;font-size:min(3.9vmin,25px);line-height:1.2;color:#2a2f7a}
+.tf .tag{position:absolute;top:4%;padding:.15em .5em;border-radius:1.4vmin;font-weight:900;font-size:min(3.6vmin,22px);color:#fff;opacity:0}
+.tf .tag.y{right:4%;background:#5cc84a;transform:rotate(10deg)}.tf .tag.n{left:4%;background:#f0442c;transform:rotate(-10deg)}
+.tf.hot{box-shadow:0 1.2vmin 0 rgba(20,22,60,.35),0 0 0 .8vmin #ff7a1f}
+.fac .hint{position:absolute;left:50%;top:52%;transform:translateX(-50%);font-weight:900;color:#2a2f7a;background:rgba(255,250,242,.9);border-radius:999px;padding:.3em .9em;font-size:min(3.4vmin,19px);white-space:nowrap;z-index:3}
+.puff{position:absolute;width:6vmin;height:6vmin;border-radius:50%;background:#d9d6e8;z-index:6;pointer-events:none}
+@media (orientation:landscape){.fac{--bw:min(34vw,330px);--cw:min(28vw,250px);--kw:min(17vw,150px)}.belt{bottom:24%}.pit{bottom:16%}.gear{bottom:13%}.crate{top:18%}}
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 const CK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',CX='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-let P,plan;
+const GEAR='<svg viewBox="-50 -50 100 100"><g fill="#7a7fa8" stroke="#2a2f7a" stroke-width="5">'+Array.from({length:8},(_,i)=>`<rect x="-9" y="-48" width="18" height="20" rx="4" transform="rotate(${i*45})"/>`).join('')+'<circle r="32"/></g><circle r="11" fill="#2a2f7a"/></svg>';
+const TIME=[10,8,6.5,5.2];            /* seconds for a card to ride the whole belt, by level */
+let F,belt,cr={},cnt={yes:0,no:0},plan,again=[];
+function near(o){const same=W.filter(x=>x!==o&&x.cat&&x.cat===o.cat);return same.length?same:W.filter(x=>x!==o)}
+function far(o){const d=W.filter(x=>x!==o&&(!o.cat||x.cat!==o.cat));return d.length?d:W.filter(x=>x!==o)}
 L.game({title:'Đúng hay sai',scene:'garden',rounds:10,tags:['g Ngữ pháp','v Đọc hiểu'],
- how:'Nghe câu sư tử đọc. Câu đúng với hình thì chọn dấu tích, sai thì chọn dấu chéo. Bạn cũng có thể quẹt thẻ sang phải hoặc trái.',
- setup(){P=L.el('play');plan=L.shuffle([1,1,1,1,1,0,0,0,0,0])},
- async round(i){const o=L.pick(W),truth=!!plan[i];const other=L.pick(W.filter(x=>x!==o))||o;const s=L.sentence(truth?o:other,i);
-  const wr=L.el('wrap','',P);const card=L.el('tf pop',`<span class="tag n">No</span><span class="tag y">Yes</span><div class="pic">${L.art(o)}</div><div class="s">${s}</div>`,wr);
-  card._truth=truth;const ans=L.el('ans',`<button class="no" aria-label="Sai">${CX}</button><button class="yes" aria-label="Đúng">${CK}</button>`,wr);
-  L.say(s,'think',{show:'Đúng hay sai?'});
-  return new Promise(res=>{let over=false;
-   const decide=async v=>{if(over)return;if(v===truth){over=true;L.lock(true);card.style.transform=`translateX(${v?120:-120}vw) rotate(${v?20:-20}deg)`;L.hit(v?ans.lastChild:ans.firstChild);if(!truth)L.speak('It\'s '+L.an(o.word)+'.');await L.wait(truth?700:1400);wr.remove();L.lock(false);res()}
-     else{L.miss(card);card.style.transform=''}};
-   L.tap(ans.firstChild,()=>decide(false));L.tap(ans.lastChild,()=>decide(true));
-   let sx=null;card.addEventListener('pointerdown',e=>{sx=e.clientX;card.classList.add('dragging');card.setPointerCapture(e.pointerId)});
-   card.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx;card.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;card.querySelector('.y').style.opacity=Math.max(0,dx/120);card.querySelector('.n').style.opacity=Math.max(0,-dx/120)});
-   const up=e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;card.classList.remove('dragging');card.querySelectorAll('.tag').forEach(t=>t.style.opacity=0);if(Math.abs(dx)>L.vmin()*14)decide(dx>0);else card.style.transform=''};
-   card.addEventListener('pointerup',up);card.addEventListener('pointercancel',up)})}
+ how:'Thẻ chạy trên băng chuyền. Câu đúng với hình thì gạt vào thùng xanh Đúng, sai thì gạt vào thùng đỏ Sai. Mỗi thẻ chỉ chọn một lần. Bỏ nhầm thùng hay để thẻ rơi xuống hố đều mất 1 tim. Đúng liên tiếp thì băng chạy nhanh hơn.',
+ setup(){F=L.el('fac'+(RM?' rm':''));
+  F.innerHTML=`<div class="belt"><i class="rail l"></i><i class="rail r"></i></div><div class="pit"></div><div class="gear l">${GEAR}</div><div class="gear r">${GEAR}</div><div class="lamp"></div>
+  <div class="crate no" role="button" aria-label="Sai"><div class="lid"></div><div class="box">${CX}<span class="n">0</span></div><div class="lab">Sai</div></div>
+  <div class="crate yes" role="button" aria-label="Đúng"><div class="lid"></div><div class="box">${CK}<span class="n">0</span></div><div class="lab">Đúng</div></div>
+  <div class="hint">Gạt thẻ hoặc chạm vào thùng</div>`;
+  belt=F.querySelector('.belt');cr.no=F.querySelector('.crate.no');cr.yes=F.querySelector('.crate.yes');
+  plan=L.shuffle([1,1,1,1,1,0,0,0,0,0])},
+ async round(i){
+  const boss=L.boss();F.classList.toggle('boss',boss);if(i>0)F.querySelector('.hint')?.remove();
+  /* a card answered wrong earlier comes back two rounds later */
+  let o,truth,s;const back=again.findIndex(a=>a.at<=i);
+  if(back>=0){({o,truth}=again.splice(back,1)[0])}else{o=L.pick(W);truth=!!plan[i]}
+  if(truth)s=L.sentence(o,i);else{const other=L.pick(L.level>=2||boss?near(o):far(o))||o;s=L.sentence(other,i)}
+  const T=TIME[Math.min(3,L.level)]*(boss?.85:1)*1000;
+  F.style.setProperty('--sp',(T/8000).toFixed(2)+'s');F.classList.remove('stop');
+  const card=L.el('tf',`<span class="tag n">Sai</span><span class="tag y">Đúng</span><div class="pic">${L.art(o)}</div><div class="s">${s}</div>`,F);
+  L.say(s,'think',{show:boss?'Lượt trùm! Đúng hay sai?':'Đúng hay sai?'});
+  const fr=F.getBoundingClientRect(),br=belt.getBoundingClientRect(),ch=card.offsetHeight;
+  const y0=-ch-8,y1=br.bottom-fr.top-ch*.35,yEnd=br.bottom-fr.top+ch*.2;
+  window.__a=()=>truth?cr.yes:cr.no;/* test hook: the right crate */
+  return new Promise(res=>{let over=false,y=y0,last=performance.now(),dx=0,drag=null,raf=0;
+   const put=()=>{card.style.transform=`translate(${dx}px,${y}px) rotate(${dx/22}deg)`;card.classList.toggle('hot',y>(y1-y0)*.62+y0)};put();
+   const tick=t=>{if(over)return;const dt=Math.min(50,t-last);last=t;if(!window.__pause&&!drag)y+=(y1-y0)*dt/T;put();
+    if(y>=y1){drop();return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
+   const finish=async(ok,where)=>{over=true;cancelAnimationFrame(raf);L.lock(true);F.classList.add('stop');
+    const right=truth?cr.yes:cr.no;
+    if(where){const k=where===cr.yes?'yes':'no';where.classList.add('open');await fly(card,where);where.classList.remove('open');
+     if(ok){cnt[k]++;where.querySelector('.n').textContent=cnt[k];L.hit(where)}
+     else{where.classList.add('bad');L.miss(where);right.classList.add('glow')}}
+    else{L.miss(card);right.classList.add('glow')}
+    if(!ok){again.push({o,truth,at:i+2});
+     L.say(truth?s:"It's "+L.an(o.word)+'.','think',{show:truth?'Câu này đúng: '+s:'Câu này sai. Hình là: '+o.word,voice:truth?'Yes. '+s:"No. It's "+L.an(o.word)+'.'});
+     await L.wait(2300)}
+    else{if(!truth)L.speak("It's "+L.an(o.word)+'.');await L.wait(truth?500:1100)}
+    right.classList.remove('glow');cr.no.classList.remove('bad');cr.yes.classList.remove('bad');card.remove();L.lock(false);res()};
+   const drop=async()=>{over=true;L.sfx('whoosh');
+    if(!RM&&card.animate){const a=card.animate([{transform:card.style.transform},{transform:`translate(${dx}px,${yEnd}px) scale(.3) rotate(25deg)`,opacity:.2}],{duration:420,easing:'ease-in',fill:'forwards'});await a.finished}
+    card.style.visibility='hidden';puff(br.left+br.width/2-fr.left,br.bottom-fr.top);finish(false,null)};
+   const choose=v=>{if(over)return;finish(v===truth,v?cr.yes:cr.no)};
+   for(const[k,el]of Object.entries(cr)){el.onpointerdown=e=>{if(over)return;e.preventDefault();el.classList.add('press');setTimeout(()=>el.classList.remove('press'),150);choose(k==='yes')}}
+   card.addEventListener('pointerdown',e=>{if(over)return;drag={x:e.clientX,dx};card.setPointerCapture(e.pointerId);card.style.cursor='grabbing'});
+   card.addEventListener('pointermove',e=>{if(!drag||over)return;dx=drag.dx+e.clientX-drag.x;const k=Math.max(-1,Math.min(1,dx/(L.vmin()*16)));
+    card.querySelector('.y').style.opacity=Math.max(0,k);card.querySelector('.n').style.opacity=Math.max(0,-k);cr.yes.classList.toggle('open',k>.5);cr.no.classList.toggle('open',k<-.5);put()});
+   const up=()=>{if(!drag)return;drag=null;card.style.cursor='';card.querySelectorAll('.tag').forEach(t=>t.style.opacity=0);cr.yes.classList.remove('open');cr.no.classList.remove('open');
+    if(over)return;if(Math.abs(dx)>L.vmin()*12){choose(dx>0)}else{dx=0;last=performance.now();put()}};
+   card.addEventListener('pointerup',up);card.addEventListener('pointercancel',up)})},
+ endText(){return 'Bạn xếp đúng '+(cnt.yes+cnt.no)+' thẻ vào thùng. Thẻ nào sai sẽ quay lại băng chuyền để bạn làm lại.'}
 });
+async function fly(card,box){const a=card.getBoundingClientRect(),b=box.querySelector('.box').getBoundingClientRect();
+ const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height*.3-(a.top+a.height/2);const from=card.style.transform;
+ if(RM||!card.animate){card.style.visibility='hidden';return}
+ L.sfx('whoosh');const an=card.animate([{transform:from},{transform:from+` translate(${dx*.55}px,${dy*.55-L.vmin()*10}px) scale(.6) rotate(${dx>0?14:-14}deg)`,offset:.55},{transform:from+` translate(${dx}px,${dy}px) scale(.18)`,opacity:.6}],{duration:420,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
+ await an.finished;card.style.visibility='hidden';
+ if(box.animate)box.animate([{transform:'scale(1)'},{transform:'scale(1.1,.9)'},{transform:'scale(1)'}],{duration:260,easing:'ease-out'})}
+function puff(x,y){if(RM)return;for(let k=0;k<5;k++){const p=L.el('puff','',F);p.style.left=(x-L.vmin()*3)+'px';p.style.top=(y-L.vmin()*3)+'px';
+ const a=p.animate([{transform:'translate(0,0) scale(.4)',opacity:.9},{transform:`translate(${(k-2)*L.vmin()*5}px,${-L.vmin()*(6+k%2*4)}px) scale(1.4)`,opacity:0}],{duration:650,easing:'ease-out'});a.onfinish=()=>p.remove()}}
 
 })();</script></body></html>

@@ -1,33 +1,108 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Xếp câu</title><link rel="stylesheet" href="../shared/lion.css?v=21"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21"></script><script src="../shared/engine.js?v=21"></script><script src="../shared/lion.js?v=21"></script><script>(function(){const E=window.E;
 /*@ {"title":"Xếp câu","scene":"sky"} */
+/* v21 GDD: design/gdd/g05-xep-cau.md
+   Tàu câu: each word rides its own wagon in the yard. Couple the wagons to the engine in sentence order.
+   A wrong wagon bounces off the track and costs a heart; the right one then couples by itself, so there is no free retry.
+   Level adds decoy wagons (a near word, a wrong grammar form), stops reading the sentence aloud, then adds a departure clock.
+   A sentence built with a mistake comes back two rounds later. */
 const W=L.pool();const order=L.shuffle(W);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css=`
-.wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:2vmin}
-.wrap .pic{width:min(26vmin,26vw);aspect-ratio:1}
-.line{display:flex;flex-wrap:wrap;gap:1.2vmin;justify-content:center;min-height:min(11vmin,64px);padding:1.4vmin 2vmin;border-radius:22px;background:rgba(255,255,255,.4);max-width:96%}
-.chip2{font-weight:900;font-size:min(5vmin,34px);padding:.25em .6em;border-radius:16px;background:#fffaf2;box-shadow:0 .8vmin 0 rgba(42,47,122,.18);transition:transform .15s,opacity .2s}
-.chip2.slot{background:transparent;box-shadow:inset 0 0 0 .4vmin rgba(42,47,122,.25);color:transparent}
-.chip2.set{background:#ffc531}
-.chip2.used{opacity:0;pointer-events:none;transform:scale(.6)}
-.line.done .chip2{background:#5cc84a;color:#fff}
-.bank{display:flex;flex-wrap:wrap;gap:1.6vmin;justify-content:center;max-width:96%}
+.rail{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;--f:min(6vmin,36px);--lx:0px}
+.sign{margin-top:clamp(28px,6vmin,48px);display:flex;align-items:center;gap:2vmin;background:#fffaf2;border-radius:2.6vmin;padding:1.2vmin 2.4vmin 1.2vmin 1.2vmin;box-shadow:0 1vmin 0 rgba(42,47,122,.18)}
+.sign .pic{width:min(22vmin,24vw);aspect-ratio:1;box-shadow:none;background:#eaf4ff;border-radius:2vmin}
+.sign .q{font-weight:900;color:#2a2f7a;font-size:min(4vmin,22px);max-width:34vw;line-height:1.25}
+.sign .q small{display:block;font-size:.72em;color:#6b6f9e;font-weight:800;margin-top:.4em}
+.clock{width:min(60vw,420px);height:1.6vmin;border-radius:999px;background:rgba(42,47,122,.15);margin-top:1.6vmin;overflow:hidden;visibility:hidden}
+.clock i{display:block;height:100%;width:100%;background:#ff7a1f;border-radius:999px;transform-origin:0 50%}
+.rail.timed .clock{visibility:visible}
+.yard{flex:1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2.2vmin 2vmin;max-width:94%;padding:1vmin 0}
+.wg{position:relative;font-weight:900;font-size:var(--f);color:#fff;padding:.3em .55em .55em;border-radius:1.4vmin 1.4vmin .6vmin .6vmin;background:var(--c);box-shadow:inset 0 -.5vmin 0 rgba(0,0,0,.15),0 .7vmin 0 rgba(42,47,122,.25);cursor:pointer;touch-action:manipulation;white-space:nowrap;transition:opacity .2s}
+.wg::before,.wg::after{content:"";position:absolute;bottom:-.9vmin;width:2.2vmin;height:2.2vmin;border-radius:50%;background:#2a2f7a;box-shadow:inset 0 0 0 .55vmin #9aa0d0}
+.wg::before{left:18%}.wg::after{right:18%}
+.wg.gone{opacity:0;pointer-events:none}
+.wg.hint{animation:hint .5s ease-in-out 3 alternate}
+@keyframes hint{to{transform:translateY(-1.4vmin);box-shadow:inset 0 -.5vmin 0 rgba(0,0,0,.15),0 0 0 .7vmin #fff,0 0 3vmin #ffe36b}}
+.wg.nope{background:#9a9cb8}
+.track{position:relative;width:100%;height:min(19vmin,120px);margin-bottom:max(23vh,170px);flex:none}
+.track::before{content:"";position:absolute;left:0;right:0;bottom:2vmin;height:1vmin;background:#6b5a4a;box-shadow:0 2vmin 0 #6b5a4a}
+.track::after{content:"";position:absolute;left:0;right:0;bottom:.6vmin;height:3.6vmin;background:repeating-linear-gradient(90deg,#a2805e 0 1.4vmin,transparent 1.4vmin 5vmin);z-index:-1}
+.tunnel{position:absolute;left:calc(var(--lx) - 1vmin);bottom:1.4vmin;width:min(14vmin,90px);height:min(17vmin,108px);background:#7b6b9e;border-radius:50% 50% 0 0/40% 40% 0 0;z-index:3;box-shadow:inset -1vmin 0 0 rgba(0,0,0,.18)}
+.tunnel::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:72%;border-radius:50% 50% 0 0/40% 40% 0 0;background:#2a2457}
+.train{position:absolute;left:calc(var(--lx) + min(15vmin,96px));bottom:3.2vmin;display:flex;align-items:flex-end;gap:.7vmin;transform-origin:0 100%;z-index:2}
+.train .wg{cursor:default}
+.slot{height:calc(var(--f) * 1.9);min-width:calc(var(--f) * 1.6);border-radius:1.4vmin;border:.4vmin dashed rgba(42,47,122,.35);background:rgba(255,255,255,.35)}
+.eng{width:min(21vmin,130px);flex:none}
+.eng svg{width:100%;display:block;overflow:visible}
+.smoke{position:absolute;width:3.4vmin;height:3.4vmin;border-radius:50%;background:#fff;opacity:.8;pointer-events:none;z-index:4}
+@media (orientation:landscape){.track{margin-bottom:6vh}.rail{--f:min(4.8vmin,34px);--lx:clamp(96px,21vmin,200px)}.sign{margin-top:1vmin}}
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
-document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`.line{background:linear-gradient(180deg,rgba(255,250,240,.92),rgba(255,244,226,.92));border:.35vmin solid #fff;box-shadow:0 .7vmin 0 rgba(42,47,122,.14),0 1.4vmin 2vmin rgba(42,47,122,.14)}.chip2{background:linear-gradient(180deg,#fff,#fff4e2);border:.3vmin solid #fff;box-shadow:0 .7vmin 0 #e2cfae,0 1.2vmin 1.6vmin rgba(42,47,122,.18)}.chip2.slot{background:rgba(42,47,122,.05);border:.3vmin dashed rgba(42,47,122,.22);box-shadow:none}.chip2.set{background:linear-gradient(180deg,#ffd75e,#ffc531);box-shadow:0 .7vmin 0 #e59a00}.line.done .chip2{background:linear-gradient(180deg,#7ad866,#4fbb3c);box-shadow:0 .7vmin 0 #3a9a2c}`}));
-let P;
+const COLS=['#ff7a1f','#2bb3a3','#8a5cf0','#f0447a','#3d8cf0','#5cc84a','#f2b01e'];
+const ENG=`<svg viewBox="0 0 120 92"><g stroke="#2a2f7a" stroke-width="4" stroke-linejoin="round">
+<rect x="52" y="20" width="56" height="50" rx="8" fill="#e8402c"/><rect x="62" y="28" width="36" height="22" rx="5" fill="#bfe8ff"/>
+<rect x="8" y="40" width="50" height="30" rx="10" fill="#ff7a1f"/><rect x="16" y="18" width="14" height="24" rx="4" fill="#2a2f7a"/>
+<path d="M2 70h112" /><rect x="46" y="12" width="68" height="10" rx="5" fill="#2a2f7a"/></g>
+<g fill="#2a2f7a"><circle cx="26" cy="74" r="12"/><circle cx="62" cy="74" r="12"/><circle cx="94" cy="74" r="12"/></g>
+<g fill="#9aa0d0"><circle cx="26" cy="74" r="5"/><circle cx="62" cy="74" r="5"/><circle cx="94" cy="74" r="5"/></g>
+<circle cx="12" cy="52" r="5" fill="#ffe36b" stroke="#2a2f7a" stroke-width="3"/></svg>`;
+const SWAP={is:'are',are:'is',a:'an',an:'a',this:'these',these:'this',he:'she',she:'he',"he's":"she's","she's":"he's",has:'have',have:'has',i:'me',my:'me',your:'you',it:'its',"it's":'its',got:'get',do:'does',does:'do',can:'cans',like:'likes',likes:'like',am:'is',"i've":"I'm","what's":'what',"who's":'who'};
+let R,again=[],clean=0;
 function toks(s){let t=s.split(/\s+/);if(t.length>7){const q=s.indexOf('? ');if(q>0)t=s.slice(0,q+1).split(/\s+/)}return t}
-L.game({title:'Xếp câu',scene:'sky',rounds:6,tags:['g Ngữ pháp','v Câu'],
- how:'Nhìn hình rồi chạm các từ theo đúng thứ tự để xếp thành câu hoàn chỉnh.',
- setup(){P=L.el('play')},
- async round(i){const o=order[i%order.length];const s=L.sentence(o,i);const t=toks(s);const full=t.join(' ');
-  const wr=L.el('wrap','',P);L.el('pic pop',L.art(o),wr);const line=L.el('line','',wr);const slots=t.map(x=>L.el('chip2 slot',x,line));const bank=L.el('bank','',wr);
-  L.say('Make the sentence!','wave',{show:'Xếp câu về hình này',voice:o.word});
-  let pos=0;
-  let mix=L.shuffle(t.map((x,k)=>({x,k})));if(mix.every((m,k)=>m.k===k))mix=mix.reverse();
-  return new Promise(res=>{mix.forEach(m=>{const c=L.el('chip2',m.x,bank);L.tap(c,async()=>{
-    if(m.x===t[pos]){c.classList.add('used');slots[pos].textContent=m.x;slots[pos].className='chip2 set pop';L.sfx('pick');pos++;
-      if(pos===t.length){L.lock(true);line.classList.add('done');L.hit(line);await L.wait(500);L.say(full,'cheer',{keep:false});await L.wait(Math.max(1600,full.length*80));wr.remove();L.lock(false);res()}}
-    else L.miss(c)})})})}
+function decoys(t,o,n){const out=[],low=t.map(x=>x.toLowerCase().replace(/[?.!,]/g,''));
+ for(const k of L.shuffle(t.map((_,k)=>k))){const w=low[k];if(SWAP[w]&&!low.includes(SWAP[w])){let d=SWAP[w];if(/^[A-Z]/.test(t[k]))d=L.cap(d);d+=t[k].match(/[?.!,]*$/)[0];out.push(d);break}}
+ const other=L.pick(W.filter(x=>x!==o&&!x.word.includes(' ')&&(o.cat?x.cat===o.cat:true)))||L.pick(W.filter(x=>x!==o&&!x.word.includes(' ')));
+ if(other&&out.length<n){const k=low.findIndex(w=>w===o.word.toLowerCase());out.push(other.word+(k>=0?t[k].match(/[?.!,]*$/)[0]:''))}
+ return out.filter(d=>!t.includes(d)).slice(0,n)}
+L.game({title:'Xếp câu',scene:'sky',rounds:7,tags:['g Ngữ pháp','v Câu'],
+ how:'Mỗi toa tàu chở một từ. Chạm các toa theo đúng thứ tự để nối vào đầu tàu thành câu. Nối nhầm toa thì toa bị bật ra và mất 1 tim. Lên cấp sẽ có toa đánh lừa và đồng hồ tàu chạy.',
+ setup(){},
+ async round(i){
+  const boss=L.boss(),lv=L.level;let o;const back=again.findIndex(a=>a.at<=i);
+  if(back>=0)o=again.splice(back,1)[0].o;else o=boss?order.reduce((a,b)=>L.sentence(b,i).length>L.sentence(a,i).length?b:a,order[i%order.length]):order[i%order.length];
+  const s=L.sentence(o,i),t=toks(s),full=t.join(' ');
+  const nd=boss?2:lv>=2?2:lv>=1?1:0,timed=boss||lv>=3,listen=lv<2&&!boss;
+  R=L.el('rail'+(timed?' timed':''));
+  R.innerHTML=`<div class="sign"><div class="pic">${L.art(o)}</div><div class="q">${boss?'Lượt trùm!':'Nối toa thành câu'}<small>${t.length} toa${nd?', có '+nd+' toa đánh lừa':''}</small></div></div><div class="clock"><i></i></div><div class="yard"></div>
+   <div class="track"><div class="tunnel"></div><div class="train"><div class="eng">${ENG}</div>${t.map(()=>'<div class="slot"></div>').join('')}</div></div>`;
+  const yard=R.querySelector('.yard'),train=R.querySelector('.train');
+  const fit=()=>{train.style.transform='';const w=train.scrollWidth,room=R.clientWidth-train.offsetLeft-L.vmin()*2;train.style.transform=w>room?`scale(${(room/w).toFixed(3)})`:''};
+  const cars=L.shuffle(t.map((x,k)=>({x,k})).concat(decoys(t,o,nd).map(x=>({x,k:-1}))));
+  if(cars.every((c,k)=>c.k===k))cars.reverse();
+  cars.forEach((c,j)=>{c.el=L.el('wg',c.x,yard);c.el.style.setProperty('--c',COLS[j%COLS.length])});
+  fit();
+  if(listen)L.say(full,'wave',{show:'Nghe rồi nối toa nhé'});else L.say('Make the sentence!','think',{show:'Nhìn hình, nối toa thành câu',voice:'Make the sentence!'});
+  let pos=0,bad=false,over=false;
+  const couple=async c=>{const slot=train.querySelectorAll('.slot')[0];const a=c.el.getBoundingClientRect();
+   c.el.classList.remove('hint');slot.replaceWith(c.el);fit();const b=c.el.getBoundingClientRect();
+   if(!RM&&c.el.animate){const sc=b.width/a.width;await c.el.animate([{transform:`translate(${a.left-b.left+(a.width-b.width)/2}px,${a.top-b.top}px) scale(${1/sc})`},{transform:'translate(0,-2vmin)',offset:.8},{transform:'none'}],{duration:380,easing:'cubic-bezier(.3,1.2,.5,1)'}).finished}
+   L.sfx('pick');pos++};
+  const depart=async()=>{over=true;L.lock(true);
+   if(!bad){L.hit(train);clean++}L.say(full,bad?'think':'cheer',{keep:false});
+   await L.wait(600);L.sfx('whoosh');
+   if(!RM&&train.animate){puffs(train);await train.animate([{transform:train.style.transform||'none'},{transform:(train.style.transform||'')+' translateX(-120vw)'}],{duration:1500,easing:'cubic-bezier(.5,0,.8,.6)',fill:'forwards'}).finished}
+   await L.wait(Math.max(400,full.length*45));R.remove();L.lock(false)};
+  const fault=async(c,why)=>{bad=true;again.push({o,at:i+2});
+   if(c){c.el.classList.add('nope');if(!RM&&c.el.animate)await c.el.animate([{transform:'none'},{transform:'translate(1.4vmin,-3vmin) rotate(12deg)'},{transform:'translate(-1vmin,0) rotate(-6deg)'},{transform:'none'}],{duration:420}).finished;
+    if(c.k<0)c.el.classList.add('gone');else c.el.classList.remove('nope')}
+   L.miss(c?c.el:train);
+   const nx=cars.find(x=>x.k===pos&&!x.el.closest('.train'))||cars.find(x=>x.x===t[pos]&&!x.el.closest('.train'));
+   if(nx){nx.el.classList.add('hint');await L.wait(900);await couple(nx)}};
+  window.__a=()=>cars.find(c=>c.x===t[pos]&&!c.el.closest('.train'))?.el;/* test hook */
+  return new Promise(res=>{
+   let t0=performance.now(),raf=0;const TT=(6+t.length*2.2)*1000*(boss?.9:1),bar=R.querySelector('.clock i');
+   const tick=now=>{if(over)return;if(!timed)return;if(window.__pause){t0+=16}const u=(now-t0)/TT;bar.style.transform=`scaleX(${Math.max(0,1-u)})`;
+    if(u>=1){timeUp();return}raf=requestAnimationFrame(tick)};
+   const timeUp=async()=>{if(over)return;over=true;bad=true;again.push({o,at:i+2});L.miss(train);L.flash('Tàu chạy rồi!');
+    while(pos<t.length){const nx=cars.find(x=>x.x===t[pos]&&!x.el.closest('.train'));if(!nx)break;await couple(nx)}
+    over=false;await depart();res()};
+   if(timed)raf=requestAnimationFrame(tick);
+   cars.forEach(c=>L.tap(c.el,async()=>{if(over||c.el.closest('.train'))return;
+    if(c.x===t[pos]){await couple(c)}else{L.lock(true);await fault(c);L.lock(false)}
+    if(pos===t.length&&!over){cancelAnimationFrame(raf);await depart();res()}}))})},
+ endText(l){return 'Mỗi toa nối sai làm bạn mất 1 tim, câu sai sẽ quay lại sau. Bạn ghép đúng ngay lần đầu '+clean+' câu.'}
 });
+function puffs(train){const r=train.getBoundingClientRect(),p=R.getBoundingClientRect();for(let k=0;k<6;k++)setTimeout(()=>{const s=L.el('smoke','',R);s.style.left=(r.left-p.left+L.vmin()*(3+k*-2))+'px';s.style.top=(r.top-p.top-L.vmin()*2)+'px';
+ const a=s.animate([{transform:'scale(.5)',opacity:.85},{transform:`translate(${-L.vmin()*4}px,${-L.vmin()*10}px) scale(1.8)`,opacity:0}],{duration:800,easing:'ease-out'});a.onfinish=()=>s.remove()},k*180)}
 
 })();</script></body></html>

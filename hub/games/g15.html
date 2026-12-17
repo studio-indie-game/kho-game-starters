@@ -1,69 +1,102 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đua thuyền ngữ pháp</title><link rel="stylesheet" href="../shared/lion.css?v=21"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21"></script><script src="../shared/engine.js?v=21"></script><script src="../shared/lion.js?v=21"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đua thuyền ngữ pháp","scene":"sea"} */
+/* v21 GDD: design/gdd/g15-dua-thuyen.md
+   Steer the lion's boat between three lanes. Each lane has a buoy gate with a word; pass the gate whose word fills the gap.
+   The boat goes through exactly one gate, so every gate is one answer. Tap Chèo nhanh to reach the gate sooner (time bonus).
+   A wrong gate costs a heart and slows the boat; two rival boats keep racing. Level makes gates come faster. */
 const W=L.pool();
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
-.wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:2.6vmin;padding-top:calc(clamp(40px,8vmin,64px) + 1vmin)}
-.river{position:relative;flex:1 1 44%;min-height:0;max-height:58vw;border-radius:3vmin;overflow:hidden;background:#3fb6e0}
-.lane{position:absolute;left:0;right:0;height:33.4%;overflow:hidden}
-.lane::before{content:"";position:absolute;left:0;right:-14vmin;top:66%;height:8%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 6vmin,transparent 6vmin 14vmin);animation:flow 2.4s linear infinite;will-change:transform;pointer-events:none}
-.lane:nth-child(2){background-color:rgba(255,255,255,.05)}
-@keyframes flow{to{transform:translateX(-14vmin)}}
-.fin{position:absolute;right:4%;top:0;bottom:0;width:2.4vmin;background:repeating-linear-gradient(#2a2f7a 0 2.4vmin,#fffaf2 2.4vmin 4.8vmin);opacity:.9}
-.fin::before{content:"";position:absolute;left:-1.2vmin;right:-1.2vmin;top:0;bottom:0;background:repeating-linear-gradient(#fffaf2 0 2.4vmin,#2a2f7a 2.4vmin 4.8vmin);clip-path:inset(0 0 0 50%)}
-.boat{position:absolute;left:0;width:var(--bw);bottom:8%;transition:left 1s cubic-bezier(.25,.9,.3,1);will-change:left}
-.boat .rower{position:absolute;left:28%;bottom:40%;width:44%}
-.boat .rower img{width:100%;display:block}
-.boat svg{position:relative;display:block;width:100%}
-.boat .oar{position:absolute;left:46%;bottom:30%;width:6%;height:70%;background:#8a5a2b;border-radius:99px;transform-origin:50% 20%;transform:rotate(35deg)}
-.boat.row .oar{animation:row .33s ease-in-out 3}
-@keyframes row{50%{transform:rotate(-35deg)}}
-.boat .spl{position:absolute;right:-8%;bottom:4%;width:30%;height:40%;border-radius:50%;background:radial-gradient(#fff 30%,transparent 65%);opacity:0}
-.boat.row .spl{animation:spl .9s}
-@keyframes spl{20%{opacity:.9}100%{opacity:0;transform:translateX(-80%) scale(1.6)}}
-.qa{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2vmin;padding-bottom:1vmin}
-.qrow{display:flex;align-items:center;gap:2.4vmin;background:#fffaf2;border-radius:3vmin;padding:1.4vmin 2.6vmin 1.4vmin 1.4vmin;box-shadow:0 .8vmin 0 rgba(42,47,122,.2);max-width:100%}
-.qrow .pic{width:min(15vmin,17vw);aspect-ratio:1;flex:none;box-shadow:none;background:#fff3dc}
-.sent{font-weight:900;font-size:clamp(20px,4.2vmin,38px);color:#2a2f7a;line-height:1.25}
-.gap{display:inline-block;min-width:2.6em;border-bottom:.18em solid #ff7a1f;text-align:center;color:#ff7a1f;transition:color .2s}
-.gap.ok{color:#3a9a2c;border-color:#5cc84a}
-.opts{display:flex;gap:2vmin;flex-wrap:wrap;justify-content:center}
-.op{text-align:center;background:#2a2f7a;color:#fff;font-weight:900;border-radius:999px;padding:.4em 1.2em;font-size:clamp(20px,4vmin,34px);box-shadow:0 .8vmin 0 #1b1f5a;min-width:4em}
-.op:active{transform:translateY(.6vmin)}
-.op.ok{background:#5cc84a;box-shadow:0 .8vmin 0 #3a9a2c}.op.no{background:#f0442c;box-shadow:0 .8vmin 0 #b8301d;opacity:.7}
-.place{position:absolute;right:1.4vmin;top:1.4vmin;background:#fffaf2;border-radius:999px;padding:.2em .8em;font-weight:900;color:#2a2f7a;font-size:clamp(15px,2.6vmin,22px);z-index:5}
-.place b{color:#ff7a1f}
+body .bub{display:none!important}
+.race{position:absolute;inset:0;display:flex;flex-direction:column;gap:1.4vmin;padding-top:calc(clamp(40px,8vmin,64px) + .6vmin)}
+.bar{position:relative;height:min(7vmin,42px);margin:0 2vmin;border-radius:999px;background:#fffaf2;box-shadow:0 .6vmin 0 rgba(42,47,122,.18);flex:none}
+.bar .ln{position:absolute;left:20%;right:9%;top:50%;height:.6vmin;background:repeating-linear-gradient(90deg,#c9cde8 0 1.6vmin,transparent 1.6vmin 2.8vmin)}
+.bar .flag{position:absolute;right:2.4%;top:16%;height:68%;aspect-ratio:1;border-radius:.8vmin;background:conic-gradient(#2a2f7a 25%,#fff 0 50%,#2a2f7a 0 75%,#fff 0) 0 0/50% 50%}
+.bar .mk{position:absolute;top:50%;width:min(6vmin,36px);height:min(6vmin,36px);margin:calc(min(6vmin,36px) / -2) 0 0 calc(min(6vmin,36px) / -2);border-radius:50%;display:grid;place-items:center;transition:left .9s cubic-bezier(.3,.9,.3,1);box-shadow:0 0 0 .5vmin #fff}
+.bar .mk{overflow:hidden}.bar .mk img{width:110%;margin-top:30%}
+.bar .mk.me{z-index:3;background:#ff7a1f}.bar .mk.r1{background:#21bcc0}.bar .mk.r2{background:#9b7bff}
+.bar .rk{position:absolute;left:1.4vmin;top:50%;transform:translateY(-50%);font-weight:900;font-size:min(3.4vmin,19px);color:#2a2f7a;z-index:4;background:#fffaf2;padding:0 .3em;border-radius:999px}
+.bar .rk b{color:#ff6a13}
+.qrow{display:flex;align-items:center;gap:2vmin;background:#fffaf2;border-radius:2.6vmin;padding:1.2vmin 2vmin 1.2vmin 1.2vmin;box-shadow:0 .8vmin 0 rgba(42,47,122,.2);margin:0 2vmin;flex:none}
+.qrow .pic{width:min(13vmin,15vw);aspect-ratio:1;flex:none;box-shadow:none;background:#fff3dc}
+.sent{font-weight:900;font-size:clamp(18px,4vmin,34px);color:#2a2f7a;line-height:1.25}
+.gap{display:inline-block;min-width:2.4em;border-bottom:.18em solid #ff7a1f;text-align:center;color:#ff7a1f}
+.gap.ok{color:#3a9a2c;border-color:#5cc84a}.gap.no{color:#e03a22;border-color:#f0442c}
+.river{position:relative;flex:1;min-height:0;margin:0 1vmin 1vmin;border-radius:3vmin;overflow:hidden;background:#3fb6e0;touch-action:none;--lw:33.333%}
+.river::before{content:"";position:absolute;left:0;right:0;top:-20vmin;bottom:-20vmin;background:radial-gradient(ellipse 4vmin 1.2vmin,rgba(255,255,255,.4) 60%,transparent 62%) 0 0/16vmin 20vmin,radial-gradient(ellipse 3vmin 1vmin,rgba(255,255,255,.28) 60%,transparent 62%) 8vmin 10vmin/16vmin 20vmin;animation:water var(--wt,2s) linear infinite}
+.river.rm::before{animation:none}
+@keyframes water{to{transform:translateY(20vmin)}}
+.bank{position:absolute;top:0;bottom:0;width:3.4vmin;background:#69c35a;z-index:1}.bank.l{left:0;box-shadow:inset -1vmin 0 0 #4ea83f}.bank.r{right:0;box-shadow:inset 1vmin 0 0 #4ea83f}
+.lanel{position:absolute;top:0;bottom:0;width:.5vmin;background:rgba(255,255,255,.25)}
+.gates{position:absolute;left:3.4vmin;right:3.4vmin;top:0;height:min(13vmin,84px);display:flex;z-index:2;will-change:transform}
+.gate{flex:1;position:relative;display:flex;align-items:center;justify-content:center}
+.gate .w{position:relative;z-index:1;background:#fffaf2;color:#2a2f7a;font-weight:900;font-size:clamp(16px,4vmin,30px);border-radius:1.6vmin;padding:.15em .5em;box-shadow:0 .6vmin 0 rgba(42,47,122,.3);white-space:nowrap}
+.gate::before,.gate::after{content:"";position:absolute;top:50%;width:4vmin;height:4vmin;margin-top:-2vmin;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 18%,#f0442c 20%);box-shadow:0 .5vmin 0 rgba(0,0,0,.18)}
+.gate::before{left:4%}.gate::after{right:4%}
+.gate .rope{position:absolute;left:8%;right:8%;top:50%;height:.5vmin;background:repeating-linear-gradient(90deg,#fff 0 1.2vmin,#f0442c 1.2vmin 2.4vmin)}
+.gate.ok .w{background:#5cc84a;color:#fff}.gate.no .w{background:#f0442c;color:#fff}
+.gate.fade{opacity:.35}
+.me15{position:absolute;bottom:6%;width:calc((100% - 6.8vmin) / 3);left:3.4vmin;display:flex;justify-content:center;z-index:3;transition:transform .22s cubic-bezier(.3,1.2,.5,1);pointer-events:none}
+.me15 .bt{position:relative;width:min(22vmin,130px)}
+.me15 svg{width:100%;display:block}
+.me15 img{position:absolute;left:24%;top:26%;width:52%}
+.me15.wob .bt{animation:wob .5s ease-in-out 2}
+@keyframes wob{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.wake{position:absolute;left:50%;bottom:-18%;width:40%;height:30%;margin-left:-20%;border-radius:50%;background:radial-gradient(rgba(255,255,255,.7),transparent 65%)}
+.rowbtn{position:absolute;right:4.6vmin;bottom:3vmin;z-index:4;font:inherit;font-weight:900;font-size:clamp(15px,3.4vmin,24px);color:#fff;background:#ff7a1f;border-radius:999px;padding:.5em 1em;box-shadow:0 .8vmin 0 #c9520c}
+.rowbtn:active{transform:translateY(.6vmin)}
+.rowbtn.off{opacity:.4}
+.tapl{position:absolute;top:0;bottom:0;z-index:2}
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
-const HULL=(c,d)=>`<svg viewBox="0 0 120 40"><path d="M2 8h116l-14 26q-3 5-9 5H25q-6 0-9-5z" fill="${c}"/><path d="M8 20h104l-8 14q-3 5-9 5H25q-6 0-9-5z" fill="${d}"/><circle cx="36" cy="14" r="3.4" fill="#fffaf2"/><circle cx="84" cy="14" r="3.4" fill="#fffaf2"/></svg>`;
-const HEAD=c=>`<svg viewBox="0 0 40 46"><rect x="10" y="22" width="20" height="24" rx="8" fill="${c}"/><circle cx="20" cy="16" r="13" fill="${c}"/><rect x="9" y="11" width="22" height="8" rx="4" fill="#2a2f7a" opacity=".85"/></svg>`;
+const BOAT='<svg viewBox="0 0 80 120"><path d="M40 4C58 22 66 46 66 74v30q0 12-12 12H26q-12 0-12-12V74C14 46 22 22 40 4z" fill="#ff7a1f" stroke="#2a2f7a" stroke-width="4"/><path d="M40 16C52 32 56 52 56 74v26q0 6-6 6H30q-6 0-6-6V74c0-22 4-42 16-58z" fill="#ffd29c"/><rect x="4" y="70" width="72" height="6" rx="3" fill="#8a5a2b"/></svg>';
 const RULES={"a":["an","am"],"an":["a","and"],"It's":["It","Is"],"is":["are","am"],"Is":["Are","Am"],"I've":["I","I'm"],"got":["get","gets"],"This":["These","Those"],"this":["these","those"],"my":["me","I"],"your":["you","you're"],"like":["likes","liking"],"Do":["Does","Are"],"do":["does","am"],"Who's":["Who","Whose"],"What's":["What","What are"],"He's":["He","His"],"She's":["She","Her"],"isn't":["aren't","not"],"don't":["doesn't","not"],"I'm":["I","I is"],"are":["is","am"]};
 function makeGap(o,i){const s=L.sentence(o,i);const toks=s.split(' ');const cand=[];toks.forEach((t,k)=>{const m=t.match(/^([A-Za-z']+)([?.!,]*)$/);if(m&&RULES[m[1]]&&m[1].toLowerCase()!==o.word)cand.push([k,m[1],m[2]])});
  if(!cand.length||i%4===3){const k=toks.findIndex(t=>t.replace(/[?.!,]/g,'')===o.word.split(' ')[0]);if(k>=0&&!o.word.includes(' ')){const p=toks[k].match(/[?.!,]*$/)[0];return{toks,k,ans:o.word,punc:p,opts:L.shuffle([o.word,...L.pickN(W,2,[o]).map(x=>x.word)]),s,vocab:true}}}
  if(!cand.length&&L.unc(o.word)){const ws=L.pickN(W,2,[o]).map(x=>x.word);return{toks:['It\'s',o.word+'.'],k:1,ans:o.word,punc:'.',opts:L.shuffle([o.word,...ws]),s:"It's "+o.word+'.',vocab:true}}
  if(!cand.length)return{toks:['It\'s',L.an(o.word).split(' ')[0],o.word+'.'],k:1,ans:L.an(o.word).split(' ')[0],punc:'',opts:L.shuffle(['a','an','am']),s:"It's "+L.an(o.word)+'.'};
  const[k,w,p]=L.pick(cand);return{toks,k,ans:w,punc:p,opts:L.shuffle([w,...RULES[w]]),s}}
-let river,boats=[],P,placeEl;
-function rank(){const me=boats[0].p;return 1+boats.slice(1).filter(b=>b.p>me+.001).length}
-function show(){const bw=parseFloat(river.style.getPropertyValue("--bw"))||river.clientWidth*.17;boats.forEach(b=>{b.el.style.left=`calc(${Math.min(1,b.p)} * (96% - ${bw}px))`});placeEl.innerHTML='Hạng <b>'+rank()+'</b>/3'}
+let F,riv,gatesEl,me,bar,mk={},lane=1,pos={me:0,r1:0,r2:0},again=[];
+function rank(){return 1+['r1','r2'].filter(k=>pos[k]>pos.me+.001).length}
+function showBar(){const x=p=>`calc(20% + ${Math.min(1,p)} * 71%)`;mk.me.style.left=x(pos.me);mk.r1.style.left=x(pos.r1);mk.r2.style.left=x(pos.r2);bar.querySelector('.rk').innerHTML='Hạng <b>'+rank()+'</b>'}
+function steer(k){lane=Math.max(0,Math.min(2,k));me.style.transform=`translateX(${lane*100}%)`}
+const TIME=[7,5.8,4.8,4];
 L.game({title:'Đua thuyền ngữ pháp',scene:'sea',rounds:8,tags:['g Ngữ pháp','v Đọc hiểu'],
- how:'Chọn từ đúng điền vào chỗ trống. Mỗi câu đúng, thuyền của sư tử chèo vượt lên. Về đích trước các thuyền khác nhé!',
- setup(){P=L.el('play');const wr=L.el('wrap','',P);river=L.el('river','<div class="lane" style="top:0"></div><div class="lane" style="top:33.3%"></div><div class="lane" style="top:66.6%"></div><div class="fin"></div>',wr);placeEl=L.el('place','',river);
-  const lanes=river.querySelectorAll('.lane');const set=(i,html)=>{const b=L.el('boat','<div class="rower">'+html+'</div><div class="oar"></div>'+HULL(...[['#ff7a1f','#d4471a'],['#21bcc0','#14898d'],['#9b7bff','#6a49de']][i])+'<div class="spl"></div>',lanes[[2,0,1][i]]);return{el:b,p:0}};
-  boats=[set(0,'<img src="../img/lion/happy.webp" alt="">'),set(1,HEAD('#ffc531')),set(2,HEAD('#f0442c'))];
-  const sz=()=>{const lh=river.clientHeight/3;river.style.setProperty('--bw',Math.min(river.clientWidth*.2,lh*1.15)+'px');show()};sz();addEventListener('resize',sz);
-  P._qa=L.el('qa','',wr)},
- async round(i){const o=L.pick(W.filter(w=>w!==window._prev));window._prev=o;const g=makeGap(o,i);window._ans=g.ans;
-  const qa=P._qa;qa.innerHTML='';const q=L.el('qrow pop','<div class="pic">'+L.art(o)+'</div>',qa);
-  const st=L.el('sent','',q);st.innerHTML=g.toks.map((t,k)=>k===g.k?'<span class="gap">?</span>'+g.punc:t).join(' ');
-  const opts=L.el('opts','',qa);L.say(g.vocab?'Which word fits?':'Choose the right word!','wave',{show:'Chọn từ đúng nhé!',voice:g.vocab?'Which word fits?':'Choose the right word!'});
-  let tries=0;
-  await new Promise(res=>{g.opts.forEach((w,k)=>{const b=L.el('op pop',w,opts);b.style.animationDelay=k*80+'ms';b._ok=w===g.ans;L.tap(b,async()=>{
-   if(w===g.ans){L.lock(true);b.classList.add('ok');const gp=st.querySelector('.gap');gp.textContent=w;gp.classList.add('ok');L.hit(b);
-    const me=boats[0];me.p+=tries?.07:.125;me.el.classList.remove('row');void me.el.offsetWidth;me.el.classList.add('row');L.sfx('splash');
-    boats.slice(1).forEach(b=>{b.p+=.082+Math.random()*.036;b.el.classList.remove('row');void b.el.offsetWidth;b.el.classList.add('row')});show();
-    L.say(g.s,'cheer',{keep:false});await L.wait(Math.max(1900,g.s.length*80));L.lock(false);res()}
-   else{tries++;b.classList.add('no','off');L.miss(b)}})})})},
- endText(){const r=rank();return 'Thuyền sư tử về '+(r===1?'nhất':'hạng '+r)+'. Bạn điền đúng ngay lần đầu '+document.querySelectorAll('.prog b.ok').length+'/8 câu.'}
+ how:'Lái thuyền sang trái phải để đi qua cổng phao có từ đúng điền vào câu. Thuyền đi qua cổng nào là chọn từ đó, sai mất 1 tim và thuyền bị chậm lại. Chạm Chèo nhanh để tới cổng sớm hơn và được thêm điểm.',
+ setup(){F=L.el('race');
+  F.innerHTML=`<div class="bar"><div class="ln"></div><div class="flag"></div><span class="rk"></span><i class="mk r1"></i><i class="mk r2"></i><i class="mk me"><img src="../img/lion/happy.webp" alt=""></i></div>
+  <div class="qrow"><div class="pic"></div><div class="sent"></div></div>
+  <div class="river${RM?' rm':''}"><i class="bank l"></i><i class="bank r"></i><i class="lanel" style="left:calc(3.4vmin + (100% - 6.8vmin) / 3)"></i><i class="lanel" style="left:calc(3.4vmin + (100% - 6.8vmin) * 2 / 3)"></i>
+   <div class="gates"></div><div class="me15"><div class="bt"><div class="wake"></div>${BOAT}<img src="../img/lion/happy.webp" alt=""></div></div><button class="rowbtn">Chèo nhanh</button></div>`;
+  bar=F.querySelector('.bar');['me','r1','r2'].forEach(k=>mk[k]=bar.querySelector('.mk.'+k));riv=F.querySelector('.river');gatesEl=F.querySelector('.gates');me=F.querySelector('.me15');
+  for(let k=0;k<3;k++){const t=document.createElement('div');t.className='tapl';t.style.left=`calc(3.4vmin + (100% - 6.8vmin) * ${k} / 3)`;t.style.width='calc((100% - 6.8vmin) / 3)';riv.appendChild(t);t.addEventListener('pointerdown',e=>{e.preventDefault();steer(k)})}
+  let sx=null;riv.addEventListener('pointerdown',e=>{sx=e.clientX});riv.addEventListener('pointerup',e=>{if(sx!=null&&Math.abs(e.clientX-sx)>L.vmin()*8)steer(lane+(e.clientX>sx?1:-1));sx=null});
+  addEventListener('keydown',e=>{if(e.key==='ArrowLeft')steer(lane-1);if(e.key==='ArrowRight')steer(lane+1)});
+  steer(1);showBar()},
+ async round(i){
+  const boss=L.boss(),lv=L.level;let job=again.findIndex(a=>a.at<=i);job=job>=0?again.splice(job,1)[0]:null;
+  const o=job?job.o:L.pick(W.filter(w=>w!==window._prev));window._prev=o;const g=job?job.g:makeGap(o,i);
+  F.querySelector('.qrow .pic').innerHTML=L.art(o);const st=F.querySelector('.sent');st.innerHTML=g.toks.map((t,k)=>k===g.k?'<span class="gap">?</span>'+g.punc:t).join(' ');
+  L.say(g.toks.map((t,k)=>k===g.k?'blank'+g.punc:t).join(' '),null,{show:'',voice:boss?'Last gate! Choose the right word!':'Choose the right word!'});
+  const opts=L.shuffle(g.opts.slice(0,3));gatesEl.innerHTML=opts.map(w=>`<div class="gate"><i class="rope"></i><span class="w">${w}</span></div>`).join('');
+  const T=TIME[Math.min(3,lv)]*(boss?.85:1)*1000;riv.style.setProperty('--wt',(T/3500).toFixed(2)+'s');
+  const rb=F.querySelector('.rowbtn');rb.classList.remove('off');
+  const H=riv.clientHeight,gh=gatesEl.offsetHeight,yEnd=me.offsetTop+me.offsetHeight*.25-gh/2;
+  window.__a=()=>riv.querySelectorAll('.tapl')[opts.indexOf(g.ans)];/* test hook */
+  return new Promise(res=>{let y=-gh,last=performance.now(),fast=1,done=false;
+   rb.onpointerdown=e=>{e.preventDefault();e.stopPropagation();if(done)return;fast=3.2;rb.classList.add('off');L.sfx('splash')};
+   const tick=t=>{if(done)return;const dt=Math.min(50,t-last);last=t;if(!window.__pause)y+=(yEnd+gh)*dt/T*fast;gatesEl.style.transform=`translateY(${y}px)`;
+    if(y>=yEnd){pass();return}requestAnimationFrame(tick)};requestAnimationFrame(tick);
+   const pass=async()=>{done=true;L.lock(true);const w=opts[lane],ok=w===g.ans,gs=[...gatesEl.children];
+    gs.forEach((x,k)=>{if(k!==lane)x.classList.add('fade')});gs[lane].classList.add(ok?'ok':'no');
+    const gp=st.querySelector('.gap');gp.textContent=ok?w:g.ans;gp.classList.add(ok?'ok':'no');
+    if(ok){L.hit(gs[lane]);pos.me+=.125+(fast>1?.02:0);L.sfx('splash')}
+    else{L.miss(gs[lane]);me.classList.add('wob');setTimeout(()=>me.classList.remove('wob'),1000);pos.me+=.03;again.push({o,g,at:i+2});const right=gs[opts.indexOf(g.ans)];if(right){right.classList.remove('fade');right.classList.add('ok')}}
+    pos.r1+=.1+Math.random()*.03;pos.r2+=.095+Math.random()*.035;showBar();
+    L.say(g.s,ok?'cheer':'think',{show:'',keep:false});
+    if(!RM)await gatesEl.animate([{transform:`translateY(${y}px)`},{transform:`translateY(${H}px)`}],{duration:700,easing:'ease-in',fill:'forwards'}).finished;
+    await L.wait(ok?Math.max(900,g.s.length*55):Math.max(1800,g.s.length*80));gatesEl.innerHTML='';gatesEl.style.transform='';L.lock(false);res()}})},
+ endText(){const r=rank();return 'Thuyền sư tử về '+(r===1?'nhất, giành cúp!':'hạng '+r+'. Đi đúng cổng liên tiếp để vượt lên nhé.')}
 });
 
 })();</script></body></html>
