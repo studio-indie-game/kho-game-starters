@@ -280,9 +280,9 @@ button.pill{border:0;font:inherit;color:inherit;cursor:pointer}
 .sp.empty{filter:grayscale(.7) brightness(1.06) drop-shadow(0 0 2px rgba(255,255,255,.9));opacity:.62}
 .spark{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none}
 .spark svg{width:100%;height:100%;display:block}
-.point{position:absolute;width:64px;height:74px;margin-left:-32px;pointer-events:none;animation:pbob .9s ease-in-out infinite;filter:drop-shadow(0 4px 0 rgba(200,120,30,.35))}
+.point{position:absolute;width:64px;height:74px;margin-left:-32px;pointer-events:none;animation:pbob 1.5s ease-in-out infinite;filter:drop-shadow(0 4px 0 rgba(200,120,30,.35))}
 .point svg{width:100%;height:100%}
-@keyframes pbob{50%{transform:translateY(-16px)}}
+@keyframes pbob{50%{transform:translateY(-12px)}}
 #talkBtn{position:absolute;z-index:4;width:76px;height:68px;border:0;padding:0;background:none;cursor:pointer;display:none;animation:tbob 2.4s ease-in-out infinite}
 #talkBtn svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 0 rgba(200,140,70,.4)) drop-shadow(0 0 10px rgba(255,215,90,.85))}
 #talkBtn.on{display:block}
@@ -1993,10 +1993,10 @@ var _renderShop=renderShop;renderShop=function(){_renderShop();if(SHOP_TAB==='we
  +'.pfx>i{position:absolute;display:block;will-change:transform}.pfx svg{display:block;width:100%;height:auto;overflow:visible}'
  +'.pfx .fw{transform-origin:50% 50%;animation:pkspin 30s linear infinite}@keyframes pkspin{to{transform:rotate(360deg)}}'
  +'.pfx .cl{animation:pkcl 46s ease-in-out infinite alternate}@keyframes pkcl{from{transform:translateX(-35%)}to{transform:translateX(35%)}}'
- +'.pfx .hb{animation:pkbob 4.6s ease-in-out infinite alternate}@keyframes pkbob{from{transform:translateY(-10%)}to{transform:translateY(10%)}}'
- +'.pfx .fl{transform-origin:0 50%;animation:pkfl 1.4s ease-in-out infinite alternate}@keyframes pkfl{from{transform:skewY(-8deg) scaleX(.92)}to{transform:skewY(6deg) scaleX(1)}}'
+ +'.pfx .hb{animation:pkbob 4.6s ease-in-out infinite alternate}@keyframes pkbob{from{transform:translateY(-7%)}to{transform:translateY(7%)}}'
+ +'.pfx .fl{transform-origin:0 50%;animation:pkfl 2.6s ease-in-out infinite alternate}@keyframes pkfl{from{transform:skewY(-5deg) scaleX(.95)}to{transform:skewY(4deg) scaleX(1)}}'
  +'.pfx .vw{animation:pkwalk var(--wt,16s) linear infinite}@keyframes pkwalk{0%{transform:translateX(0)}46%{transform:translateX(var(--dx))}50%{transform:translateX(var(--dx)) scaleX(-1)}96%{transform:translateX(0) scaleX(-1)}100%{transform:translateX(0)}}'
- +'.pfx .vw>svg{animation:pkstep .34s ease-in-out infinite alternate}@keyframes pkstep{from{transform:translateY(0)}to{transform:translateY(-7%)}}'
+ +'.pfx .vw>svg{animation:pkstep .5s ease-in-out infinite alternate}@keyframes pkstep{from{transform:translateY(0)}to{transform:translateY(-5%)}}'
  +'.pfx .bt{animation:pkboat 7s ease-in-out infinite alternate}@keyframes pkboat{from{transform:translate(-60%,0) rotate(-3deg)}to{transform:translate(60%,-6%) rotate(3deg)}}'
  +'#games:not(.on) .pfx *{animation-play-state:paused}@media (prefers-reduced-motion:reduce){.pfx *{animation:none!important}}'
  +'#plion{width:calc(5.4% * var(--ds,1))}.pm.por #plion{width:10%}.pm.narrow #plion{width:14%}'

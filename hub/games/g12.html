@@ -26,10 +26,11 @@ function flap(){if(!run)return;vy=-L.vmin()*.95;L.sfx('pop');if(tapHint){tapHint
 function mkGate(t){const g=L.el('gate','',A);const wrong=L.pick(W.filter(w=>w!==t))||t;const up=Math.random()<.5;const top=up?t:wrong,bot=up?wrong:t;
  g.innerHTML=`<div class="pil t" style="height:${GAP[0]*100+2}%"></div><div class="hole" style="top:${GAP[0]*100}%;height:${(GAP[1]-GAP[0])*100}%"><div class="pic">${L.art(top)}</div></div><div class="pil" style="top:${GAP[1]*100}%;height:${(GAP2[0]-GAP[1])*100}%"></div><div class="hole" style="top:${GAP2[0]*100}%;height:${(GAP2[1]-GAP2[0])*100}%"><div class="pic">${L.art(bot)}</div></div><div class="pil b" style="height:${(1-GAP2[1])*100+2}%"></div>`;
  const o={g,gx:Ws+20,okTop:up,t,passed:false};gates.push(o);return o}
-function tick(){if(!run)return;const fw=Math.min(L.vmin()*15,Hs*.16),fh=fw*1.27,gw=Math.min(L.vmin()*22,Ws*.2);
- vy+=L.vmin()*.04;vy=Math.min(vy,L.vmin()*1.1);y+=vy;if(y<fh*.3){y=fh*.3;vy=0}if(y>Hs-fh){y=Hs-fh;vy=0}
+let tl=0;
+function tick(t){if(!run){tl=0;return}const f=t&&tl?Math.min(2.5,(t-tl)/16.667):1;if(t)tl=t;const fw=Math.min(L.vmin()*15,Hs*.16),fh=fw*1.27,gw=Math.min(L.vmin()*22,Ws*.2);
+ vy+=L.vmin()*.04*f;vy=Math.min(vy,L.vmin()*1.1);y+=vy*f;if(y<fh*.3){y=fh*.3;vy=0}if(y>Hs-fh){y=Hs-fh;vy=0}
  const sp=Ws/420;
- for(const o of gates){o.gx-=sp;o.g.style.transform=`translateX(${o.gx}px)`;
+ for(const o of gates){o.gx-=sp*f;o.g.style.transform=`translateX(${o.gx}px)`;
   const fx0=x+fw*.2,fx1=x+fw*.8,fy0=y+fh*.12,fy1=y+fh*.9;const px0=o.gx+gw*.12,px1=o.gx+gw*.88;
   if(fx1>px0&&fx0<px1){const segs=[[-1e9,GAP[0]*Hs],[GAP[1]*Hs,GAP2[0]*Hs],[GAP2[1]*Hs,1e9]];
    for(const[a,b]of segs){if(fy1>a&&fy0<b){/* bump a pillar: push back gently */const mid=(a+b)/2;if(mid<fy0){y+=L.vmin()*.6;vy=Math.abs(vy)*.3}else{y-=L.vmin()*.6;vy=-Math.abs(vy)*.3}if(!o.bonk){o.bonk=1;L.sfx('boing')}}}}

@@ -4,9 +4,10 @@ const W=L.pool();
 const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
 .wrap{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:2.6vmin;padding-top:calc(clamp(40px,8vmin,64px) + 1vmin)}
 .river{position:relative;flex:1 1 44%;min-height:0;max-height:58vw;border-radius:3vmin;overflow:hidden;background:#3fb6e0}
-.lane{position:absolute;left:0;right:0;height:33.4%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 6vmin,transparent 6vmin 14vmin) 0 70%/100% 8% no-repeat;animation:flow 1.6s linear infinite}
+.lane{position:absolute;left:0;right:0;height:33.4%;overflow:hidden}
+.lane::before{content:"";position:absolute;left:0;right:-14vmin;top:66%;height:8%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.28) 0 6vmin,transparent 6vmin 14vmin);animation:flow 2.4s linear infinite;will-change:transform;pointer-events:none}
 .lane:nth-child(2){background-color:rgba(255,255,255,.05)}
-@keyframes flow{to{background-position:-14vmin 70%}}
+@keyframes flow{to{transform:translateX(-14vmin)}}
 .fin{position:absolute;right:4%;top:0;bottom:0;width:2.4vmin;background:repeating-linear-gradient(#2a2f7a 0 2.4vmin,#fffaf2 2.4vmin 4.8vmin);opacity:.9}
 .fin::before{content:"";position:absolute;left:-1.2vmin;right:-1.2vmin;top:0;bottom:0;background:repeating-linear-gradient(#fffaf2 0 2.4vmin,#2a2f7a 2.4vmin 4.8vmin);clip-path:inset(0 0 0 50%)}
 .boat{position:absolute;left:0;width:var(--bw);bottom:8%;transition:left 1s cubic-bezier(.25,.9,.3,1);will-change:left}

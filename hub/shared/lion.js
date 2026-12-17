@@ -150,11 +150,13 @@ L.lock=v=>{busy=v};
 L.game=function(g){G=g;rounds=g.rounds||8;done=[];
  document.body.classList.add(g.scene||'sky');
  const sc=mk('div','scene',SC19(g.scene||'sky'));document.body.appendChild(sc);
+  sc.querySelectorAll('.wv').forEach((el,i)=>L.calm(el,s=>{el.style.transform=`translateX(${(2+2*L.wave(s,11,i*1.9)).toFixed(3)}vmin)`}));
+  sc.querySelectorAll('.bf').forEach((el,i)=>{const w=el.firstElementChild,p=i*2.3;L.calm(el,s=>{el.style.transform=`translate(${(8-8*Math.cos(s*TAU/20+p)).toFixed(2)}vmin,${(-3*L.wave(s,13,p)).toFixed(2)}vmin) rotate(${(5*L.wave(s,8,p)).toFixed(1)}deg)`;if(w)w.style.transform=`scaleX(${(.74+.26*Math.cos(s*TAU/.9+p)).toFixed(3)})`})});
  const top=mk('div','top');top.innerHTML=`<button class="rb" id="back" aria-label="Quay lại">${BACK}</button><div class="title">${g.title}</div><div class="prog" aria-label="Tiến độ"></div><button class="rb" id="snd" aria-label="Bật tắt âm thanh">${SOUND}</button>`;document.body.appendChild(top);prog=$('.prog',top);
  $('#back').onclick=()=>{L.sfx('tap');E.goBack()};
  $('#snd').onclick=()=>{mute=!mute;try{(window.PetVoice?PetVoice.stop():speechSynthesis.cancel())}catch(e){}$('#snd .w').style.display=mute?'none':'';$('#snd .x').style.display=mute?'':'none'};
  L.stage=mk('div','stage');document.body.appendChild(L.stage);
- host=mk('div','host','<img alt="Sư tử" src="'+IMG+'idle.webp">');img=$('img',host);document.body.appendChild(host);
+ host=mk('div','host','<img alt="Sư tử" src="'+IMG+'idle.webp">');img=$('img',host);document.body.appendChild(host);L.calm(img,s=>{const b=.011*L.wave(s,4.4);img.style.transform=`scale(${(1+b).toFixed(4)},${(1-b).toFixed(4)})`});
  bub=mk('div','bub off',`<button class="ear" aria-label="Nghe lại">${SPK}</button><span class="pp" style="display:none"></span><span class="t"></span>`);document.body.appendChild(bub);
  bub.onclick=L.repeat;host.onclick=()=>{L.repeat();L.hop()};
  flashEl=mk('div','flash');document.body.appendChild(flashEl);comboEl=mk('div','combo off',STAR+'<span></span>');document.body.appendChild(comboEl);watchStage();
@@ -176,6 +178,11 @@ L.vmin=()=>Math.min(innerWidth,innerHeight)/100;
 L.flyTo=(el,toEl,ms=380)=>new Promise(res=>{const a=el.getBoundingClientRect(),b=toEl.getBoundingClientRect();const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);const an=el.animate([{transform:'translate(0,0)'},{transform:`translate(${dx}px,${dy}px) scale(${b.width/a.width})`}],{duration:ms,easing:'cubic-bezier(.3,.8,.4,1)',fill:'forwards'});an.onfinish=()=>res()});
 /* ---------- v19 polish: press squash, staggered pop-in, hit/miss juice, combo, idle nudge ---------- */
 const RM19=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* v20c calm motion: idle sway and bob run on one clock, read from real time each frame, so they stay slow and even at any frame rate */
+const CALM=[];const TAU=Math.PI*2;
+L.calm=(el,fn)=>{if(el&&!RM19)CALM.push([el,fn])};
+L.wave=(s,per,ph=0)=>Math.sin(s*TAU/per+ph);
+if(!RM19)requestAnimationFrame(function calmLoop(t){if(!document.hidden){const s=t/1000;for(let i=CALM.length-1;i>=0;i--){const c=CALM[i],el=c[0];if(!el.isConnected){if(el._cs)CALM.splice(i,1);continue}el._cs=1;c[1](s,el)}}requestAnimationFrame(calmLoop)});
 let streak=0,lastIn=performance.now(),inRound=false,comboEl=null,nudgeAt=0;
 const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function fixed(cls,html,x,y,w,h){const e=mk('div',cls,html||'');Object.assign(e.style,{left:(x-w/2)+'px',top:(y-h/2)+'px',width:w+'px',height:h+'px'});document.body.appendChild(e);return e}
@@ -193,7 +200,7 @@ function hitFx(el){let x=innerWidth/2,y=innerHeight*.45,w=0,h=0;if(Array.isArray
  E.burst&&E.burst(x,y,12,{shape:'star',colors:['#ffc531','#fff6b0','#ff9a3c','#fff'],size:11,speed:8});flyStar(x,y)}
 function setCombo(){if(!comboEl)return;if(streak>=3){comboEl.querySelector('span').textContent='×'+streak;comboEl.classList.remove('off');comboEl.animate([{scale:'1'},{scale:'1.3'},{scale:'1'}],{duration:320,easing:'cubic-bezier(.3,1.6,.5,1)',composite:'add'})}else comboEl.classList.add('off')}
 function missFx(el){if(RM19||!el||!el.animate)return;el.animate([{outline:'.7vmin solid rgba(255,96,80,.95)',outlineOffset:'.2vmin',filter:'saturate(.6)'},{outline:'.7vmin solid rgba(255,96,80,0)',outlineOffset:'1.2vmin',filter:'none'}],{duration:650,easing:'ease-out'})}
-setInterval(()=>{const now=performance.now();if(!inRound||busy||document.hidden||now-lastIn<8000||now-nudgeAt<8000||!L.stage)return;nudgeAt=now;let k=0;const A=innerWidth*innerHeight;
- L.stage.querySelectorAll(POPSEL).forEach(el=>{if(k>7)return;const r=el.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight||r.width*r.height>A*.14||getComputedStyle(el).visibility==='hidden')return;el.animate([{rotate:'0deg'},{rotate:'-7deg'},{rotate:'6deg'},{rotate:'-3deg'},{rotate:'0deg'}],{duration:620,delay:k++*90,easing:'ease-in-out'})});if(host&&host.offsetParent)L.hop()},1000);
+setInterval(()=>{const now=performance.now();if(!inRound||busy||document.hidden||now-lastIn<10000||now-nudgeAt<12000||!L.stage)return;nudgeAt=now;let k=0;const A=innerWidth*innerHeight;
+ L.stage.querySelectorAll(POPSEL).forEach(el=>{if(k>5)return;const r=el.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight||r.width*r.height>A*.14||getComputedStyle(el).visibility==='hidden')return;el.animate([{scale:'1',rotate:'0deg'},{scale:'1.05',rotate:'-2.5deg'},{scale:'1.03',rotate:'2deg'},{scale:'1',rotate:'0deg'}],{duration:1500,delay:k++*220,easing:'ease-in-out'})});if(host&&host.offsetParent&&(L._nd=(L._nd||0)+1)%2)L.hop()},1000);
 window.L=L;
 })();

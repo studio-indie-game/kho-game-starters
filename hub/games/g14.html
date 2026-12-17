@@ -12,7 +12,7 @@ const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc
 .kart{width:var(--k)}
 .kart img{position:absolute;left:21%;width:58%;bottom:44%;z-index:0}
 .kart svg{position:relative;z-index:1;display:block;width:100%}
-.kart.boost::after{content:"";position:absolute;left:30%;right:30%;top:96%;height:40%;border-radius:0 0 50% 50%;background:radial-gradient(#ffd84d 30%,#ff7a1f 60%,transparent 70%);animation:fire .12s infinite alternate}
+.kart.boost::after{content:"";position:absolute;left:30%;right:30%;top:96%;height:40%;border-radius:0 0 50% 50%;background:radial-gradient(#ffd84d 30%,#ff7a1f 60%,transparent 70%);animation:fire .2s ease-in-out infinite alternate}
 @keyframes fire{to{transform:scaleY(1.3)}}
 .rank{position:absolute;left:2vmin;top:2vmin;z-index:200;background:#fffaf2;color:#2a2f7a;border-radius:999px;padding:.3em .9em;font-weight:900;font-size:clamp(16px,3vmin,26px);box-shadow:0 .6vmin 0 rgba(42,47,122,.2)}
 .rank b{color:#ff7a1f}
@@ -49,7 +49,7 @@ function tick(t){const dt=Math.min(.05,(t-(last||t))/1000);last=t;
  signs=signs.filter(s=>{if(s.z<-1.4){s.el.remove();return false}return true});
  const vr=vT*1.02;for(const r of rivals){r.z+=(vr-v)*dt*.9;const vis=r.z>-1.3&&r.z<14;r.el.style.display=vis?'':'none';if(vis){const k=Math.min(Wd*.2,Hd*.3)*S(r.z)/S(.12);r.el.style.width=k+'px';r.el.style.transform=`translate(${LX(r.l,r.z)-k/2}px,${Y(r.z)-k*.62}px)`;r.el.style.zIndex=Math.round(100-r.z*5)}}
  if(finish)finish.z-=v*dt;
- const k=Math.min(Wd*.2,Hd*.3),kxp=LX(lx,.12)-k/2,bob=Math.sin(t/90)*(v>.5?1.2:0);kart.style.transform=`translate(${kxp}px,${Hd-k*.62-L.vmin()*1.6+bob}px) rotate(${(lane-lx)*-10}deg)`;kart.classList.toggle('boost',boostT>0);
+ const k=Math.min(Wd*.2,Hd*.3),kxp=LX(lx,.12)-k/2,bob=Math.sin(t/170)*(v>.5?1:0);kart.style.transform=`translate(${kxp}px,${Hd-k*.62-L.vmin()*1.6+bob}px) rotate(${(lane-lx)*-10}deg)`;kart.classList.toggle('boost',boostT>0);
  const rk=1+rivals.filter(r=>r.z>.12).length;if(rankEl._r!==rk){rankEl._r=rk;rankEl.innerHTML='Hạng <b>'+rk+'</b>/4'}
  draw();requestAnimationFrame(tick)}
 function steer(d){const n=Math.max(-1,Math.min(1,lane+d));if(n!==lane){lane=n;L.sfx('tap')}if(hint){hint.remove();hint=null}}

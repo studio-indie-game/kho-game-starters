@@ -44,7 +44,7 @@ L.game({title:'Bắn bong bóng',scene:'sky',rounds:8,tags:['v Từ vựng','v N
    A.onpointermove=e=>{if(!down||shooting)return;ang=angle(...pos(e));guide(ang)};
    A.onpointerup=e=>{if(!down||shooting)return;down=false;aim.innerHTML='';if(hint)hint.remove();fire(ang)};
    const fire=a=>{shooting=true;L.sfx('whoosh');const cx=Wd/2,cy=Hd-L.vmin()*8;const s=L.el('shot','',A);let x=cx,y=cy,vx=Math.sin(a),vy=-Math.cos(a),sp=L.vmin()*2.2,br=L.vmin()*2.5;
-    const step=()=>{for(let k=0;k<3;k++){x+=vx*sp/3;y+=vy*sp/3;if(x<br){x=br;vx=-vx}if(x>Wd-br){x=Wd-br;vx=-vx}
+    let tl=0;const step=t=>{const f=t&&tl?Math.min(2.5,(t-tl)/16.667):1;if(t)tl=t;const st=sp*f/3;for(let k=0;k<3;k++){x+=vx*st;y+=vy*st;if(x<br){x=br;vx=-vx}if(x>Wd-br){x=Wd-br;vx=-vx}
       const hitB=bubs.find(b=>Math.hypot(b.x-x,b.y-y)<R+br*.8);
       if(hitB||y<br){s.remove();return done(hitB)}}
      s.style.left=x+'px';s.style.top=y+'px';requestAnimationFrame(step)};step()};

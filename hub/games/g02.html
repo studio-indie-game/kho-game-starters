@@ -9,19 +9,20 @@ const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc
 .bank i{position:absolute;bottom:18%;width:5vmin;height:5vmin;border-radius:50% 50% 45% 45%;background:#3a9a2c;box-shadow:2.4vmin .6vmin 0 -.6vmin #46a836}
 .flag{position:absolute;bottom:10%;width:7vmin;height:12vmin;z-index:2}
 .flag svg{width:100%;height:100%;overflow:visible}
-.flag .fg{transform-box:fill-box;transform-origin:0 50%;animation:wave 1.2s ease-in-out infinite alternate}
-@keyframes wave{to{transform:skewY(-8deg) scaleX(.9)}}
-.lane{position:absolute;left:0;right:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.0) 0 7vmin,rgba(255,255,255,.18) 7vmin 9vmin,rgba(255,255,255,0) 9vmin 18vmin);background-size:18vmin 100%;animation:flow 3s linear infinite}
-.lane.r{animation-direction:reverse}.lane:nth-of-type(odd){background-color:rgba(255,255,255,.04)}
+.flag .fg{transform-box:fill-box;transform-origin:0 50%;animation:wave 2.8s ease-in-out infinite alternate}
+@keyframes wave{to{transform:skewY(-5deg) scaleX(.94)}}
+.lane{position:absolute;left:0;right:0;overflow:hidden}
+.lane::before{content:"";position:absolute;top:0;bottom:0;left:-18vmin;right:-18vmin;background:repeating-linear-gradient(90deg,rgba(255,255,255,.0) 0 7vmin,rgba(255,255,255,.18) 7vmin 9vmin,rgba(255,255,255,0) 9vmin 18vmin);background-size:18vmin 100%;animation:flow 6s linear infinite;will-change:transform;pointer-events:none}
+.lane.r::before{animation-direction:reverse}.lane:nth-of-type(odd){background-color:rgba(255,255,255,.04)}
 .lane::after{content:"";position:absolute;left:0;right:0;top:46%;height:.5vmin;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 3vmin,transparent 3vmin 14vmin)}
-@keyframes flow{to{background-position:18vmin 0}}
+@keyframes flow{to{transform:translateX(18vmin)}}
 .pad{position:absolute;left:0;top:0;width:var(--ps);height:var(--ps);z-index:3;will-change:transform}
 .pad .lf{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#8ee27e,#5cc84a 60%,#3a9a2c);box-shadow:0 .9vmin 0 #2f8a24,0 1.4vmin 1.6vmin rgba(0,60,90,.35)}
 .pad .lf::before{content:"";position:absolute;right:6%;top:8%;width:28%;height:28%;background:#3fb6e0;clip-path:polygon(0 0,100% 0,0 100%);transform:rotate(30deg)}
 .pad .pic{position:absolute;left:12%;top:10%;width:76%;height:76%;border-radius:50%;box-shadow:0 .5vmin 0 #d9c7a4;pointer-events:none}
 .pad.next .lf{box-shadow:0 .9vmin 0 #2f8a24,0 0 0 .7vmin #fff,0 0 3vmin #fff}
-.pad.next{animation:bob 1s ease-in-out infinite alternate}
-@keyframes bob{to{margin-top:-.8vmin}}
+.pad.next{animation:bob 1.8s ease-in-out infinite alternate}
+@keyframes bob{to{translate:0 -.7vmin}}
 .pad.far{opacity:.75;filter:saturate(.7)}
 .pad.sink .lf,.pad.sink .pic{transition:transform .6s ease-in,opacity .6s;transform:scale(.2);opacity:0}
 .pad.home .pic{display:none}
@@ -60,7 +61,7 @@ function tick(t){const dt=Math.min(.04,(t-(last||t))/1000);last=t;if(!RM)clock+=
  let x,y,lift=0;
  if(hop){hop.t=Math.min(1,hop.t+dt/hop.d);const e=hop.t<.5?2*hop.t*hop.t:1-Math.pow(-2*hop.t+2,2)/2;const to=hop.to();x=hop.from[0]+(to[0]-hop.from[0])*e;y=hop.from[1]+(to[1]-hop.from[1])*e;lift=Math.sin(Math.PI*hop.t)*G.lh*.55;if(hop.t>=1){const h=hop;hop=null;h.done()}}
  else[x,y]=spot();
- if(lionEl.classList.contains('swim'))y+=G.lw*.35+Math.sin(clock*6)*G.lw*.03;
+ if(lionEl.classList.contains('swim'))y+=G.lw*.35+Math.sin(clock*3)*G.lw*.025;
  lionEl.style.transform=`translate(${x-G.lw/2}px,${y-G.lw*1.02-lift}px)`;
  fishT-=dt;if(fishT<=0&&lanes.length){fishT=3+Math.random()*4;jumpFish()}
  requestAnimationFrame(tick)}

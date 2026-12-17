@@ -22,9 +22,9 @@ body .bub{display:none!important}
 .goal .dent{position:absolute;width:30%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(20,40,20,.35),rgba(20,40,20,0) 70%);transform:translate(-50%,-50%) scale(0);pointer-events:none}
 .ans{position:absolute;z-index:5;display:grid;place-items:center}
 .ans .rope{position:absolute;left:50%;top:-30%;width:.4vmin;min-width:2px;height:40%;background:rgba(255,255,255,.75);transform:translateX(-50%)}
-.ans button{position:relative;width:100%;height:100%;border-radius:2vmin;background:linear-gradient(180deg,#fff,#fff4e2);border:.4vmin solid #fff;box-shadow:0 .8vmin 0 #e2cfae,0 1.6vmin 2vmin rgba(20,60,20,.3);color:#2a2f7a;font-weight:900;font-size:var(--af,20px);line-height:1.12;padding:.3em .4em .6em;transform-origin:50% 0;animation:swing 3.2s ease-in-out infinite;cursor:pointer}
+.ans button{position:relative;width:100%;height:100%;border-radius:2vmin;background:linear-gradient(180deg,#fff,#fff4e2);border:.4vmin solid #fff;box-shadow:0 .8vmin 0 #e2cfae,0 1.6vmin 2vmin rgba(20,60,20,.3);color:#2a2f7a;font-weight:900;font-size:var(--af,20px);line-height:1.12;padding:.3em .4em .6em;transform-origin:50% 0;animation:swing 5s ease-in-out infinite;cursor:pointer}
 .ans:nth-of-type(2) button{animation-delay:-1.1s}.ans:nth-of-type(3) button{animation-delay:-2.2s}
-@keyframes swing{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+@keyframes swing{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}
 .ans button .k{position:absolute;left:50%;bottom:-.7em;transform:translateX(-50%);width:1.4em;height:1.4em;border-radius:50%;background:#ffc531;color:#2a2f7a;font-size:.72em;display:grid;place-items:center;box-shadow:0 .3vmin 0 #e59a00;border:.3vmin solid #fff}
 .ans button.aim{background:linear-gradient(180deg,#fff7c9,#ffe27a);box-shadow:0 .8vmin 0 #e5a800,0 0 2.6vmin rgba(255,197,49,.8)}
 .ans button.ok{background:linear-gradient(180deg,#7ad866,#4fbb3c);color:#fff;box-shadow:0 .8vmin 0 #3a9a2c,0 0 2.6vmin rgba(92,200,74,.7)}
@@ -133,7 +133,7 @@ async function keeperHome(){const from=getComputedStyle(kp).transform;const old=
 let armsJS=false;
 function idleLoop(t){if(kp&&kp.isConnected){const s=t/1000,ks=kp.querySelector('.ks'),al=kp.querySelector('.al'),arr=kp.querySelector('.arr');
  if(!kp.classList.contains('still')&&!RM)ks.style.transform=`translateX(${(Math.sin(s*Math.PI*2/4.8)*16).toFixed(2)}%)`;
- if(kp.classList.contains('idle')&&!RM){const a=-6+20*Math.sin(s*Math.PI*2/1.4);al.style.transform=`rotate(${a.toFixed(1)}deg)`;arr.style.transform=`rotate(${(-a).toFixed(1)}deg)`;armsJS=true}
+ if(kp.classList.contains('idle')&&!RM){const a=-5+14*Math.sin(s*Math.PI*2/2.2);al.style.transform=`rotate(${a.toFixed(1)}deg)`;arr.style.transform=`rotate(${(-a).toFixed(1)}deg)`;armsJS=true}
  else if(armsJS){armsJS=false;al.style.transform='';arr.style.transform=''}}
  requestAnimationFrame(idleLoop)}
 function ballTo(x,y,ms,arc,end){const dx=x-G.bx,dy=y-G.by;const kf=[];for(let i=0;i<=8;i++){const t=i/8,e=1-Math.pow(1-t,1.5);kf.push({transform:`translate(${dx*e}px,${dy*e-arc*Math.sin(Math.PI*t)}px) scale(${1-(1-end)*e}) rotate(${t*720}deg)`})}

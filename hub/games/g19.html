@@ -8,10 +8,10 @@ const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc
 .ck{position:absolute;left:0;top:0;width:var(--cw);will-change:transform;pointer-events:none}
 .ck .bdy{width:78%;margin:0 auto;aspect-ratio:1;position:relative}
 .ck svg{display:block;width:100%;height:100%;overflow:visible}
-.ck .wl,.ck .wr{transform-box:fill-box;animation:flap .32s ease-in-out infinite alternate}
+.ck .wl,.ck .wr{transform-box:fill-box;animation:flap .55s ease-in-out infinite alternate}
 .ck .wl{transform-origin:100% 40%}.ck .wr{transform-origin:0 40%;animation-name:flapr;animation-delay:-.16s}
-@keyframes flap{from{transform:rotate(18deg)}to{transform:rotate(-28deg)}}
-@keyframes flapr{from{transform:rotate(-18deg)}to{transform:rotate(28deg)}}
+@keyframes flap{from{transform:rotate(14deg)}to{transform:rotate(-22deg)}}
+@keyframes flapr{from{transform:rotate(-14deg)}to{transform:rotate(22deg)}}
 .ck .br{display:none}.ck.no .br{display:inline}.ck.no .bd{fill:#ffd9cf}
 .ck .lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(0);animation:blink 3.6s infinite}
 @keyframes blink{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
@@ -28,7 +28,7 @@ const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc
 .ck.show .lbl{transform:none}
 .ck.win .cd{border-color:#5cc84a}.ck.win .lbl{background:#3a9a2c}
 .ck.no .cd{border-color:#f0442c}.ck.no .lbl{background:#d8361f}
-.ck.hint .cd{animation:glow 1s ease-in-out infinite}
+.ck.hint .cd{animation:glow 1.6s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 0 .9vmin #ffc531,0 0 3.2vmin #ffc531}}
 .ck .bb{position:absolute;left:-14%;top:-12%;width:128%;height:calc(var(--cw)*1.72);border-radius:50%;background:radial-gradient(ellipse at 30% 22%,rgba(255,255,255,.95) 0 5%,rgba(191,243,255,.18) 6% 62%,rgba(140,215,255,.42));border:.45vmin solid rgba(255,255,255,.85);transform:scale(0);opacity:0;pointer-events:none}
 .ck.win .bb{transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .15s;transform:scale(1);opacity:1}
@@ -37,7 +37,7 @@ const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc
 .rk{position:absolute;left:0;bottom:1vmin;width:var(--rw);will-change:transform;z-index:6;pointer-events:none}
 .rk img{position:absolute;left:18%;width:64%;bottom:46%}
 .rk svg{position:relative;display:block;width:100%}
-.rk .fl{position:absolute;left:38%;width:24%;top:94%;height:30%;border-radius:0 0 50% 50%;background:linear-gradient(#ffe27a,#ff7a1f 60%,transparent);transform-origin:50% 0;animation:fl .12s infinite alternate}
+.rk .fl{position:absolute;left:38%;width:24%;top:94%;height:30%;border-radius:0 0 50% 50%;background:linear-gradient(#ffe27a,#ff7a1f 60%,transparent);transform-origin:50% 0;animation:fl .18s ease-in-out infinite alternate}
 @keyframes fl{to{transform:scaleY(1.35) scaleX(.85)}}
 .pw .rk svg{filter:drop-shadow(0 0 1.6vmin #ffc531) drop-shadow(0 0 .6vmin #fff)}
 .rk.kick{animation:kick .25s}@keyframes kick{40%{translate:0 6%}}
@@ -100,7 +100,7 @@ function spawn(opts){chicks.forEach(c=>c.el.remove());chicks=[];
   const lf=Math.max(11,Math.min(cw*.17,cw*.86/(o.label.length*.56)));el.style.setProperty('--lf',lf+'px');
   chicks.push({el,o,good:o.good,state:'in',ph:Math.random()*6.28,enter:0,delay:k*.12,x:Wd/2,y:-cw*2,up:0,fd:k%2?1:-1})});layout()}
 function place(c,dt){if(c.state==='in'||c.state==='idle'){c.enter=Math.min(1,c.enter+(clock>c.delay?dt*1.5:0));if(c.enter>=1&&c.state==='in')c.state='idle'}
- const e=1-Math.pow(1-c.enter,3);let x=c.bx+Math.sin(clock*.7)*amp+Math.sin(clock*1.7+c.ph)*cw*.04,y=c.by+Math.sin(clock*2.3+c.ph)*cw*.05;
+ const e=1-Math.pow(1-c.enter,3);let x=c.bx+Math.sin(clock*.45)*amp+Math.sin(clock*1.05+c.ph)*cw*.035,y=c.by+Math.sin(clock*1.5+c.ph)*cw*.04;
  if(c.state==='win'||c.state==='away'){c.up+=dt;const k=c.up;y-=k*k*Hd*(c.state==='win'?.55:.9);x+=c.state==='win'?Math.sin(k*5)*cw*.12:c.fd*k*Wd*.5;if(y<-cw*3||x<-cw*2||x>Wd+cw*2){c.gone=true;c.el.remove()}}
  y=y*e-(1-e)*cw*2.6;c.x=x;c.y=y;c.el.style.transform=`translate(${x-cw/2}px,${y}px)`}
 function setHud(){hud.innerHTML=STAR+'<span>'+stars+'</span>'}
@@ -122,7 +122,7 @@ function loop(t){const dt=Math.min(.04,(t-(last||t))/1000);last=t;clock+=dt;
  if(tx!=null){rx+=(tx-rx)*Math.min(1,dt*9);if(Math.abs(tx-rx)<1)tx=null}
  rkEl.style.transform=`translateX(${rx-rw/2}px)`;
  for(const c of chicks)if(!c.gone)place(c,dt);chicks=chicks.filter(c=>!c.gone||c.state==='idle');
- if(boss){const bx=boss.x+Math.sin(clock*.9)*cw*.3,by=boss.y*boss.e-(1-boss.e)*cw*3+Math.sin(clock*2)*cw*.04;boss.e=Math.min(1,boss.e+dt*1.2);boss.cx=bx;boss.cy=by+cw*.65;boss.el.style.transform=`translate(${bx-cw*.65}px,${by}px)`}
+ if(boss){const bx=boss.x+Math.sin(clock*.55)*cw*.26,by=boss.y*boss.e-(1-boss.e)*cw*3+Math.sin(clock*1.3)*cw*.035;boss.e=Math.min(1,boss.e+dt*1.2);boss.cx=bx;boss.cy=by+cw*.65;boss.el.style.transform=`translate(${bx-cw*.65}px,${by}px)`}
  for(const s of shots){s.t+=dt/.32;const c=s.c,k=Math.min(1,s.t),ex=c.x,ey=c.y+cw*.42,mx=(s.sx+ex)/2-(ex-s.sx)*.25,my=s.sy-(s.sy-ey)*.75;
   const x=(1-k)*(1-k)*s.sx+2*(1-k)*k*mx+k*k*ex,y=(1-k)*(1-k)*s.sy+2*(1-k)*k*my+k*k*ey;s.el.style.transform=`translate(${x}px,${y}px) scale(${.7+k*.5})`;if(k>=1){s.done=true;land(s)}}
  shots=shots.filter(s=>!s.done);

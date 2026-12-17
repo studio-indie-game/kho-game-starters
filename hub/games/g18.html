@@ -10,16 +10,16 @@ const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc
 .mz svg.wl{position:absolute;inset:0;width:100%;height:100%}
 .dt{position:absolute;width:calc(var(--c)*.2);height:calc(var(--c)*.2);margin:calc(var(--c)*-.1) 0 0 calc(var(--c)*-.1);border-radius:50%;background:#ffd84d}
 .dt.e{transform:scale(0);transition:transform .15s}
-.it{position:absolute;z-index:5;width:calc(var(--c)*1.04);height:calc(var(--c)*1.04);margin:calc(var(--c)*-.52) 0 0 calc(var(--c)*-.52);border-radius:28%;box-shadow:0 .5vmin 0 rgba(0,0,0,.25);animation:popin .45s cubic-bezier(.3,1.7,.5,1) backwards,bob 1.6s ease-in-out infinite;}
-@keyframes bob{50%{translate:0 -6%}}
+.it{position:absolute;z-index:5;width:calc(var(--c)*1.04);height:calc(var(--c)*1.04);margin:calc(var(--c)*-.52) 0 0 calc(var(--c)*-.52);border-radius:28%;box-shadow:0 .5vmin 0 rgba(0,0,0,.25);animation:popin .45s cubic-bezier(.3,1.7,.5,1) backwards,bob 2.8s ease-in-out infinite;}
+@keyframes bob{50%{translate:0 -4%}}
 .it .lb{position:absolute;left:50%;top:-38%;transform:translateX(-50%);background:#2a2f7a;color:#fff;font-weight:900;border-radius:999px;padding:.1em .6em;font-size:calc(var(--c)*.3);white-space:nowrap;opacity:0;transition:opacity .2s}
 .it.say .lb{opacity:1}
 .it.got{animation:boom .4s forwards}@keyframes boom{to{transform:scale(1.6);opacity:0}}
 .me,.gh{position:absolute;left:0;top:0;width:calc(var(--c)*.92);height:calc(var(--c)*.92);will-change:transform;z-index:4}
 .me i{position:absolute;inset:0;border-radius:50%;background:#ff7a1f;overflow:hidden;box-shadow:0 0 0 .4vmin #ffc531}
 .me i img{position:absolute;width:160%;left:-30%;top:-17%}
-.me.dz i{animation:dz .3s linear infinite}@keyframes dz{to{transform:rotate(360deg)}}
-.gh svg{width:100%;height:100%;animation:wig .5s ease-in-out infinite alternate}@keyframes wig{to{transform:translateY(-6%)}}
+.me.dz i{animation:dz .7s linear infinite}@keyframes dz{to{transform:rotate(360deg)}}
+.gh svg{width:100%;height:100%;animation:wig 1.5s ease-in-out infinite alternate}@keyframes wig{to{transform:translateY(-4%)}}
 .tip{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);background:rgba(42,47,122,.75);color:#fff;font-weight:900;padding:.4em 1em;border-radius:999px;font-size:clamp(15px,2.8vmin,24px);pointer-events:none;white-space:nowrap;z-index:9}
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
