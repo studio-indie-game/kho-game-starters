@@ -514,7 +514,7 @@ body:has(#chat>*) #dock,body:has(.sheet.on) #dock{transform:translate(-50%,150%)
 /* park map (bản 17) */
 #games .gbox.pbox{width:min(1240px,97vw);height:min(95vh,1000px);max-height:none;display:flex;flex-direction:column;padding:14px 14px 12px;overflow:hidden;text-align:left}
 .pbox .phd{display:flex;align-items:center;gap:14px;padding-right:50px;flex:none}
-.pbox .sh{margin:0;text-align:left;flex:none}
+.pbox .sh{margin:0;text-align:left;flex:1 1 auto;min-width:0}
 .pbox .gwish{margin:0;flex:1;min-width:0;padding:6px 12px;border-radius:16px}
 .pbox .gwish img{width:46px;height:46px}
 .pscroll{flex:1;min-height:0;overflow:auto;margin-top:10px;border-radius:22px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;justify-content:center;align-items:flex-start}
@@ -615,6 +615,8 @@ body:has(#chat>*) #dock,body:has(.sheet.on) #dock{transform:translate(-50%,150%)
 .pz .plk b{background:#2a2f7a;color:#fff;border-radius:9px;padding:1px 7px;font-size:clamp(10px,calc(var(--zf,.7)*14px),12px);font-weight:900;white-space:nowrap}
 .pz.lock .plk{display:flex}
 @media (max-width:600px){.dg b{font-size:12.5px}.dg .ds{font-size:15px}.dlc{width:70px}.dlc b{font-size:17px}}
+#games .pbox .gwish{flex:0 1 340px;min-width:230px}
+@media (max-width:600px){#games .pbox .gwish{flex:none;min-width:0}}
 </style>
 </head>
 <body><link rel="preload" as="image" href="hub/img/lion/run.webp" fetchpriority="high">
@@ -2233,7 +2235,7 @@ function dAfter(p,r,n0){dInit();var id=p.g,pl=planToday(),st=Math.max(0,Math.min
  if(n1>n0&&!ST.unl){var nid=PORDER[n1-1],ni=+nid.slice(1)-1;reward('<img src="img/games/'+nid+'.webp" alt="" style="border-radius:14px;max-width:190px">','Mở khu mới: '+GAMES[ni]+'!','Bạn đã có '+totStars()+' sao. Khu '+PNAME[nid]+' trong Công viên Sư tử đã mở.',function(){react('cheer',2);talk('A new game is open!');});}
  var ps=planStars();
  if(ps>=GOAL&&!pl.chest){pl.chest=1;var s=ST.streak;s.n=s.last===yday()?s.n+1:(s.last===today()?s.n:1);s.last=today();save();
-  reward('<div style="font-size:84px;line-height:1">🎁</div>','Xong bài hôm nay!','Bạn đạt '+ps+' sao trong 3 trò của hôm nay. Rương thưởng +'+CHEST+' vàng. Chuỗi học: '+s.n+' ngày liên tiếp.',function(){flyCoins(CHEST,{x:innerWidth/2,y:innerHeight/2},true);addXP(40);react('cheer',2.5);talk('Lesson done! See you tomorrow!');});}
+  reward(CHESTSVG,'Xong bài hôm nay!','Bạn đạt '+ps+' sao trong 3 trò của hôm nay. Rương thưởng +'+CHEST+' vàng. Chuỗi học: '+s.n+' ngày liên tiếp.',function(){flyCoins(CHEST,{x:innerWidth/2,y:innerHeight/2},true);addXP(40);react('cheer',2.5);talk('Lesson done! See you tomorrow!');});}
  else if(inPlan&&!pl.chest)setTimeout(function(){toast('Bài hôm nay: '+ps+'/'+GOAL+' sao. Còn '+(GOAL-ps)+' sao nữa để mở rương.');},1600);
  if(p.chal){var nx=nextCefr();if(nx&&st>=2){ST.cefr=nx;ST.lvst[nx]=0;ST.plan=null;save();planToday();
    reward('<div style="font-size:30px;font-weight:900;color:#2f80ed">'+CEFRS[nx][0]+'</div>','Lên cấp '+cefrName(nx)+'!','Bạn qua thử thách với '+st+' sao. Từ giờ các trò dùng từ vựng và mẫu câu của cấp '+CEFRS[nx][0]+'.',function(){flyCoins(30,{x:innerWidth/2,y:innerHeight/2},true);addXP(60);react('cheer',3);talk('Level up! Well done!');});}
@@ -2243,6 +2245,7 @@ function startChallenge(){var nx=nextCefr();if(!nx)return;var ids=['g01','g09','
  var bad=NOTOP[id]||[],tp=TOPICS.filter(function(t){return TOPLV[t[0]]===nx&&bad.indexOf(t[0])<0;}),t=tp[Math.floor(Math.random()*tp.length)]||TOPICS[0];
  closeSheet('quest');toast('Thử thách lên '+CEFRS[nx][0]+': chủ đề '+t[1]+'. Cần 2 sao để qua.');openGame(id,+id.slice(1)-1,{u:t[0],s:QSK[id]?'mix':null,c:nx,chal:1});}
 function pmLocked(id){if(isOpen(id))return false;toast('Khu này còn khóa. Kiếm thêm '+needFor(id)+' sao ở các khu đã mở để tới được đây.');react('think',1.4);return true;}
+var CHESTSVG='<svg viewBox="0 0 120 100" width="150" aria-hidden="true"><ellipse cx="60" cy="92" rx="46" ry="6" fill="#2a2f7a" opacity=".15"/><path d="M14 44h92v40a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#c9772e" stroke="#7a4416" stroke-width="3"/><path d="M14 44c0-18 14-30 46-30s46 12 46 30z" fill="#e08c3a" stroke="#7a4416" stroke-width="3"/><path d="M14 44h92" stroke="#7a4416" stroke-width="3"/><rect x="10" y="40" width="100" height="10" rx="4" fill="#ffc531" stroke="#b8860b" stroke-width="2.5"/><path d="M30 16v74M90 16v74" stroke="#ffc531" stroke-width="7"/><rect x="50" y="44" width="20" height="22" rx="5" fill="#ffd84a" stroke="#b8860b" stroke-width="2.5"/><circle cx="60" cy="55" r="3.5" fill="#7a4416"/><circle cx="24" cy="10" r="3" fill="#ffc531"/><circle cx="100" cy="12" r="3.5" fill="#ffc531"/><path d="M60 2v8M54 6h12" stroke="#ffc531" stroke-width="3" stroke-linecap="round"/></svg>';
 var LOCKSVG='<svg viewBox="0 0 40 46" aria-hidden="true"><path d="M11 20v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#5b5f86" stroke-width="5" stroke-linecap="round"/><rect x="5" y="19" width="30" height="24" rx="7" fill="#ffc531" stroke="#c48a10" stroke-width="2.5"/><circle cx="20" cy="29" r="3.6" fill="#7a5410"/><path d="M20 31v6" stroke="#7a5410" stroke-width="3" stroke-linecap="round"/></svg>';
 function pmDeco(){var gi=$('gicons'),pl=planToday();if(!gi)return;
  [].forEach.call(gi.querySelectorAll('.pz'),function(a){var id=a.dataset.g,op=isOpen(id),k=pl.g.indexOf(id);a.classList.toggle('lock',!op);
