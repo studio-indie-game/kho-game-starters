@@ -140,8 +140,24 @@ L.burst=(x,y,n=22,o)=>E.burst(x,y,n,o);
 const PRAISE=['Great!','Super!','Yes!','Well done!','Brilliant!','You got it!'];
 /* score: a round is "clean" when solved with no slip */
 let rounds=0,done=0,clean=0,slip=false,G=null;
-L.hit=(el,word)=>{L.sfx('good');streak++;if(el){const[x,y]=Array.isArray(el)?el:L.center(el);L.burst(x,y,14)}hitFx(el);setCombo();L.flash(E.pick(PRAISE));L.lion(E.pick(['happy','cheer','love']),1500);L.hop()};
-L.miss=(el)=>{slip=true;streak=0;setCombo();missFx(el&&el.classList?el:null);L.sfx('bad');if(el&&el.classList){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),500)}L.lion('think',1400);host.classList.remove('jump','shake');void host.offsetWidth;host.classList.add('shake')};
+/* v21 rules for every game: one heart lost per wrong answer, three hearts, points that are hard to earn (streaks, speed, harder levels, boss round), difficulty that climbs with skill */
+let hearts=3,score=0,missRun=0,roundIx=0,roundT0=0,hud=null,overRes=null,isOver=false,best=0;
+L.level=0;L.MAXLV=3;
+L.boss=()=>roundIx===rounds-1;
+L.score=()=>score;L.hearts=()=>hearts;
+const HEART='<svg viewBox="0 0 24 22"><path d="M12 21C5 15.5 1 12 1 7.2 1 3.8 3.6 1.3 6.8 1.3c2.1 0 3.9 1.1 5.2 2.9 1.3-1.8 3.1-2.9 5.2-2.9 3.2 0 5.8 2.5 5.8 5.9C23 12 19 15.5 12 21z"/></svg>';
+function mult(){return streak>=8?4:streak>=5?3:streak>=3?2:1}
+function drawHud(pop){if(!hud)return;hud.querySelector('.hs').innerHTML=[0,1,2].map(i=>'<i class="'+(i<hearts?'on':'')+'">'+HEART+'</i>').join('');hud.querySelector('.pt').textContent=score;const m=mult();const mx=hud.querySelector('.mx');mx.textContent=m>1?'×'+m:'';mx.classList.toggle('off',m<2);if(pop&&!RM19)hud.querySelector('.pt').animate([{scale:'1'},{scale:'1.35'},{scale:'1'}],{duration:360,easing:'cubic-bezier(.3,1.6,.5,1)'})}
+function floatPts(el,txt,cls){let x=innerWidth/2,y=innerHeight*.4;if(Array.isArray(el)){[x,y]=el}else if(el&&el.getBoundingClientRect){const r=el.getBoundingClientRect();if(r.width){x=r.left+r.width/2;y=r.top}}const f=mk('div','pts21 '+(cls||''),txt);Object.assign(f.style,{left:x+'px',top:y+'px'});document.body.appendChild(f);f.animate([{transform:'translate(-50%,0) scale(.6)',opacity:0},{transform:'translate(-50%,-6vmin) scale(1.15)',opacity:1,offset:.3},{transform:'translate(-50%,-14vmin) scale(1)',opacity:0}],{duration:1100,easing:'ease-out'}).onfinish=()=>f.remove()}
+function gain(el){if(slip){floatPts(el,'+0','zero');return}const base=10+5*L.level,sec=(performance.now()-roundT0)/1000,fast=sec<4?5:0;let p=(base+fast)*mult();if(L.boss())p*=2;score+=p;floatPts(el,'+'+p+(L.boss()?' trùm':''));
+ if(streak%3===0&&L.level<L.MAXLV){L.level++}
+ if(streak>0&&streak%5===0&&hearts<3){hearts++;floatPts([innerWidth-60,70],'+'+'❤','hp');L.sfx('star')}
+ missRun=0;drawHud(true)}
+function lose(el){hearts=Math.max(0,hearts-1);missRun++;if(missRun>=2&&L.level>0){L.level--;missRun=0}drawHud();
+ if(hud&&!RM19){const hs=hud.querySelectorAll('.hs i')[hearts];if(hs)hs.animate([{scale:'1.6',opacity:1},{scale:'.2',opacity:.2}],{duration:500,easing:'ease-in'});hud.animate([{transform:'translateX(0)'},{transform:'translateX(-1.2vmin)'},{transform:'translateX(1.2vmin)'},{transform:'translateX(0)'}],{duration:360})}
+ if(hearts<=0&&!isOver){isOver=true;document.body.classList.add('over21');L.flash('Hết tim rồi!');setTimeout(()=>overRes&&overRes(),1300)}}
+L.hit=(el,word)=>{if(isOver)return;L.sfx('good');streak++;gain(el);if(el){const[x,y]=Array.isArray(el)?el:L.center(el);L.burst(x,y,14)}hitFx(el);setCombo();L.flash(E.pick(PRAISE));L.lion(E.pick(['happy','cheer','love']),1500);L.hop()};
+L.miss=(el,o)=>{if(isOver)return;slip=true;streak=0;setCombo();if(!(o&&o.soft))lose(el);missFx(el&&el.classList?el:null);L.sfx('bad');if(el&&el.classList){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),500)}L.lion('think',1400);host.classList.remove('jump','shake');void host.offsetWidth;host.classList.add('shake')};
 L.slip=()=>{slip=true};
 function setProg(){prog.innerHTML='';for(let i=0;i<rounds;i++){const b=mk('b');b.innerHTML=STAR;if(i<done.length)b.className=done[i]?'ok':'so';else if(i===done.length)b.className='now';prog.appendChild(b)}}
 L.tap=(el,fn)=>{el.addEventListener('pointerdown',e=>{if(busy||el.classList.contains('off'))return;e.preventDefault();fn(e)});return el};
@@ -155,6 +171,7 @@ L.game=function(g){G=g;rounds=g.rounds||8;done=[];
  const top=mk('div','top');top.innerHTML=`<button class="rb" id="back" aria-label="Quay lại">${BACK}</button><div class="title">${g.title}</div><div class="prog" aria-label="Tiến độ"></div><button class="rb" id="snd" aria-label="Bật tắt âm thanh">${SOUND}</button>`;document.body.appendChild(top);prog=$('.prog',top);
  $('#back').onclick=()=>{L.sfx('tap');E.goBack()};
  $('#snd').onclick=()=>{mute=!mute;try{(window.PetVoice?PetVoice.stop():speechSynthesis.cancel())}catch(e){}$('#snd .w').style.display=mute?'none':'';$('#snd .x').style.display=mute?'':'none'};
+ hud=mk('div','hud21','<span class="hs" aria-label="Tim"></span><span class="mx off"></span><span class="pt" aria-label="Điểm">0</span>');document.body.appendChild(hud);try{best=+localStorage.getItem('best21_'+location.pathname.split('/').pop())||0}catch(e){}drawHud();
  L.stage=mk('div','stage');document.body.appendChild(L.stage);
  host=mk('div','host','<img alt="Sư tử" src="'+IMG+'idle.webp">');img=$('img',host);document.body.appendChild(host);L.calm(img,s=>{const b=.011*L.wave(s,4.4);img.style.transform=`scale(${(1+b).toFixed(4)},${(1-b).toFixed(4)})`});
  bub=mk('div','bub off',`<button class="ear" aria-label="Nghe lại">${SPK}</button><span class="pp" style="display:none"></span><span class="t"></span>`);document.body.appendChild(bub);
@@ -164,11 +181,18 @@ L.game=function(g){G=g;rounds=g.rounds||8;done=[];
  start();};
 function start(){const ov=mk('div','ov',`<div class="panel"><div class="rays"></div><img class="lionbig" src="${IMG}wave.webp" alt=""><h1>${G.title}</h1><div class="chips">${(L.Q?L.Q.chips():['v '+(E.U.titleVi||E.U.title||'Tổng hợp')].concat(G.tags||[])).map(t=>`<span class="chip ${t[0]}">${t.slice(2)}</span>`).join('')}</div><p>${G.how}${L.Q?'<br><b class="skl">'+L.Q.hint()+'</b>':''}</p><div class="row"><button class="btn">Chơi nào</button></div></div>`);document.body.appendChild(ov);
  $('.btn',ov).onclick=async()=>{E.A&&E.A();L.sfx('pop');ov.remove();await run()}}
-async function run(){done=[];setProg();for(let i=0;i<rounds;i++){slip=false;busy=false;inRound=true;lastIn=performance.now();await G.round(i,L);inRound=false;done.push(!slip);setProg();if(G.between)await G.between(i,L);await E.wait(G.gap!=null?G.gap:450)}finish()}
-function finish(){const n=done.filter(Boolean).length,r=n/rounds;let stars=G.stars?G.stars(L):(r>=.8?3:r>=.5?2:1);stars=Math.max(1,Math.min(3,stars));
- try{if(window.parent!==window)window.parent.postMessage({type:'game-end',stars,max:3},'*')}catch(e){}
- L.hush();L.lion('cheer');const ov=mk('div','ov',`<div class="panel"><div class="rays"></div><img class="lionbig" src="${IMG}cheer.webp" alt=""><h1>${stars===3?'Xuất sắc!':stars===2?'Giỏi lắm!':'Làm tốt lắm!'}</h1><div class="stars">${STAR+STAR+STAR}</div><p>${G.endText?G.endText(L):'Bạn làm đúng ngay lần đầu '+n+'/'+rounds+' lượt.'}</p><div class="row"><button class="btn teal" data-a="again">Chơi lại</button><button class="btn" data-a="home">Về nhà</button></div></div>`);document.body.appendChild(ov);
- L.sfx('fanfare');E.rain&&E.rain(40);L.speak(stars===3?'Amazing! Three stars!':'Well done! You did it!');
+async function run(){done=[];setProg();const overP=new Promise(r=>{overRes=r});
+ for(let i=0;i<rounds;i++){roundIx=i;slip=false;busy=false;inRound=true;
+  if(i===rounds-1&&rounds>2){L.flash('Lượt trùm! Điểm ×2');document.body.classList.add('boss21');L.sfx('whoosh');await E.wait(900)}
+  lastIn=roundT0=performance.now();const r=await Promise.race([Promise.resolve(G.round(i,L)).then(()=>0),overP.then(()=>1)]);inRound=false;if(r){done.push(false);setProg();break}
+  done.push(!slip);setProg();if(isOver)break;if(G.between)await G.between(i,L);await E.wait(G.gap!=null?G.gap:450)}
+ document.body.classList.remove('boss21');finish()}
+function finish(){const n=done.filter(Boolean).length,r=n/rounds;let stars=G.stars?G.stars(L):(r>=.8?3:r>=.6?2:r>=.3?1:0);
+ const cap=isOver?(n>=rounds/2?1:0):hearts>=2?3:2;stars=Math.max(0,Math.min(3,stars,cap));
+ const rec=score>best&&score>0;if(rec){try{localStorage.setItem('best21_'+location.pathname.split('/').pop(),score)}catch(e){}}
+ try{if(window.parent!==window)window.parent.postMessage({type:'game-end',stars,max:3,score,over:isOver,hearts},'*')}catch(e){}
+ const sad=isOver||stars===0;L.hush();L.lion(sad?'think':'cheer');const ov=mk('div','ov',`<div class="panel"><div class="rays"></div><img class="lionbig" src="${IMG}${sad?'think':'cheer'}.webp" alt=""><h1>${isOver?'Hết tim rồi!':stars===3?'Xuất sắc!':stars===2?'Giỏi lắm!':stars===1?'Làm tốt lắm!':'Cố lên nào!'}</h1><div class="sc21"><b>${score}</b> điểm${rec?'<em>Kỷ lục mới!</em>':best?'<small>Kỷ lục '+best+'</small>':''}</div><div class="stars">${STAR+STAR+STAR}</div><p>${isOver?'Bạn sai 3 lần nên game dừng sớm. Mỗi lượt chỉ được trả lời một lần, hãy nghe kỹ rồi mới chọn nhé.':(G.endText?G.endText(L):'Bạn làm đúng ngay lần đầu '+n+'/'+rounds+' lượt.')}${stars===0?'<br><b>Cần ít nhất 1 sao để nhận vàng.</b>':''}</p><div class="row"><button class="btn teal" data-a="again">Chơi lại</button><button class="btn" data-a="home">Về nhà</button></div></div>`);document.body.appendChild(ov);
+ if(sad)L.sfx('bad');else{L.sfx('fanfare');E.rain&&E.rain(40)}L.speak(isOver?'Oh no! Try again!':stars===3?'Amazing! Three stars!':stars===0?'Keep trying!':'Well done! You did it!');
  $$('.stars svg',ov).forEach((s,i)=>{if(i<stars)s.classList.add('got');setTimeout(()=>{s.classList.add('on');if(i<stars){L.sfx('star');const r=s.getBoundingClientRect();E.burst&&E.burst(r.left+r.width/2,r.top+r.height/2,10,{shape:'star',colors:['#ffc531','#fff6b0','#ff9a3c'],size:10})}},500+i*360)});
  $('[data-a=again]',ov).onclick=()=>{L.sfx('tap');location.reload()};$('[data-a=home]',ov).onclick=()=>{L.sfx('tap');E.goBack()}}
 /* small helpers games share */

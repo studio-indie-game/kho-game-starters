@@ -1334,8 +1334,8 @@ function anyOpen(){return !!document.querySelector('.sheet.on');}
 [].forEach.call(document.querySelectorAll('[data-close]'),function(b){b.addEventListener('click',function(){closeSheet(b.closest('.sheet').id);});});
 ['games','quest','shop'].forEach(function(id){$(id).addEventListener('click',function(e){if(e.target.id===id)closeSheet(id);});});
 var RQ=[],rCur=null;
-function reward(img,title,sub,after){RQ.push([img,title,sub,after]);if(!rCur)nextReward();}
-function nextReward(){rCur=RQ.shift();if(!rCur)return;$('rimg').innerHTML=rCur[0];$('rtitle').textContent=rCur[1];$('rsub').textContent=rCur[2];openSheet('reward');T.chirp([784,988,1175,1568]);}
+function reward(img,title,sub,after,btn){RQ.push([img,title,sub,after,btn]);if(!rCur)nextReward();}
+function nextReward(){rCur=RQ.shift();if(!rCur)return;$('rimg').innerHTML=rCur[0];$('rtitle').textContent=rCur[1];$('rsub').textContent=rCur[2];$('rok').textContent=rCur[4]||'Tuyệt vời!';openSheet('reward');if(!rCur[4])T.chirp([784,988,1175,1568]);}
 $('rok').addEventListener('click',function(){closeSheet('reward');var a=rCur&&rCur[3];rCur=null;if(a)a();setTimeout(nextReward,300);});
 /* ---------- daily quest ---------- */
 function rng(seed){var h=1779033703^seed.length;for(var i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return (h>>>0)/4294967296;};}
@@ -1692,7 +1692,7 @@ function pmFit(){var gi=$('gicons'),b=$('pscroll');if(!gi||!b||!b.clientWidth)re
  var fit=w;if(VW>VH&&h*VW/VH>=w*.8)fit=Math.min(w,h*VW/VH);gi.style.width=fit+'px';gi.style.height=(fit*VH/VW)+'px';gi.style.setProperty('--zf',(fit/(VW>VH?1600:1000)).toFixed(3));}
 window.addEventListener('resize',function(){if($('games').classList.contains('on'))pmFit();});
 function renderGames(){pmBuild();resetPlays();var fi=featured(),base=perStar(),gi=$('gicons');
- [].forEach.call(gi.querySelectorAll('.pz'),function(a){var i=+a.dataset.g.slice(1)-1;a.classList.toggle('played',!!ST.plays.g[a.dataset.g]);a.classList.toggle('feat',i===fi);a.querySelector('em').textContent='+'+(i===fi?base*2:base)+'/★';});
+ [].forEach.call(gi.querySelectorAll('.pz'),function(a){var i=+a.dataset.g.slice(1)-1;a.classList.toggle('played',!!ST.plays.g[a.dataset.g]);a.classList.toggle('feat',i===fi);var bs=(ST.best||{})[a.dataset.g];a.querySelector('em').textContent=bs?'🏆'+bs:(i===fi?'vàng ×2':'mới');});
  updWish();}
 /* v17b: random topic per play, and the lion walks the park map */
 function pmPick(id){var bad=NOTOP[id]||[],tops=TOPICS.filter(function(t){return bad.indexOf(t[0])<0;});var last=(ST.glast||{})[id],pool=tops.filter(function(t){return t[0]!==last&&t[0]!==ST.glastU;});if(!pool.length)pool=tops;return {tops:tops,t:pool[Math.floor(Math.random()*pool.length)]};}
@@ -1704,7 +1704,7 @@ function pmStart(id,i){var st=$('pstart'),pk=pmPick(id),tops=pk.tops,u=pk.t[0];
   +'<div class="plab">Chủ đề lần này</div><div class="proll" aria-live="polite"><span class="pdice" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b>'+pk.t[1]+'</b></div>'
   +'<div class="plab">Kỹ năng</div><div class="pch pskl">'+(sks?sks.map(function(k){return '<span>'+SKN[k]+'</span>';}).join(''):'<span>'+FIXSK[id]+'</span>')+'</div>'
   +(sks?'<div class="pnote">Mỗi câu hỏi đổi kỹ năng ngẫu nhiên.</div>':'')
-  +'<div class="pfoot"><span class="pcoin"><i class="coin"></i>+'+per+' vàng mỗi sao'+(i===fi?' (hôm nay ×2)':'')+'</span><button class="gbtn pgo" disabled>Chơi</button></div></div>';
+  +'<div class="pfoot"><span class="pcoin"><i class="coin"></i>'+(((ST.best||{})[id])?'Kỷ lục '+ST.best[id]+' điểm':'3 tim, sai mất 1 tim')+(i===fi?' · vàng ×2':'')+'</span><button class="gbtn pgo" disabled>Chơi</button></div></div>';
  st.classList.add('on');st.setAttribute('aria-hidden','false');
  var rb=st.querySelector('.proll'),bb=rb.querySelector('b'),go=st.querySelector('.pgo'),names=shuffle(tops).map(function(t){return t[1];}),k=0,steps=tops.length>2?9:1,red=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function tick(){if(!st.classList.contains('on'))return;if(red||k>=steps){bb.textContent=pk.t[1];rb.classList.add('done');go.disabled=false;if(window.SFX&&SFX.ok)SFX.ok();return;}
@@ -1746,16 +1746,20 @@ function openGame(id,i,q){q=q||{};closeSheet('games');pmClose();if(window.__PH)O
 function closeGame(){if(!gOpen)return;if(window.LD&&LD.on())LD.hide();var p=gOpen;gOpen=null;window.__pause=0;document.body.classList.remove('gaming');gplay.classList.remove('on');gplay.setAttribute('aria-hidden','true');setTimeout(function(){gfr.src='about:blank';},50);
  try{(window.PetVoice?PetVoice.stop():speechSynthesis.cancel());}catch(e){}gameReward(p);}
 window.addEventListener('message',function(e){if(!gOpen||e.source!==gfr.contentWindow||!e.data)return;var d=e.data;
- if(d.type==='game-end'){var r={stars:Math.max(0,Math.min(+d.stars||0,+d.max||0)),max:+d.max||0};if(!gOpen.best||r.stars>gOpen.best.stars)gOpen.best=r;}
+ if(d.type==='game-end'){var r={stars:Math.max(0,Math.min(+d.stars||0,+d.max||0)),max:+d.max||0,score:Math.max(0,Math.min(99999,+d.score||0)),over:!!d.over};if(!gOpen.best||r.score>gOpen.best.score)gOpen.best=r;}
  else if(d.type==='close-game')closeGame();});
 $('gquit').addEventListener('click',closeGame);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&gOpen)closeGame();});
 function checkPending(){ST.pend=null;}
-function gameReward(p){var r=p.best;if(!r){if(Date.now()-p.t>8000)toast('Chơi tới cuối game để nhận vàng theo số sao nhé!');openGames();return;}
- var per=perStar(),feat=p.i===featured(),c=5+per*r.stars;if(feat)c*=2;ST.plays.n++;ST.plays.g[p.g]=1;save();
+/* v21: coins come from points, which are hard to earn; no star means no coins; replaying the same game on the same day pays less */
+function gameReward(p){var r=p.best;if(!r){if(Date.now()-p.t>8000)toast('Chơi tới cuối game để nhận vàng nhé!');openGames();return;}
+ resetPlays();ST.best=ST.best||{};var rec=r.score>(ST.best[p.g]||0);if(rec)ST.best[p.g]=r.score;
+ var k=+ST.plays.g[p.g]||0,rep=[1,.6,.35,.2][Math.min(3,k)],feat=p.i===featured();
+ var c=r.stars>0?Math.max(1,Math.round(r.score/25*rep)):0;if(feat)c*=2;if(rec&&c>0)c+=3;ST.plays.n++;ST.plays.g[p.g]=k+1;save();
+ if(!c){renderGames();reward('<img src="img/games/'+p.g+'.webp" alt="" style="border-radius:14px;max-width:190px"><div style="font-size:30px;color:#c9c2b4;letter-spacing:2px;margin-top:6px">☆☆☆</div>','Chưa có sao nào','Bạn được '+r.score+' điểm nhưng chưa đủ 1 sao nên chưa có vàng. Nghe kỹ rồi trả lời, đừng đoán mò nhé!',function(){react('think',1.6);talk('Try again! You can do it!');},'Thử lại sau');return;}
  addNeed('fun',20);setNeed('clean',ST.needs.clean-25);setNeed('energy',ST.needs.energy-12);setNeed('food',ST.needs.food-10);careDo('play');renderGames();
- var stars='';for(var k=0;k<r.max;k++)stars+=k<r.stars?'★':'☆';
- reward('<img src="img/games/'+p.g+'.webp" alt="" style="border-radius:14px;max-width:190px"><div style="font-size:30px;color:#ffb020;letter-spacing:2px;margin-top:6px;text-shadow:0 2px 0 #b92a17">'+stars+'</div>','Chơi xong '+GAMES[p.i]+'!','Bạn được '+r.stars+' sao, đổi được +'+c+' vàng'+(feat?' (game hôm nay ×2)':'')+'. Sư tử vui lắm, nhưng giờ bạn ấy hơi đói và lấm lem rồi.',function(){flyCoins(c,{x:innerWidth/2,y:innerHeight/2},true);addXP(15);react('cheer',2.4);talk('Great game! You got '+c+' coins!');});}
+ var stars='';for(var j=0;j<r.max;j++)stars+=j<r.stars?'★':'☆';
+ reward('<img src="img/games/'+p.g+'.webp" alt="" style="border-radius:14px;max-width:190px"><div style="font-size:30px;color:#ffb020;letter-spacing:2px;margin-top:6px;text-shadow:0 2px 0 #b92a17">'+stars+'</div>','Chơi xong '+GAMES[p.i]+'!','Bạn được '+r.score+' điểm, '+r.stars+' sao, đổi được +'+c+' vàng'+(feat?' (game hôm nay ×2)':'')+(rec?', có cả thưởng kỷ lục':'')+(k>0?'. Chơi lại cùng game trong ngày được ít vàng hơn, thử game khác nhé':'')+'. Sư tử vui lắm, nhưng giờ bạn ấy hơi đói và lấm lem rồi.',function(){flyCoins(c,{x:innerWidth/2,y:innerHeight/2},true);addXP(15);react('cheer',2.4);talk('Great game! You got '+c+' coins!');});}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checkPending();decay();checkDay();}});
 window.addEventListener('focus',function(){setTimeout(checkPending,300);});
 function gardenHit(p,phase){
@@ -2174,7 +2178,7 @@ window.__room={go:function(r){go(ORDER.indexOf(r),1)},jump:function(r){go(ORDER.
  scrub:function(n){for(var i=0;i<n;i++){var t=TG[i%TG.length],m=T.toStage(t[0]+(Math.random()-.5)*60,t[1]+(Math.random()-.5)*60);scrub(16,m.x,m.y);}},rinse:rinse,soapReady:soapReady,shower:function(){return SHW?{x:SHW.x,y:SHW.y,on:SHW.on}:null},foam:function(){return FO.length},view:function(){return window.__view},pan:function(x){window.__pan(x)},tabs:function(){return[etL.classList.contains('on'),etR.classList.contains('on')]},
  find:function(i){var o=QEL.filter(function(o){return o.it===ST.quest.items[i]})[0];if(o){if(room!==o.it.r)go(ORDER.indexOf(o.it.r),1,true);findItem(o);return true;}return false;},
  quest:function(){return ST.quest},ask:ask,chips:function(){return [].map.call($('chat').children,function(b){return b.textContent})},pickChip:function(i){var b=$('chat').children[i];b&&b.click();},
- fakeGame:function(i,st){gameReward({g:gid(i),i:i,t:Date.now()-20000,best:st===0?null:{stars:st==null?4:st,max:5}});},openGame:openGame,closeGame:closeGame,gameOpen:function(){return !!gOpen},addCoins:function(n){ST.coins+=n;save();updCoins();},addXP:addXP,
+ fakeGame:function(i,st,sc){gameReward({g:gid(i),i:i,t:Date.now()-20000,best:st===0&&sc==null?null:{stars:st==null?2:st,max:3,score:sc==null?200:sc}});},coins:function(){return ST.coins},best:function(){return ST.best},openGame:openGame,closeGame:closeGame,gameOpen:function(){return !!gOpen},addCoins:function(n){ST.coins+=n;save();updCoins();},addXP:addXP,
  state:function(){return{room:room,coins:ST.coins,lvl:ST.lvl,xp:ST.xp,needs:ST.needs,inv:ST.inv,wear:ST.wear,placed:ST.placed,learned:Object.keys(ST.learned).length,washP:washP,sleeping:sleeping,chatting:chatting,expr:T.st.expr,quest:ST.quest&&ST.quest.items.map(function(i){return i.k+'@'+i.r+(i.f?'✓':'')}),care:ST.quest&&ST.quest.care,loaded:Object.keys(loaded)}}};
 })();
 </script>

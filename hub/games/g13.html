@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đố vui sân khấu</title><link rel="stylesheet" href="../shared/lion.css?v=20c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=20c"></script><script src="../shared/engine.js?v=20c"></script><script src="../shared/lion.js?v=20c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đố vui sân khấu</title><link rel="stylesheet" href="../shared/lion.css?v=21"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21"></script><script src="../shared/engine.js?v=21"></script><script src="../shared/lion.js?v=21"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đố vui sân khấu","scene":"studio"} */
 const W=L.pool();
 const RULES=[
@@ -92,7 +92,7 @@ L.game({title:'Đố vui sân khấu',scene:'studio',rounds,tags:['g Ngữ pháp
    const rivalBuzz=async r=>{if(over)return;pausedAt=performance.now();const pd=pods[r.n];pd.classList.add('buzz');L.sfx('bell');banner(r.n+' bấm chuông!',1000);await wait(1100);if(over)return;
     const left=bs.filter(x=>!x.classList.contains('gone'));const right=Math.random()<r.acc||left.length===1;const pick=right?left.find(x=>x._t===s):L.pick(left.filter(x=>x._t!==s));
     pick.insertAdjacentHTML('beforeend','<span class="who">'+r.svg+'</span>');
-    if(right){sc[r.n]+=100*mult;L.miss(null);L.sfx('bad');finish(r.n,pick)}
+    if(right){sc[r.n]+=100*mult;L.miss(null,{soft:1});L.sfx('bad');finish(r.n,pick)}
     else{r.out=true;pick.classList.add('no','gone');pd.classList.remove('buzz');L.sfx('boing');banner('Sai rồi! Bạn cướp lượt nào!',1300);paused+=performance.now()-pausedAt;pausedAt=0}};
    const tick=()=>{if(over)return;const now=performance.now();const el=now-t0-paused-(pausedAt?now-pausedAt:0);
     for(const r of R){const p=Math.min(1,el/r.t);pods[r.n].style.setProperty('--p',r.out?0:p);if(!r.out&&p>=1&&!pausedAt){rivalBuzz(r)}}
