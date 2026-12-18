@@ -235,3 +235,5 @@ body.boss21 .hud21{background:#ffe08a}
 @keyframes gold22{to{filter:drop-shadow(0 0 1.8vmin #ffe680) drop-shadow(0 0 .5vmin #ffb000)}}
 @media (prefers-reduced-motion:reduce){.gold22{animation:none}}
 .tag22{position:absolute;z-index:6;left:50%;top:max(64px,12vmin);transform:translateX(-50%);background:linear-gradient(180deg,#ffe27a,#ffc531);color:#6b4300;font-weight:900;border-radius:999px;padding:.2em .9em;font-size:min(3.4vmin,19px);border:.3vmin solid #fff;box-shadow:0 .5vmin 0 rgba(42,47,122,.18);max-width:92vw;text-align:center;line-height:1.25;pointer-events:none}
+
+@media (min-height:521px) and (max-height:900px) and (orientation:landscape){.panel .lionbig{width:clamp(110px,22vh,190px)!important;height:auto}.panel p{margin:.2em auto .4em}}
