@@ -40,7 +40,7 @@ function guide(a){const cx=Wd/2,cy=Hd-L.vmin()*8;let x=cx,y=cy,vx=Math.sin(a),vy
    Level 3 and the boss: the whole board sways left and right. */
 const again=[];let clk,sway=0,swOn=false;
 function near(b,o){return Math.hypot(b.x0-o.x0,b.y-o.y)<R*2.35}
-function swayLoop(){if(!swOn)return;sway+=.016;const dx=Math.sin(sway)*R*1.1;bubs.forEach(b=>{b.x=b.x0+dx;b.d.style.left=b.x+'px'});requestAnimationFrame(swayLoop)}
+let swT8=0;function swayLoop(t){if(!swOn||!t)swT8=0;if(!swOn)return;sway+=.016*(t&&swT8?Math.min(2.5,(t-swT8)/16.667):1);if(t)swT8=t;const dx=Math.sin(sway)*R*1.1;bubs.forEach(b=>{b.x=b.x0+dx;b.d.style.left=b.x+'px'});requestAnimationFrame(swayLoop)}
 L.game({title:'Bắn bong bóng',scene:'sky',rounds:8,tags:['v Từ vựng','v Nghe'],badge:{t:'Bắn bật tường trúng bóng đúng 2 lần',k:'bank',n:2},
  how:'Kéo ngón tay để ngắm, thả ra để bắn trúng bong bóng đúng. Mỗi lượt chỉ có 1 phát: bắn trượt hay trúng bóng sai là mất 1 tim. Trúng bóng đúng thì các bóng cùng màu dính liền cũng vỡ theo, được thêm điểm. Lên cấp có đồng hồ ngắm và bảng bóng lắc lư.',
  setup(){const p=L.el('play');A=L.el('arena','',p);aim=document.createElementNS('http://www.w3.org/2000/svg','svg');aim.setAttribute('class','aim');A.appendChild(aim);

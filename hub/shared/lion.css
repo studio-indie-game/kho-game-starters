@@ -89,7 +89,7 @@ body.notext .bub .t{display:none}
 .ov{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(42,47,122,.42);padding:4vmin}
 .ov[hidden]{display:none}
 .panel{background:var(--cream);border-radius:34px;box-shadow:0 10px 0 rgba(42,47,122,.25);width:min(92vw,620px);padding:3vmin 4vmin 4.4vmin;text-align:center;position:relative;animation:popin .5s cubic-bezier(.3,1.6,.5,1)}
-.panel .lionbig{width:clamp(130px,30vmin,230px);margin:-15vmin auto 0;display:block}
+.panel .lionbig{width:clamp(130px,30vmin,230px);aspect-ratio:474/600;height:auto;object-fit:contain;margin:-15vmin auto 0;display:block}
 .panel h1{margin:.2em 0 .1em;font-size:clamp(28px,5.6vmin,48px);font-weight:900;line-height:1.05}
 .panel p{margin:.3em auto 1.1em;font-size:clamp(16px,2.8vmin,22px);font-weight:700;color:#5a5f9a;max-width:30em}
 .panel .chips{display:flex;gap:.5em;justify-content:center;flex-wrap:wrap;margin:-.4em 0 1em}
@@ -198,6 +198,7 @@ body.boss21 .hud21{background:#ffe08a}
 @media (max-width:560px){.hud21{top:calc(max(1.6vmin,env(safe-area-inset-top)) + 46px);padding:4px 9px;gap:5px}}
 /* v22 replay layer */
 .ov{overflow-y:auto;overscroll-behavior:contain;place-items:safe center}.ov .panel{margin:auto 0}
+.ov{padding-top:calc(15vmin + 10px)}
 .rp22{margin:.2em auto .9em;max-width:30em;display:grid;gap:.5em;text-align:left;font-size:clamp(13px,2.3vmin,17px);color:#3c4180}
 .rp22 .rm{display:flex;align-items:center;gap:.6em;font-weight:900;font-size:1.1em}
 .rp22 .rm span{display:flex;flex-direction:column}.rp22 .rm small{font-size:.8em;color:#6b6f9a;font-weight:800}.rp22 .rm em{font-style:normal;color:#ff7a1a;font-size:.85em}
@@ -234,6 +235,17 @@ body.boss21 .hud21{background:#ffe08a}
 .gold22{filter:drop-shadow(0 0 .9vmin #ffd23f) drop-shadow(0 0 .3vmin #ffb000);animation:gold22 1.2s ease-in-out infinite alternate}
 @keyframes gold22{to{filter:drop-shadow(0 0 1.8vmin #ffe680) drop-shadow(0 0 .5vmin #ffb000)}}
 @media (prefers-reduced-motion:reduce){.gold22{animation:none}}
-.tag22{position:absolute;z-index:6;left:50%;top:max(64px,12vmin);transform:translateX(-50%);background:linear-gradient(180deg,#ffe27a,#ffc531);color:#6b4300;font-weight:900;border-radius:999px;padding:.2em .9em;font-size:min(3.4vmin,19px);border:.3vmin solid #fff;box-shadow:0 .5vmin 0 rgba(42,47,122,.18);max-width:92vw;text-align:center;line-height:1.25;pointer-events:none}
+.tag22{position:fixed;z-index:32;left:50%;top:max(64px,12vmin);transform:translateX(-50%);background:linear-gradient(180deg,#ffe27a,#ffc531);color:#6b4300;font-weight:900;border-radius:999px;padding:.2em .9em;font-size:min(3.4vmin,19px);border:.3vmin solid #fff;box-shadow:0 .5vmin 0 rgba(42,47,122,.18);max-width:92vw;text-align:center;line-height:1.25;pointer-events:none}
 
-@media (min-height:521px) and (max-height:900px) and (orientation:landscape){.panel .lionbig{width:clamp(110px,22vh,190px)!important;height:auto}.panel p{margin:.2em auto .4em}}
+@media (min-height:521px) and (max-height:1000px) and (orientation:landscape){.panel .lionbig{width:clamp(110px,22vh,190px)!important;height:auto}.panel p{margin:.2em auto .4em}}
+
+@media (min-height:521px) and (max-height:1000px) and (orientation:landscape){.panel .lionbig{width:clamp(96px,17vh,150px)!important;margin-top:-8vh!important}.ov{padding-top:calc(8vh + 10px);padding-bottom:10px}.panel{padding-top:1.2vh;padding-bottom:2.4vh}.panel p{font-size:clamp(14px,2.15vh,18px);line-height:1.35}}
+.ov .panel>.row{position:sticky;bottom:0;z-index:3;padding-top:8px;background:linear-gradient(180deg,rgba(255,244,224,0),#fff4e0 45%);border-radius:0 0 30px 30px}
+.panel h1{line-height:1.2;padding-bottom:.05em}.panel .chips{margin-top:0;position:relative;z-index:1}
+@media (max-width:560px){.title{max-width:48vw;font-size:14px;padding:.5em .9em}.prog{gap:1px;padding:4px 6px;flex-shrink:1;min-width:0}.prog b{width:clamp(10px,calc((100vw - 250px)/12),17px);height:clamp(10px,calc((100vw - 250px)/12),17px)}}
+
+@media (max-width:400px){.title{font-size:13px;padding:.5em .7em;letter-spacing:-.01em}}
+@media (max-width:380px){.title{font-size:12px;padding:.5em .6em}}
+@media (max-width:400px){.title{letter-spacing:-.025em}}
+@media (max-width:440px){.title{font-size:13px;padding:.5em .65em;letter-spacing:-.03em}}
+@media (max-width:380px){.title{font-size:12px;padding:.5em .55em}}

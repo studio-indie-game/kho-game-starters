@@ -1,7 +1,7 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Phá gạch</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Phá gạch","scene":"night"} */
 const Q=L.quiz({skills:['listen','read','pic'],persist:true});let q=null;const W=Q.W||L.pool({need:12});
-const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
+const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}@media (max-width:560px){body .bub{top:calc(max(1.6vmin,env(safe-area-inset-top)) + 88px)}}@media (min-width:561px) and (max-width:1000px) and (orientation:portrait){body .bub{top:calc(max(1.6vmin,env(safe-area-inset-top)) + 7.2vmin + clamp(40px,6.6vmin,56px))}}
 .ar{position:absolute;left:0;right:0;bottom:0;top:calc(clamp(40px,8vmin,64px) + 1.4vmin);border-radius:3vmin;background:rgba(255,255,255,.07);touch-action:none;overflow:hidden}
 .bk{position:absolute;left:0;top:0;border-radius:1.6vmin;background:#fffaf2;display:grid;place-items:center;box-shadow:0 .7vmin 0 var(--lp);transition:transform .2s}
 .bk .art{height:84%;width:auto;max-width:84%}
@@ -23,9 +23,9 @@ const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 const LIPS=['#ff7a1f','#21bcc0','#9b7bff','#5cc84a','#f0442c','#ffc531'];
-let A,Wd,Hd,pad,padX=0,ballEl,b={x:0,y:0,vx:0,vy:0,r:10,stuck:true},bricks=[],cols=6,rows=3,target=null,cb=null,last=0,wrong=0,spd=1,tip,pool=[],bud=3,budMax=3,failed=false,again=[],pipEl,lvS=0;
-function dims(){Wd=A.clientWidth;Hd=A.clientHeight;const land=Wd>Hd;cols=land?6:4;rows=Math.max(1,Math.ceil(Math.min(W.length,12)/cols));const gap=L.vmin()*1.6,bw=(Wd-gap*(cols+1))/cols,bh=Math.min(bw*.72,Hd*.13);A.style.setProperty('--bh',bh+'px');
- bricks.forEach(k=>{k.w=bw;k.h=bh;k.x=gap+k.c*(bw+gap);k.y=gap+k.r*(bh+gap);Object.assign(k.el.style,{width:bw+'px',height:bh+'px',left:k.x+'px',top:k.y+'px'})});
+let A,Wd,Hd,pad,padX=0,ballEl,b={x:0,y:0,vx:0,vy:0,r:10,stuck:true},bricks=[],cols=6,rows=3,target=null,cb=null,last=0,wrong=0,spd=1,tip,pool=[],bud=3,budMax=3,failed=false,again=[],pipEl,lvS=0,t0m=0;
+function dims(){Wd=A.clientWidth;Hd=A.clientHeight;const land=Wd>Hd;cols=land?6:4;rows=Math.max(1,Math.ceil(Math.min(W.length,12)/cols));const gap=L.vmin()*1.6,bw=(Wd-gap*(cols+1))/cols,bh=Math.min(bw*.72,Hd*.13);A.style.setProperty('--bh',bh+'px');const bb=document.querySelector('.bub');if(bb){const r=bb.getBoundingClientRect(),ra=A.getBoundingClientRect();if(r.height>8&&r.top<ra.top+Hd*.35&&r.bottom>ra.top)t0m=Math.max(t0m,r.bottom-ra.top+gap*.5)}const t0=Math.max(gap,t0m);
+ bricks.forEach(k=>{k.w=bw;k.h=bh;k.x=gap+k.c*(bw+gap);k.y=t0+k.r*(bh+gap);Object.assign(k.el.style,{width:bw+'px',height:bh+'px',left:k.x+'px',top:k.y+'px'})});
  const pw=Math.min(Wd*.26,L.vmin()*30),ph=Math.max(14,L.vmin()*2.4);A.style.setProperty('--ph',ph+'px');pad.style.width=pw+'px';pad._w=pw;pad._y=Hd-ph-L.vmin()*3;b.r=Math.max(9,L.vmin()*1.7);ballEl.style.width=ballEl.style.height=2*b.r+'px';padX=Math.min(Math.max(padX||Wd/2,pw/2),Wd-pw/2);if(pipEl){const mb=Math.max(0,...bricks.map(k=>k.y+k.h));pipEl.style.top=(mb+gap*1.6)+'px'}}
 function mkBrick(r,c,w){const el=L.el('bk pop',L.art(w),A);el.style.setProperty('--lp',LIPS[(r*cols+c)%LIPS.length]);return{el,r,c,o:w,alive:true}}
 function build(){bricks.forEach(k=>k.el.remove());bricks=[];pool=L.shuffle(W);Wd=A.clientWidth;Hd=A.clientHeight;cols=Wd>Hd?6:4;const n=Math.min(pool.length,12);for(let k=0;k<n;k++)bricks.push(mkBrick(Math.floor(k/cols),k%cols,pool[k]));dims()}
@@ -50,7 +50,7 @@ function useBud(){if(failed||!target||window.__auto)return;bud=Math.max(0,bud-1)
 function reshuffle(){const live=bricks.slice();const cells=L.shuffle(live.map(k=>[k.r,k.c]));live.forEach((k,j)=>{k.r=cells[j][0];k.c=cells[j][1]});dims()}
 L.game({title:'Phá gạch',scene:'night',rounds:8,tags:['v Từ vựng','v Nghe'],badge:{t:'Phá gạch đúng mà không chạm gạch sai 4 lần',k:'one',n:4},
  how:'Kéo tấm đỡ có sư tử để đỡ bóng, rồi bắn bóng phá viên gạch đúng. Mỗi lần chạm gạch sai sẽ mất một lần chạm, hết lần chạm thì mất tim. Để rơi bóng cũng mất tim.',
- setup(){const p=L.el('play');A=L.el('ar','',p);pad=L.el('pad','<img src="../img/lion/happy.webp" alt="">',A);ballEl=L.el('ball','',A);build();addEventListener('resize',dims);
+ setup(){const p=L.el('play');A=L.el('ar','',p);pad=L.el('pad','<img src="../img/lion/happy.webp" alt="">',A);ballEl=L.el('ball','',A);build();addEventListener('resize',()=>{t0m=0;dims();requestAnimationFrame(dims)});
   const mv=e=>{const r=A.getBoundingClientRect();padX=Math.min(Math.max(e.clientX-r.left,pad._w/2),Wd-pad._w/2)};
   A.addEventListener('pointerdown',e=>{e.preventDefault();mv(e);launch()});A.addEventListener('pointermove',mv);
   addEventListener('keydown',e=>{if(e.key==='ArrowLeft')padX=Math.max(pad._w/2,padX-Wd*.06);if(e.key==='ArrowRight')padX=Math.min(Wd-pad._w/2,padX+Wd*.06);if(e.code==='Space')launch()});
@@ -59,7 +59,7 @@ L.game({title:'Phá gạch',scene:'night',rounds:8,tags:['v Từ vựng','v Nghe
   budMax=bud=boss?2:[4,3,3,2][lvS];drawPips();fire17=!boss&&i>0&&L.chance(.3);ballEl.classList.toggle('gold22',fire17);if(fire17)L.tag('Bóng lửa: bóng nhanh hơn, phá đúng được thêm điểm');
   if(lvS>=2&&i>0)reshuffle();
   const live=bricks.filter(k=>k.alive);const aw=again.length&&i%2===1?again.shift():null;target=(aw&&live.find(k=>k.o===aw))||L.pick(live.filter(k=>k.o!==window._prev));window._prev=target.o;q=Q.round(i,{t:target.o});
-  q.call('Hit','wave');
+  q.call('Hit','wave');dims();setTimeout(dims,120);setTimeout(dims,600);
   await new Promise(res=>{cb=k=>{cb=null;const t=target;target=null;b.stuck=true;t.alive=false;t.el.classList.remove('hint','say');t.el.classList.add('boom');if(failed){again.push(t.o);L.sfx('pop')}else{L.hit(t.el);if(bud>1)L.addScore((bud-1)*5,t.el);if(!wrong){L.bonus(10,'không chạm sai');L.tally('one')}if(fire17)L.bonus(20,'bóng lửa')}q.speak();
    setTimeout(()=>{t.el.remove();const used=bricks.filter(k=>k.alive).map(k=>k.o);const nw=(failed&&!used.includes(t.o))?t.o:(L.pick(W.filter(w=>!used.includes(w)))||L.pick(W));const nk=mkBrick(t.r,t.c,nw);bricks[bricks.indexOf(t)]=nk;dims();res()},700)}})}
 });

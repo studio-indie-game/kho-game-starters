@@ -34,6 +34,7 @@ function tick(t){if(!run){tl=0;return}const f=t&&tl?Math.min(2.5,(t-tl)/16.667):
  if(window.__auto){const o=gates.find(g=>!g.passed);if(o){const c=(o.okTop?(GAP[0]+GAP[1])/2:(GAP2[0]+GAP2[1])/2)*Hs;if(y+fh*.55>c&&vy>=-.1)flap()}}
  for(const o of gates){o.gx-=sp*f;o.g.style.transform=`translateX(${o.gx}px)`;
   const fx0=x+fw*.2,fx1=x+fw*.8,fy0=y+fh*.12,fy1=y+fh*.9;const px0=o.gx+gw*.12,px1=o.gx+gw*.88;
+  if(L.level===0&&!o.passed&&fx1>px0-gw*.6&&fx0<px1){/* level 1 helper: drift gently to the hole nearest the lion so a small child is not punished for aim */const m=y+fh/2,c1=(GAP[0]+GAP[1])/2*Hs,c2=(GAP2[0]+GAP2[1])/2*Hs,c=Math.abs(m-c1)<Math.abs(m-c2)?c1:c2;y+=(c-m)*.06*f}
   if(fx1>px0&&fx0<px1){const segs=[[-1e9,GAP[0]*Hs],[GAP[1]*Hs,GAP2[0]*Hs],[GAP2[1]*Hs,1e9]];
    for(const[a,b]of segs){if(fy1>a&&fy0<b){/* bump a pillar: push back gently */const mid=(a+b)/2;if(mid<fy0){y+=L.vmin()*.6;vy=Math.abs(vy)*.3}else{y-=L.vmin()*.6;vy=-Math.abs(vy)*.3}if(!o.bonk){o.bonk=1;L.sfx('boing');if(L.level>=1||L.boss()){o.crash=true;L.flash('Va vào cột!')}}}}}
   if(!o.passed&&fx0>px1){o.passed=true;const mid=y+fh/2;const inTop=mid<(GAP[1]+GAP2[0])/2*Hs;const ok=inTop===o.okTop&&!o.crash;o.mid=mid;cb&&cb(o,ok)}}
