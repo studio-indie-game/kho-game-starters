@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bay qua cổng</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bay qua cổng</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Bay qua cổng","scene":"sky"} */
 const Q=L.quiz();let W=Q.W;const again=[];/* v21: wrong gate costs a heart; from level 1 a crash into a pillar does too. Faster with level; level 2+ shows words instead of pictures. */
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.gate .pic .wd{font-weight:900;color:#2a2f7a;font-size:calc(var(--gw)*.2);text-align:center;line-height:1.05;padding:0 4%}'}));
@@ -36,18 +36,18 @@ function tick(t){if(!run){tl=0;return}const f=t&&tl?Math.min(2.5,(t-tl)/16.667):
   const fx0=x+fw*.2,fx1=x+fw*.8,fy0=y+fh*.12,fy1=y+fh*.9;const px0=o.gx+gw*.12,px1=o.gx+gw*.88;
   if(fx1>px0&&fx0<px1){const segs=[[-1e9,GAP[0]*Hs],[GAP[1]*Hs,GAP2[0]*Hs],[GAP2[1]*Hs,1e9]];
    for(const[a,b]of segs){if(fy1>a&&fy0<b){/* bump a pillar: push back gently */const mid=(a+b)/2;if(mid<fy0){y+=L.vmin()*.6;vy=Math.abs(vy)*.3}else{y-=L.vmin()*.6;vy=-Math.abs(vy)*.3}if(!o.bonk){o.bonk=1;L.sfx('boing');if(L.level>=1||L.boss()){o.crash=true;L.flash('Va vào cột!')}}}}}
-  if(!o.passed&&fx0>px1){o.passed=true;const mid=y+fh/2;const inTop=mid<(GAP[1]+GAP2[0])/2*Hs;const ok=inTop===o.okTop&&!o.crash;cb&&cb(o,ok)}}
+  if(!o.passed&&fx0>px1){o.passed=true;const mid=y+fh/2;const inTop=mid<(GAP[1]+GAP2[0])/2*Hs;const ok=inTop===o.okTop&&!o.crash;o.mid=mid;cb&&cb(o,ok)}}
  gates=gates.filter(o=>{if(o.gx<-gw-20){o.g.remove();return false}return true});
  fl.style.transform=`translate(${x}px,${y}px) rotate(${Math.max(-14,Math.min(18,vy*3))}deg)`;requestAnimationFrame(tick)}
-L.game({title:'Bay qua cổng',scene:'sky',rounds:8,gap:0,tags:['v Từ vựng','v Nghe'],
+L.game({title:'Bay qua cổng',scene:'sky',rounds:8,gap:0,tags:['v Từ vựng','v Nghe'],badge:{t:'Bay chuẩn giữa cổng đúng 4 lần',k:'center',n:4},
  how:'Chạm vào màn hình để sư tử bay lên rồi bay qua cổng đúng. Bay qua cổng sai là mất 1 tim. Từ cấp 2 trở đi, va vào cột cũng mất tim. Lên cấp bay nhanh hơn, và cổng ghi chữ thay cho hình.',
  setup(){const p=L.el('play');A=L.el('sky2','',p);fl=L.el('flyer','<div class="bal"></div><img src="../img/lion/happy.webp" alt="">',A);dims();addEventListener('resize',dims);x=Ws*.12;y=Hs*.4;
   A.addEventListener('pointerdown',e=>{e.preventDefault();flap()});addEventListener('keydown',e=>{if(e.code==='Space')flap()});
   tapHint=L.el('tap','Chạm để bay lên',A);run=true;tick()},
- async round(i){const tq=again.length&&i%2===1?again.shift():null;const q=Q.round(i,tq?{n:2,t:tq}:{n:2});window.__a=()=>{window.__auto=1;return null};/* test hook */W=q.pool;const t=q.t;await L.wait(i?600:1200);const o=mkGate(t);window._gate=o;window._fl=()=>({y,Hs,fh:Math.min(L.vmin()*15,Hs*.16)*1.27});q.call('Fly through','wave');
+ async round(i){const tq=again.length&&i%2===1?again.shift():null;const q=Q.round(i,tq?{n:2,t:tq}:{n:2});window.__a=()=>{window.__auto=1;return null};/* test hook */W=q.pool;const t=q.t;await L.wait(i?600:1200);const o=mkGate(t);const gold=!L.boss()&&i>0&&L.chance(.25);if(gold){o.g.classList.add('gold22');L.tag('Cổng vàng: bay qua cổng đúng được thêm điểm')}window._gate=o;window._fl=()=>({y,Hs,fh:Math.min(L.vmin()*15,Hs*.16)*1.27});q.call('Fly through','wave');
   const rep=setTimeout(()=>q.remind(),2600);
   return new Promise(res=>{cb=(g,ok)=>{if(g!==o)return;clearTimeout(rep);const h=g.g.querySelectorAll('.hole')[g.okTop?0:1];h.classList.add('ok');
-   if(ok){L.hit(h);q.speak()}else{L.miss(fl);if(!again.includes(t))again.push(t);L.say(t.word,'think',{show:'Cổng đúng là: '+t.word,voice:t.word})}res()}})}
+   if(ok){L.hit(h);const c=(g.okTop?(GAP[0]+GAP[1]):(GAP2[0]+GAP2[1]))/2*Hs,hh=(GAP[1]-GAP[0])*Hs;if(g.mid!=null&&Math.abs(g.mid-c)<hh*.2){L.bonus(10,'bay chuẩn');L.tally('center')}if(gold)L.bonus(20,'cổng vàng');q.speak()}else{L.miss(fl);if(!again.includes(t))again.push(t);L.say(t.word,'think',{show:'Cổng đúng là: '+t.word,voice:t.word})}res()}})}
 });
 
 })();</script></body></html>

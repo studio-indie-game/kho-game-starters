@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đua thuyền ngữ pháp</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đua thuyền ngữ pháp</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đua thuyền ngữ pháp","scene":"sea"} */
 /* v21 GDD: design/gdd/g15-dua-thuyen.md
    Steer the lion's boat between three lanes. Each lane has a buoy gate with a word; pass the gate whose word fills the gap.
@@ -61,7 +61,7 @@ function rank(){return 1+['r1','r2'].filter(k=>pos[k]>pos.me+.001).length}
 function showBar(){const x=p=>`calc(20% + ${Math.min(1,p)} * 71%)`;mk.me.style.left=x(pos.me);mk.r1.style.left=x(pos.r1);mk.r2.style.left=x(pos.r2);bar.querySelector('.rk').innerHTML='Hạng <b>'+rank()+'</b>'}
 function steer(k){lane=Math.max(0,Math.min(2,k));me.style.transform=`translateX(${lane*100}%)`}
 const TIME=[7,5.8,4.8,4];
-L.game({title:'Đua thuyền ngữ pháp',scene:'sea',rounds:8,tags:['g Ngữ pháp','v Đọc hiểu'],
+L.game({title:'Đua thuyền ngữ pháp',scene:'sea',rounds:8,tags:['g Ngữ pháp','v Đọc hiểu'],badge:{t:'Bấm Chèo nhanh mà vẫn qua đúng cổng 4 lần',k:'row',n:4},
  how:'Lái thuyền sang trái phải để đi qua cổng phao có từ đúng điền vào câu. Thuyền đi qua cổng nào là chọn từ đó, sai mất 1 tim và thuyền bị chậm lại. Chạm Chèo nhanh để tới cổng sớm hơn và được thêm điểm.',
  setup(){F=L.el('race');
   F.innerHTML=`<div class="bar"><div class="ln"></div><div class="flag"></div><span class="rk"></span><i class="mk r1"></i><i class="mk r2"></i><i class="mk me"><img src="../img/lion/happy.webp" alt=""></i></div>
@@ -79,7 +79,7 @@ L.game({title:'Đua thuyền ngữ pháp',scene:'sea',rounds:8,tags:['g Ngữ ph
   F.querySelector('.qrow .pic').innerHTML=L.art(o);const st=F.querySelector('.sent');st.innerHTML=g.toks.map((t,k)=>k===g.k?'<span class="gap">?</span>'+g.punc:t).join(' ');
   L.say(g.toks.map((t,k)=>k===g.k?'blank'+g.punc:t).join(' '),null,{show:'',voice:boss?'Last gate! Choose the right word!':'Choose the right word!'});
   const opts=L.shuffle(g.opts.slice(0,3));gatesEl.innerHTML=opts.map(w=>`<div class="gate"><i class="rope"></i><span class="w">${w}</span></div>`).join('');
-  const T=TIME[Math.min(3,lv)]*(boss?.85:1)*1000;riv.style.setProperty('--wt',(T/3500).toFixed(2)+'s');
+  const wave=!boss&&i>0&&L.chance(.3);if(wave)L.tag('Sóng lớn: cổng trôi nhanh hơn, đúng được thêm điểm');const T=TIME[Math.min(3,lv)]*(boss?.85:1)*(wave?.8:1)*1000;riv.style.setProperty('--wt',(T/3500).toFixed(2)+'s');
   const rb=F.querySelector('.rowbtn');rb.classList.remove('off');
   const H=riv.clientHeight,gh=gatesEl.offsetHeight,yEnd=me.offsetTop+me.offsetHeight*.25-gh/2;
   window.__a=()=>riv.querySelectorAll('.tapl')[opts.indexOf(g.ans)];/* test hook */
@@ -90,9 +90,9 @@ L.game({title:'Đua thuyền ngữ pháp',scene:'sea',rounds:8,tags:['g Ngữ ph
    const pass=async()=>{done=true;L.lock(true);const w=opts[lane],ok=w===g.ans,gs=[...gatesEl.children];
     gs.forEach((x,k)=>{if(k!==lane)x.classList.add('fade')});gs[lane].classList.add(ok?'ok':'no');
     const gp=st.querySelector('.gap');gp.textContent=ok?w:g.ans;gp.classList.add(ok?'ok':'no');
-    if(ok){L.hit(gs[lane]);pos.me+=.125+(fast>1?.02:0);L.sfx('splash')}
+    if(ok){L.hit(gs[lane]);if(fast>1){L.bonus(10,'chèo nhanh');L.tally('row')}if(wave)L.bonus(20,'sóng lớn');pos.me+=.125+(fast>1?.02:0);L.sfx('splash')}
     else{L.miss(gs[lane]);me.classList.add('wob');setTimeout(()=>me.classList.remove('wob'),1000);pos.me+=.03;again.push({o,g,at:i+2});const right=gs[opts.indexOf(g.ans)];if(right){right.classList.remove('fade');right.classList.add('ok')}}
-    pos.r1+=.1+Math.random()*.03;pos.r2+=.095+Math.random()*.035;showBar();
+    pos.r1+=.1+Math.random()*.03;pos.r2+=.095+Math.random()*.035;showBar();if(boss&&rank()===1)L.bonus(30,'về nhất');
     L.say(g.s,ok?'cheer':'think',{show:'',keep:false});
     let an=null;if(!RM){an=gatesEl.animate([{transform:`translateY(${y}px)`},{transform:`translateY(${H}px)`}],{duration:700,easing:'ease-in',fill:'forwards'});await an.finished}
     await L.wait(ok?Math.max(900,g.s.length*55):Math.max(1800,g.s.length*80));gatesEl.innerHTML='';if(an)an.cancel();gatesEl.style.transform='translateY(-200%)';L.lock(false);res()}})},

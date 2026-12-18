@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Tàu chữ</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Tàu chữ</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Tàu chữ","scene":"sky"} */
 let W=L.pool({single:true,max:7,need:5}).filter(o=>o.word.length>=3);if(W.length<4)W=E.words({single:true}).filter(o=>o.word.length>=3&&o.word.length<=8);
 const order=L.shuffle(W);
@@ -41,7 +41,7 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
    and a fuel bar, level 3 and the boss round have less fuel and no spoken word, only the picture. */
 const LOOK={b:'dp',d:'bp',p:'bq',q:'p',m:'nw',n:'mh',u:'vn',v:'uw',w:'vm',i:'lj',l:'it',e:'ao',a:'eo',o:'ae',c:'ks',k:'c',s:'cz',g:'jq',j:'gi',h:'nk',r:'n',t:'lf',f:'t',y:'v'};
 const again=[];let P,fuel;
-L.game({title:'Tàu chữ',scene:'sky',rounds:7,tags:['v Từ vựng','v Đánh vần'],
+L.game({title:'Tàu chữ',scene:'sky',rounds:7,tags:['v Từ vựng','v Đánh vần'],badge:{t:'Đánh vần nhanh, đúng hết 4 từ',k:'zip',n:4},
  how:'Nhìn hình trên đầu tàu, chạm các chữ cái theo đúng thứ tự. Chạm sai 1 chữ là mất 1 tim, từ đó sẽ quay lại sau. Lên cấp thì từ bị ẩn, có chữ dễ nhầm như b và d, và tàu có bình xăng đếm ngược.',
  setup(){P=L.el('play');L.el('rail','',P);fuel=L.el('fuel','<i></i>',P)},
  async round(i){const lv=L.level,boss=L.boss();
@@ -54,19 +54,20 @@ L.game({title:'Tàu chữ',scene:'sky',rounds:7,tags:['v Từ vựng','v Đánh 
   const wag=[...w].map((c,k)=>{const d=L.el('wagon',`<div class="box" style="--c:${COLS[k%COLS.length]}"><div class="slot"></div></div><div class="wh" style="left:8%;width:${wg*.3}px"></div><div class="wh" style="right:8%;width:${wg*.3}px"></div>`,tr);return d.querySelector('.slot')});
   tr.style.left=Math.max(0,(pw-(e+n*wg*1.1))/2)+'px';
   void tr.offsetWidth;tr.classList.remove('come');L.sfx('whoosh');await L.wait(900);
-  const show=lv===0&&!boss?'Spell: '+t.word:'Đánh vần từ trong hình',voice=lv>=3||boss?'Spell the word in the picture.':t.word+'. Spell '+t.word+'.';
-  L.say(lv>=3||boss?'':t.word,'wave',{show,voice});
+  const exp=!boss&&lv<3&&i>0&&L.chance(.3);if(exp){L.tag('Tàu tốc hành: chỉ có hình, đúng được thêm điểm');tr.querySelector('.eng').classList.add('gold22')}
+  const hid=lv>=3||boss||exp;const show=lv===0&&!hid?'Spell: '+t.word:'Đánh vần từ trong hình',voice=hid?'Spell the word in the picture.':t.word+'. Spell '+t.word+'.';
+  L.say(hid?'':t.word,'wave',{show,voice});
   const nx=[2,3,3,4][lv]+(boss?1:0);
   let pool=[];if(lv>=2||boss){for(const c of w)for(const x of (LOOK[c]||''))if(!w.includes(x)&&!pool.includes(x))pool.push(x)}
   pool=L.shuffle(pool).concat(L.shuffle('abcdefghijklmnoprstuwy'.split('').filter(c=>!w.includes(c)&&!pool.includes(c))));
   const extra=pool.slice(0,nx);
   const keys=L.el('keys','',P);const letters=L.shuffle([...w,...extra]);
-  let pos=0,clean=true,done=false,tm=null,raf=0;wag[0].classList.add('next');
+  let pos=0,clean=true,done=false,tm=null,raf=0;const t1=performance.now();wag[0].classList.add('next');
   const uses=letters.map(()=>false);
   window.__a=()=>[...keys.children].find(k=>!k.classList.contains('used')&&k.textContent===w[pos]);/* test hook */
   return new Promise(res=>{
    const finish=async ok=>{if(done)return;done=true;clearTimeout(tm);cancelAnimationFrame(raf);fuel.classList.remove('on','low');L.lock(true);await L.wait(350);
-     if(ok&&clean){L.hit(tr.querySelector('.eng'));for(let q=0;q<3;q++)setTimeout(()=>{const pf=L.el('puff','',tr);pf.style.left=e*.74+'px';pf.style.top=-e*.1+'px';setTimeout(()=>pf.remove(),1300)},q*250);L.sfx('bell')}
+     if(ok&&clean){L.hit(tr.querySelector('.eng'));if((performance.now()-t1-350)/n<1300){L.bonus(5+2*n,'tay nhanh');L.tally('zip')}if(exp)L.bonus(20,'tốc hành');for(let q=0;q<3;q++)setTimeout(()=>{const pf=L.el('puff','',tr);pf.style.left=e*.74+'px';pf.style.top=-e*.1+'px';setTimeout(()=>pf.remove(),1300)},q*250);L.sfx('bell')}
      else{if(!again.includes(t))again.push(t);L.say(t.word,'think',{show:t.word+' = '+[...w].join(' - '),voice:t.word+'. '+[...w].join(', ')+'.'});await L.wait(1400)}
      L.speak(t.word+'!');await L.wait(1100);tr.classList.add('away');keys.remove();await L.wait(1100);tr.remove();L.lock(false);res()};
    const put=(c,bad)=>{const s=wag[pos];s.classList.remove('next');s.textContent=c;s.classList.add('on','pop');if(bad)s.classList.add('bad');pos++;if(pos<n)wag[pos].classList.add('next');else finish(true)};

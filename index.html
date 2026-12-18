@@ -609,14 +609,10 @@ body:has(#chat>*) #dock,body:has(.sheet.on) #dock{transform:translate(-50%,150%)
 .lvchip{display:inline-block;vertical-align:middle;background:#2f80ed;color:#fff;border-radius:10px;padding:1px 9px;font-size:.6em;font-weight:900}
 .pz .pq{position:absolute;right:-3%;top:14%;width:28px;height:28px;border-radius:50%;background:#2f80ed;color:#fff;font-weight:900;font-size:15px;display:grid;place-items:center;box-shadow:0 2px 0 #1d5fbf,0 0 0 3px #fff;z-index:2}
 .pz .pq.ok{background:#5cc84a;box-shadow:0 2px 0 #3a9a2c,0 0 0 3px #fff}
-.pz.lock>svg{filter:grayscale(1) opacity(.55)}.pz.lock .pn{opacity:.75}.pz.lock .pc{display:none}
-.pz .plk{display:none;position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);flex-direction:column;align-items:center;gap:2px;pointer-events:none}
-.pz .plk svg{width:clamp(22px,calc(var(--zf,.7)*44px),40px);height:auto}
-.pz .plk b{background:#2a2f7a;color:#fff;border-radius:9px;padding:1px 7px;font-size:clamp(10px,calc(var(--zf,.7)*14px),12px);font-weight:900;white-space:nowrap}
-.pz.lock .plk{display:flex}
 @media (max-width:600px){.dg b{font-size:12.5px}.dg .ds{font-size:15px}.dlc{width:70px}.dlc b{font-size:17px}}
 #games .pbox .gwish{flex:0 1 340px;min-width:230px}
 @media (max-width:600px){#games .pbox .gwish{flex:none;min-width:0}}
+.pz em .md{display:inline-block;width:.95em;height:.95em;border-radius:50%;vertical-align:-.12em;margin-right:2px;border:1.5px solid rgba(42,47,122,.35)}.pz em .md1{background:#c8834a}.pz em .md2{background:#aebdcc}.pz em .md3{background:#ffc531}.pz em .md4{background:#6fdcff}
 </style>
 </head>
 <body><link rel="preload" as="image" href="hub/img/lion/run.webp" fetchpriority="high">
@@ -718,7 +714,7 @@ set(.04);
  <div class="qbonus" id="qbonus"></div>
  <div class="qsec"><b>Chăm sóc sư tử</b><span>Mỗi việc +10 vàng</span></div>
  <div class="ql" id="qcare"></div>
- <div class="qsec"><b>Giáo viên, phụ huynh</b><span>Đặt cấp độ, mở hết trò</span></div>
+ <div class="qsec"><b>Giáo viên, phụ huynh</b><span>Đặt cấp độ tiếng Anh</span></div>
  <div class="dtch" id="dtch"></div>
  <button class="reset" id="resetBtn">Bắt đầu lại từ đầu (bản thử)</button></div></div>
 <div class="sheet side" id="shop" aria-hidden="true"><div class="sbox shbox"><button class="gx" data-close aria-label="Đóng">×</button>
@@ -1787,7 +1783,7 @@ function openGame(id,i,q){q=q||{};closeSheet('games');pmClose();if(window.__PH)O
 function closeGame(){if(!gOpen)return;if(window.LD&&LD.on())LD.hide();var p=gOpen;gOpen=null;window.__pause=0;document.body.classList.remove('gaming');gplay.classList.remove('on');gplay.setAttribute('aria-hidden','true');setTimeout(function(){gfr.src='about:blank';},50);
  try{(window.PetVoice?PetVoice.stop():speechSynthesis.cancel());}catch(e){}gameReward(p);}
 window.addEventListener('message',function(e){if(!gOpen||e.source!==gfr.contentWindow||!e.data)return;var d=e.data;
- if(d.type==='game-end'){var r={stars:Math.max(0,Math.min(+d.stars||0,+d.max||0)),max:+d.max||0,score:Math.max(0,Math.min(99999,+d.score||0)),over:!!d.over};if(!gOpen.best||r.score>gOpen.best.score)gOpen.best=r;}
+ if(d.type==='game-end'){var r={stars:Math.max(0,Math.min(+d.stars||0,+d.max||0)),max:+d.max||0,score:Math.max(0,Math.min(99999,+d.score||0)),over:!!d.over,medal:Math.max(0,Math.min(4,+d.medal||0)),newMed:Math.max(0,Math.min(4,+d.newMed||0)),newBd:Math.max(0,Math.min(3,+d.newBd||0))};if(gOpen.best){r.newMed=Math.max(r.newMed,gOpen.best.newMed||0);r.newBd+=gOpen.best.newBd||0;}if(!gOpen.best||r.score>gOpen.best.score)gOpen.best=r;else{gOpen.best.newMed=r.newMed;gOpen.best.newBd=r.newBd;}}
  else if(d.type==='close-game')closeGame();});
 $('gquit').addEventListener('click',closeGame);
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&gOpen)closeGame();});
@@ -1796,11 +1792,11 @@ function checkPending(){ST.pend=null;}
 function gameReward0(p){var r=p.best;if(!r){if(Date.now()-p.t>8000)toast('Chơi tới cuối game để nhận vàng nhé!');openGames();return;}
  resetPlays();ST.best=ST.best||{};var rec=r.score>(ST.best[p.g]||0);if(rec)ST.best[p.g]=r.score;
  var k=+ST.plays.g[p.g]||0,rep=[1,.6,.35,.2][Math.min(3,k)],feat=p.i===featured();
- var c=r.stars>0?Math.max(1,Math.round(r.score/25*rep)):0;if(feat)c*=2;if(rec&&c>0)c+=3;ST.plays.n++;ST.plays.g[p.g]=k+1;save();
+ var c=r.stars>0?Math.max(1,Math.round(r.score/25*rep)):0;if(feat)c*=2;if(rec&&c>0)c+=3;var bon=r.stars>0?(r.newMed?5*r.newMed:0)+5*Math.min(3,r.newBd||0):0;c+=bon;ST.plays.n++;ST.plays.g[p.g]=k+1;save();
  if(!c){renderGames();reward('<img src="img/games/'+p.g+'.webp" alt="" style="border-radius:14px;max-width:190px"><div style="font-size:30px;color:#c9c2b4;letter-spacing:2px;margin-top:6px">☆☆☆</div>','Chưa có sao nào','Bạn được '+r.score+' điểm nhưng chưa đủ 1 sao nên chưa có vàng. Nghe kỹ rồi trả lời, đừng đoán mò nhé!',function(){react('think',1.6);talk('Try again! You can do it!');},'Thử lại sau');return;}
  addNeed('fun',20);setNeed('clean',ST.needs.clean-25);setNeed('energy',ST.needs.energy-12);setNeed('food',ST.needs.food-10);careDo('play');renderGames();
  var stars='';for(var j=0;j<r.max;j++)stars+=j<r.stars?'★':'☆';
- reward('<img src="img/games/'+p.g+'.webp" alt="" style="border-radius:14px;max-width:190px"><div style="font-size:30px;color:#ffb020;letter-spacing:2px;margin-top:6px;text-shadow:0 2px 0 #b92a17">'+stars+'</div>','Chơi xong '+GAMES[p.i]+'!','Bạn được '+r.score+' điểm, '+r.stars+' sao, đổi được +'+c+' vàng'+(feat?' (game hôm nay ×2)':'')+(rec?', có cả thưởng kỷ lục':'')+(k>0?'. Chơi lại cùng game trong ngày được ít vàng hơn, thử game khác nhé':'')+'. Sư tử vui lắm, nhưng giờ bạn ấy hơi đói và lấm lem rồi.',function(){flyCoins(c,{x:innerWidth/2,y:innerHeight/2},true);addXP(15);react('cheer',2.4);talk('Great game! You got '+c+' coins!');});}
+ reward('<img src="img/games/'+p.g+'.webp" alt="" style="border-radius:14px;max-width:190px"><div style="font-size:30px;color:#ffb020;letter-spacing:2px;margin-top:6px;text-shadow:0 2px 0 #b92a17">'+stars+'</div>','Chơi xong '+GAMES[p.i]+'!','Bạn được '+r.score+' điểm, '+r.stars+' sao, đổi được +'+c+' vàng'+(feat?' (game hôm nay ×2)':'')+(rec?', có cả thưởng kỷ lục':'')+(bon?', trong đó +'+bon+' vàng cho '+(r.newMed?'huy hiệu':'')+(r.newMed&&r.newBd?' và ':'')+(r.newBd?r.newBd+' thử thách':'')+' mới':'')+(k>0&&!bon?'. Chơi lại trong ngày được ít vàng hơn, nhưng huy hiệu và thử thách mới luôn có thưởng':'')+'. Sư tử vui lắm, nhưng giờ bạn ấy hơi đói và lấm lem rồi.',function(){flyCoins(c,{x:innerWidth/2,y:innerHeight/2},true);addXP(15);react('cheer',2.4);talk('Great game! You got '+c+' coins!');});}
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){checkPending();decay();checkDay();}});
 window.addEventListener('focus',function(){setTimeout(checkPending,300);});
 function gardenHit(p,phase){
@@ -2194,45 +2190,44 @@ function plGo(id,cb,walk){var L=plLens();clearTimeout(PL.wt);cancelAnimationFram
 }
 
 var pmFit0=pmFit;pmFit=function(){pmFit0();var gi=$('gicons');if(gi)gi.classList.toggle('small',gi._mode==='l'&&gi.offsetWidth<900);};
-/* ---------- v21: daily lesson, unlock path and CEFR level ----------
-   Game Studios roles: game designer (core loop), systems designer (unlock and level economy), UX (one clear next step per day).
-   Loop: open the app -> "Bài hôm nay" names 3 unlocked games -> earn 6 stars in them -> chest + streak.
-   Every best star also counts toward unlocking the next park zone (4 open at start, 1 more per 2 stars).
+/* ---------- v22: daily lesson and CEFR level, every game open ----------
+   Game Studios roles: game designer (core loop), systems designer (level economy), UX (one clear next step per day).
+   v22: no unlock path. All 21 park zones are open from day one, so variety is never gated.
+   Loop: open the app -> "Bài hôm nay" suggests 3 of the 21 games, rotating so every game comes up within the week -> 6 stars in them -> chest + streak.
    Stars earned at the current CEFR level fill a level bar; at 30 a challenge game at the next level opens, 2 stars passes it. */
 var CEFRS={pa1:['Pre-A1','Starters'],a1:['A1','Movers'],a2:['A2','Flyers']},CORD=['pa1','a1','a2'];
 var TOPLV={starters:'pa1','look1-u1':'pa1','look1-u2':'pa1','look1-u3':'pa1',food:'pa1',colors:'pa1',numbers:'pa1','look2-u1':'a1','movers-animals':'a1','movers-people':'a1','flyers-adventure':'a2','flyers-school':'a2'};
 TOPICS.push(['movers-animals','Động vật hoang dã'],['movers-people','Người và nơi chốn'],['flyers-adventure','Phiêu lưu'],['flyers-school','Đời sống học đường']);
 NOTOP.g07=(NOTOP.g07||[]).concat(['flyers-school']);
-var LVNEED=30,START_N=4,PER_UNL=2,GOAL=6,CHEST=40;
+var LVNEED=30,GOAL=6,CHEST=40;
 function dInit(){if(!ST.cefr||!CEFRS[ST.cefr])ST.cefr='pa1';ST.bst=ST.bst||{};ST.lvst=ST.lvst||{};ST.streak=ST.streak||{n:0,last:''};}
 function cefrName(c){var x=CEFRS[c||ST.cefr]||CEFRS.pa1;return x[0]+' · '+x[1];}
 function nextCefr(){var k=CORD.indexOf(ST.cefr);return k>=0&&k<CORD.length-1?CORD[k+1]:null;}
 function totStars(){dInit();var s=0;for(var k in ST.bst)s+=Math.min(3,+ST.bst[k]||0);return s;}
-function unlockN(){return Math.min(PORDER.length,START_N+Math.floor(totStars()/PER_UNL));}
-function isOpen(id){dInit();if(ST.unl)return true;if(ST.bst[id]!=null||(ST.best&&ST.best[id]))return true;return PORDER.indexOf(id)<unlockN();}
-function needFor(id){var k=PORDER.indexOf(id);return Math.max(1,PER_UNL*(k-START_N+1)-totStars());}
+function unlockN(){return PORDER.length;}
+function isOpen(id){return true;}
 /* topics: the current level most of the time, the level below as review */
 function topOK(u){var c=CORD.indexOf(ST.cefr||'pa1'),l=CORD.indexOf(TOPLV[u]||'pa1');return l===c||l===c-1;}
 function topW(pool){var cur=pool.filter(function(t){return (TOPLV[t[0]]||'pa1')===(ST.cefr||'pa1');});return cur.length&&Math.random()<.7?cur:pool;}
 function yday(){var d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function planToday(){dInit();var d=today();if(ST.plan&&ST.plan.day===d&&ST.plan.g&&ST.plan.g.length)return ST.plan;
- var R=rng('plan'+d),open=PORDER.filter(isOpen),pick=[];
- /* slot 1: the newest open zone that is not mastered yet, so the path keeps moving */
- var fr=open.slice().reverse().filter(function(id){return (ST.bst[id]||0)<3;});if(fr.length)pick.push(fr[0]);
- /* slots 2 and 3: weaker games first, with a daily shuffle */
- var rest=open.filter(function(id){return pick.indexOf(id)<0;}).map(function(id){return [id,(ST.bst[id]||0)+R()*2.4];});
- rest.sort(function(a,b){return a[1]-b[1];});rest.forEach(function(x){if(pick.length<3)pick.push(x[0]);});
+ var R=rng('plan'+d),dn=Math.floor(Date.now()/864e5),sg=ST.sug=ST.sug||{},pick=[];
+ /* v22 rotation: each game gets a score; long-unsuggested, never-played and low-star games rise. Two word games and one sentence game, so every day mixes skills. */
+ var sc=PORDER.map(function(id){var last=sg[id]!=null?dn-sg[id]:30,b=ST.bst[id]==null?-1:ST.bst[id];return [id,Math.min(last,30)*1.2+(3-b)*2+R()*4];});
+ sc.sort(function(a,b){return b[1]-a[1];});
+ var want={v:2,g:1};sc.forEach(function(x){var k=GKIND[+x[0].slice(1)-1]||'v';if(pick.length<3&&want[k]>0){pick.push(x[0]);want[k]--;}});
+ sc.forEach(function(x){if(pick.length<3&&pick.indexOf(x[0])<0)pick.push(x[0]);});
+ pick.forEach(function(id){sg[id]=dn;});
  ST.plan={day:d,g:pick,got:{},chest:0};save();return ST.plan;}
 function planStars(){var p=planToday(),s=0;p.g.forEach(function(id){s+=Math.min(3,p.got[id]||0);});return s;}
 function featured(){var g=planToday().g[0];return g?+g.slice(1)-1:0;}
 /* after every finished game */
-function gameReward(p){var r=p.best,n0=unlockN();gameReward0(p);if(r)dAfter(p,r,n0);}
-function dAfter(p,r,n0){dInit();var id=p.g,pl=planToday(),st=Math.max(0,Math.min(3,+r.stars||0));
+function gameReward(p){var r=p.best;gameReward0(p);if(r)dAfter(p,r);}
+function dAfter(p,r){dInit();var id=p.g,pl=planToday(),st=Math.max(0,Math.min(3,+r.stars||0));
  if(ST.bst[id]==null||st>ST.bst[id])ST.bst[id]=st;
  if(!p.chal){ST.plays.st=ST.plays.st||{};var tb=ST.plays.st[id]||0;if(st>tb){ST.lvst[ST.cefr]=(ST.lvst[ST.cefr]||0)+(st-tb);ST.plays.st[id]=st;}}
  var inPlan=pl.g.indexOf(id)>=0;if(inPlan&&st>(pl.got[id]||0))pl.got[id]=st;
- var n1=unlockN();save();
- if(n1>n0&&!ST.unl){var nid=PORDER[n1-1],ni=+nid.slice(1)-1;reward('<img src="img/games/'+nid+'.webp" alt="" style="border-radius:14px;max-width:190px">','Mở khu mới: '+GAMES[ni]+'!','Bạn đã có '+totStars()+' sao. Khu '+PNAME[nid]+' trong Công viên Sư tử đã mở.',function(){react('cheer',2);talk('A new game is open!');});}
+ save();
  var ps=planStars();
  if(ps>=GOAL&&!pl.chest){pl.chest=1;var s=ST.streak;s.n=s.last===yday()?s.n+1:(s.last===today()?s.n:1);s.last=today();save();
   reward(CHESTSVG,'Xong bài hôm nay!','Bạn đạt '+ps+' sao trong 3 trò của hôm nay. Rương thưởng +'+CHEST+' vàng. Chuỗi học: '+s.n+' ngày liên tiếp.',function(){flyCoins(CHEST,{x:innerWidth/2,y:innerHeight/2},true);addXP(40);react('cheer',2.5);talk('Lesson done! See you tomorrow!');});}
@@ -2241,20 +2236,17 @@ function dAfter(p,r,n0){dInit();var id=p.g,pl=planToday(),st=Math.max(0,Math.min
    reward('<div style="font-size:30px;font-weight:900;color:#2f80ed">'+CEFRS[nx][0]+'</div>','Lên cấp '+cefrName(nx)+'!','Bạn qua thử thách với '+st+' sao. Từ giờ các trò dùng từ vựng và mẫu câu của cấp '+CEFRS[nx][0]+'.',function(){flyCoins(30,{x:innerWidth/2,y:innerHeight/2},true);addXP(60);react('cheer',3);talk('Level up! Well done!');});}
   else if(nx)setTimeout(function(){toast('Chưa qua thử thách: cần 2 sao, bạn được '+st+'. Thử lại lúc nào cũng được.');},1600);}
  renderGames();renderQuest();}
-function startChallenge(){var nx=nextCefr();if(!nx)return;var ids=['g01','g09','g12','g14','g18','g02'].filter(isOpen);var id=ids.length?ids[Math.floor(Math.random()*ids.length)]:planToday().g[0];
+function startChallenge(){var nx=nextCefr();if(!nx)return;var ids=['g01','g09','g12','g14','g18','g02'];var id=ids.length?ids[Math.floor(Math.random()*ids.length)]:planToday().g[0];
  var bad=NOTOP[id]||[],tp=TOPICS.filter(function(t){return TOPLV[t[0]]===nx&&bad.indexOf(t[0])<0;}),t=tp[Math.floor(Math.random()*tp.length)]||TOPICS[0];
  closeSheet('quest');toast('Thử thách lên '+CEFRS[nx][0]+': chủ đề '+t[1]+'. Cần 2 sao để qua.');openGame(id,+id.slice(1)-1,{u:t[0],s:QSK[id]?'mix':null,c:nx,chal:1});}
-function pmLocked(id){if(isOpen(id))return false;toast('Khu này còn khóa. Kiếm thêm '+needFor(id)+' sao ở các khu đã mở để tới được đây.');react('think',1.4);return true;}
+function pmLocked(id){return false;}
 var CHESTSVG='<svg viewBox="0 0 120 100" width="150" aria-hidden="true"><ellipse cx="60" cy="92" rx="46" ry="6" fill="#2a2f7a" opacity=".15"/><path d="M14 44h92v40a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6z" fill="#c9772e" stroke="#7a4416" stroke-width="3"/><path d="M14 44c0-18 14-30 46-30s46 12 46 30z" fill="#e08c3a" stroke="#7a4416" stroke-width="3"/><path d="M14 44h92" stroke="#7a4416" stroke-width="3"/><rect x="10" y="40" width="100" height="10" rx="4" fill="#ffc531" stroke="#b8860b" stroke-width="2.5"/><path d="M30 16v74M90 16v74" stroke="#ffc531" stroke-width="7"/><rect x="50" y="44" width="20" height="22" rx="5" fill="#ffd84a" stroke="#b8860b" stroke-width="2.5"/><circle cx="60" cy="55" r="3.5" fill="#7a4416"/><circle cx="24" cy="10" r="3" fill="#ffc531"/><circle cx="100" cy="12" r="3.5" fill="#ffc531"/><path d="M60 2v8M54 6h12" stroke="#ffc531" stroke-width="3" stroke-linecap="round"/></svg>';
-var LOCKSVG='<svg viewBox="0 0 40 46" aria-hidden="true"><path d="M11 20v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#5b5f86" stroke-width="5" stroke-linecap="round"/><rect x="5" y="19" width="30" height="24" rx="7" fill="#ffc531" stroke="#c48a10" stroke-width="2.5"/><circle cx="20" cy="29" r="3.6" fill="#7a5410"/><path d="M20 31v6" stroke="#7a5410" stroke-width="3" stroke-linecap="round"/></svg>';
 function pmDeco(){var gi=$('gicons'),pl=planToday();if(!gi)return;
- [].forEach.call(gi.querySelectorAll('.pz'),function(a){var id=a.dataset.g,op=isOpen(id),k=pl.g.indexOf(id);a.classList.toggle('lock',!op);
-  var lk=a.querySelector('.plk');if(!lk){lk=document.createElement('span');lk.className='plk';lk.innerHTML=LOCKSVG+'<b></b>';a.appendChild(lk);}
-  if(!op){lk.querySelector('b').textContent='Cần '+needFor(id)+' sao';a.querySelector('em').textContent='khóa';a.classList.remove('feat');}
+ [].forEach.call(gi.querySelectorAll('.pz'),function(a){var id=a.dataset.g,op=true,k=pl.g.indexOf(id);
   var q=a.querySelector('.pq');if(k>=0){if(!q){q=document.createElement('span');q.className='pq';a.appendChild(q);}q.textContent=k+1;q.classList.toggle('ok',(pl.got[id]||0)>0);q.setAttribute('aria-label','Bài hôm nay số '+(k+1));}else if(q)q.remove();
-  var bs=ST.bst[id];if(op&&bs!=null){var em=a.querySelector('em');em.textContent='★'.repeat(bs)+'☆'.repeat(3-bs);}});
+  var bs=ST.bst[id],md=medalOf(id),em=a.querySelector('em');if(md)em.innerHTML='<i class="md md'+md[0]+'"></i>'+(bs!=null?'★'.repeat(bs)+'☆'.repeat(3-bs):'');else if(bs!=null)em.textContent='★'.repeat(bs)+'☆'.repeat(3-bs);});
  var h=document.querySelector('#games .stt');if(h&&!h.querySelector('.lvchip'))h.insertAdjacentHTML('beforeend',' <span class="lvchip"></span>');if(h)h.querySelector('.lvchip').textContent=CEFRS[ST.cefr][0];
- var ss=document.querySelector('#games .ssub');if(ss)ss.textContent='Bài hôm nay là 3 khu có số 1, 2, 3. Đạt '+GOAL+' sao ở đó để mở rương. Mỗi '+PER_UNL+' sao mở thêm một khu.';}
+ var ss=document.querySelector('#games .ssub');if(ss)ss.textContent='Cả 21 khu đều mở. Bài hôm nay gợi ý 3 khu có số 1, 2, 3: đạt '+GOAL+' sao ở đó để mở rương. Mỗi khu có huy hiệu và thử thách riêng để săn.';}
 function goZone(id){closeSheet('quest');openGames();setTimeout(function(){plGo(id,function(){pmStart(id,+id.slice(1)-1);});},350);}
 function renderDay(){dInit();var pl=planToday(),ps=planStars(),el=$('dplan');if(!el)return;el.innerHTML='';
  pl.g.forEach(function(id,k){var i=+id.slice(1)-1,g=pl.got[id]||0,b=document.createElement('button');b.className='dg'+(g>0?' ok':'');
@@ -2262,14 +2254,18 @@ function renderDay(){dInit();var pl=planToday(),ps=planStars(),el=$('dplan');if(
   b.addEventListener('click',function(){goZone(id);});el.appendChild(b);});
  $('dgoal').innerHTML='<span>Đạt '+GOAL+' sao</span><span class="bar"><i style="width:'+Math.min(100,ps/GOAL*100).toFixed(0)+'%"></i></span><span>'+(pl.chest?'Đã mở rương ✓':Math.min(ps,GOAL)+'/'+GOAL+' · rương +'+CHEST+' <i class="coin"></i>')+'</span>';
  var s=ST.streak,live=s.last===today()||s.last===yday();$('dsub').textContent=live&&s.n?'Chuỗi '+s.n+' ngày liên tiếp':'Mỗi ngày 3 trò mới';
- var nx=nextCefr(),lv=ST.lvst[ST.cefr]||0,L=$('dlv');$('lvsub').textContent='Mở khu: '+PORDER.filter(isOpen).length+'/'+PORDER.length;
+ var nx=nextCefr(),lv=ST.lvst[ST.cefr]||0,L=$('dlv');$('lvsub').textContent='Huy hiệu: '+medalCount()+' · Thử thách: '+badgeCount()+'/'+(PORDER.length*3);
  L.innerHTML='<div class="dlc"><b>'+CEFRS[ST.cefr][0]+'</b><span>'+CEFRS[ST.cefr][1]+'</span></div><div class="dlb">'+(nx?('<span class="bar"><i style="width:'+Math.min(100,lv/LVNEED*100).toFixed(0)+'%"></i></span><small>'+(lv>=LVNEED?'Đủ '+LVNEED+' sao. Qua thử thách để lên '+CEFRS[nx][0]+'.':lv+'/'+LVNEED+' sao ở cấp này để mở thử thách lên '+CEFRS[nx][0]+'.')+'</small>'):'<small>Bạn đang ở cấp cao nhất hiện có. B1 sẽ có sau.</small>')+'</div>'+(nx&&lv>=LVNEED?'<button class="gbtn dch">Thử thách</button>':'');
  var ch=L.querySelector('.dch');if(ch)ch.addEventListener('click',startChallenge);
- var T2=$('dtch');T2.innerHTML='<div class="dtr"><span>Cấp độ</span>'+CORD.map(function(c){return '<button data-c="'+c+'" class="'+(c===ST.cefr?'on':'')+'">'+CEFRS[c][0]+'</button>';}).join('')+'<button disabled>B1 sắp có</button></div><div class="dtr"><span>Mở hết 21 trò</span><button data-u="1" class="'+(ST.unl?'on':'')+'">'+(ST.unl?'Đang mở hết':'Bật')+'</button></div>';
+ var T2=$('dtch');T2.innerHTML='<div class="dtr"><span>Cấp độ</span>'+CORD.map(function(c){return '<button data-c="'+c+'" class="'+(c===ST.cefr?'on':'')+'">'+CEFRS[c][0]+'</button>';}).join('')+'<button disabled>B1 sắp có</button></div>';
  [].forEach.call(T2.querySelectorAll('[data-c]'),function(b){b.addEventListener('click',function(){ST.cefr=b.dataset.c;ST.lvst[ST.cefr]=ST.lvst[ST.cefr]||0;save();renderQuest();renderGames();toast('Đã đặt cấp '+cefrName());});});
- T2.querySelector('[data-u]').addEventListener('click',function(){ST.unl=!ST.unl;ST.plan=null;save();renderQuest();renderGames();toast(ST.unl?'Đã mở hết 21 trò.':'Đã trở lại lộ trình mở khóa dần.');});
  $('questBtn').classList.toggle('glow',!pl.chest||ST.quest.items.filter(function(i){return i.f}).length<5);}
-window.__day={plan:function(){return planToday()},stars:totStars,open:function(){return PORDER.filter(isOpen)},cefr:function(){return ST.cefr},lvst:function(){return ST.lvst},setLv:function(n){dInit();ST.lvst[ST.cefr]=n;save();renderQuest();},unl:function(v){ST.unl=!!v;ST.plan=null;save();renderGames();},chal:startChallenge};
+window.__day={plan:function(){return planToday()},stars:totStars,open:function(){return PORDER.filter(isOpen)},cefr:function(){return ST.cefr},lvst:function(){return ST.lvst},setLv:function(n){dInit();ST.lvst[ST.cefr]=n;save();renderQuest();},chal:startChallenge};
+/* v22: medals and side goals live in each game's own saved record (same origin), so the map and the quest sheet can show them */
+function rpOf(id){try{var o=JSON.parse(localStorage.getItem('rp22_'+id)||'null');return o&&typeof o==='object'?o:null;}catch(e){return null;}}
+function medalOf(id){var o=rpOf(id);return o&&o.med>0?[Math.min(4,+o.med)]:null;}
+function medalCount(){var n=0;PORDER.forEach(function(id){if(medalOf(id))n++;});return n;}
+function badgeCount(){var n=0;PORDER.forEach(function(id){var o=rpOf(id);if(o&&o.bd)n+=Object.keys(o.bd).length;});return n;}
 /* ---------- start ---------- */
 function applyAll(){updWish();applyWear();Object.keys(ST.placed).forEach(function(k){applyFurn(k,false);});washP=ST.wash||0;updCoins();updLvl();updNeeds();updBadges();placeQuest();renderQuest();calInit(true);}
 makeBadges();

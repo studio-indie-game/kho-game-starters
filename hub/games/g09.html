@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Chém hình</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Chém hình</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Chém hình","scene":"night"} */
 const Q=L.quiz();let W=Q.W,q=null;const again=[];/* v21: the right card is tossed only 2 or 3 times. A wrong card, a bomb (level 2+) or a missed card costs a heart and the word comes back later. */
 const css=`
@@ -33,7 +33,7 @@ function cut(f,cx,cy,ang){if(f.cut)return;f.cut=true;flying=flying.filter(x=>x!=
    const sp=L.el('splat','',A);Object.assign(sp.style,{left:f.x-f.r*1.4+'px',top:f.y-f.r*1.4+'px',width:f.r*2.8+'px',height:f.r*2.8+'px',background:c});setTimeout(()=>sp.remove(),1000);f.d.remove();L.sfx('splash')}
  else{f.d.animate([{filter:'none'},{filter:'brightness(.6)'}],{duration:300,fill:'forwards'});f.vy=Math.max(f.vy,2);f.vx*=.3;f.cut=true;flying.push(f)}
  onCut&&onCut(f,ok)}
-L.game({title:'Chém hình',scene:'night',rounds:8,tags:['v Từ vựng','v Nghe'],
+L.game({title:'Chém hình',scene:'night',rounds:8,tags:['v Từ vựng','v Nghe'],badge:{t:'Chém đúng ngay đợt tung đầu tiên ở 5 lượt',k:'first',n:5},
  how:'Các thẻ sẽ tung lên. Vuốt ngón tay chém đúng thẻ sư tử cần, chạm vào thẻ cũng được. Thẻ đúng chỉ bay lên 2 hoặc 3 lần. Chém nhầm thẻ, chém trúng bom hay để thẻ đúng rơi mất đều mất 1 tim.',
  setup(){const p=L.el('play');A=L.el('arena','',p);trail=document.createElementNS('http://www.w3.org/2000/svg','svg');trail.setAttribute('class','trail');A.appendChild(trail);
   let down=false;const P=e=>{const r=A.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top,t:performance.now()}};
@@ -41,11 +41,11 @@ L.game({title:'Chém hình',scene:'night',rounds:8,tags:['v Từ vựng','v Nghe
   A.addEventListener('pointermove',e=>{if(!down)return;const q=P(e),a=pts[pts.length-1]||q;pts.push(q);for(const f of flying.slice())if(!f.cut&&segHit(f,a,q))cut(f,q.x,q.y)});
   addEventListener('pointerup',()=>{down=false});loop()},
  async round(i){const lv=L.level,boss=L.boss();const tq=again.length&&i%2===1?again.shift():null;q=tq?Q.round(i,{t:tq}):Q.round(i);W=q.pool;target=q.t;q.call(boss?'Last one! Slice':'Slice','wave');await L.wait(700);
-  const sim=W.filter(x=>x!==target&&x.cat&&x.cat===target.cat);const maxW=boss?2:[3,3,2,2][lv];
+  const sim=W.filter(x=>x!==target&&x.cat&&x.cat===target.cat);const maxW=boss?2:[3,3,2,2][lv];const gold=!boss&&i>0&&L.chance(.25);if(gold)L.tag('Lượt vàng: chém đúng được thêm điểm');
   return new Promise(res=>{let over=false,wave=0,tm;
    window.__a=()=>{const f=flying.find(x=>x.w===target&&!x.cut);return f?f.d:null};/* test hook */
    const stop=async(ok,f)=>{over=true;clearTimeout(tm);clearInterval(watch);
-     if(ok){L.hit([f.x+A.getBoundingClientRect().left,f.y+A.getBoundingClientRect().top]);q.speak();setTimeout(res,900);return}
+     if(ok){L.hit([f.x+A.getBoundingClientRect().left,f.y+A.getBoundingClientRect().top]);if(wave<=1){L.bonus(10,'đợt đầu');L.tally('first')}if(gold)L.bonus(20,'lượt vàng');q.speak();setTimeout(res,900);return}
      if(!again.includes(target))again.push(target);const tf=flying.find(x=>x.w===target&&!x.cut);if(tf)tf.d.classList.add('ring9');
      L.say(target.word,'think',{show:'Thẻ đúng là: '+target.word,voice:target.word});setTimeout(res,1700)};
    onCut=(f,ok)=>{if(over)return;if(ok){stop(true,f)}else{L.miss(f.d);if(f.bomb){L.sfx('bad');L.flash('Trúng bom!')}stop(false)}};

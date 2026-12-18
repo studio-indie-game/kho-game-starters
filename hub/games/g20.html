@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Nhảy mây xếp câu</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Nhảy mây xếp câu</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Nhảy mây xếp câu","scene":"sky"} */
 const W=L.pool();
 const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
@@ -51,30 +51,30 @@ function opts(tok,rest,n){const m=tok.match(/^(.*?)([?.!,]*)$/),bare=m[1],p=m[2]
    the word is written in red and the sentence comes back later. Level 1+: 3 clouds. Level 2+: clouds drift.
    Level 3 and the boss: a jump clock for every word, and the sentence is only read once. */
 const again=[];let jc;
-L.game({title:'Nhảy mây xếp câu',scene:'sky',rounds:6,gap:300,tags:['g Ngữ pháp','v Trật tự câu'],
+L.game({title:'Nhảy mây xếp câu',scene:'sky',rounds:6,gap:300,tags:['g Ngữ pháp','v Trật tự câu'],badge:{t:'Nhảy cả câu không sai, mỗi bước dưới 2,5 giây ở 3 câu',k:'hop',n:3},
  how:'Nghe câu sư tử đọc. Chạm vào đám mây có từ tiếp theo của câu để sư tử nhảy lên. Chọn nhầm thì mây tan, mất 1 tim, và câu đó sẽ quay lại sau. Lên cấp thì mây trôi qua lại và có đồng hồ cho mỗi bước nhảy.',
  setup(){const p=L.el('play');A=L.el('ar','',p);A.style.backgroundColor='#6fd3ee';world=L.el('world','',A);dims();addEventListener('resize',()=>{dims();cam()});
   const g=L.el('gnd','',world);g.style.top=(base)+'px';msh=L.el('msh','',world);meEl=L.el('me','<img src="../img/lion/idle.webp" alt="">',world);me={x:Wd/2,y:base};stand(Wd/2,base);goal=L.el('goal','',A);jc=L.el('jclk','<i></i>',A);cam()},
  async round(i){const lv=L.level,boss=L.boss();let o=again.length&&i%2===1?again.shift():null;if(!o){o=L.pick(W.filter(w=>w!==window._prev));}window._prev=o;
   let s=L.sentence(o,i);if(boss){for(let k=0;k<4;k++){const c=L.pick(W);const s2=L.sentence(c,i+k);if(s2.split(' ').length>s.split(' ').length){s=s2;o=c}}}
-  const toks=s.split(' ');window._toks=toks;let clean=true;
+  const toks=s.split(' ');window._toks=toks;let clean=true,fastAll=true;const wind20=!boss&&i>0&&L.chance(.3);if(wind20)L.tag('Mây gió: mây trôi, nhảy đúng hết được thêm điểm');
   goal.innerHTML='<div class="pic pop">'+L.art(o)+'</div><div class="ln">'+toks.map(()=>'<span></span>').join('')+'</div>';const sl=goal.querySelectorAll('.ln span');
   L.say(s,'wave',{show:lv>=3||boss?'Nghe kỹ, câu chỉ đọc 1 lần!':'Nghe rồi nhảy theo câu nhé!',voice:s});await L.wait(Math.max(1200,s.length*60));
-  const nOpt=lv>=1||boss?3:2,drift=lv>=2||boss,TJ=(lv>=3||boss)?(boss?5:6)*1000:0;
+  const nOpt=lv>=1||boss?3:2,drift=lv>=2||boss||wind20,TJ=(lv>=3||boss)?(boss?5:6)*1000:0;
   for(let j=0;j<toks.length;j++){sl.forEach((x,k)=>x.classList.toggle('nx',k===j));const tok=toks[j],ops=opts(tok,toks.slice(j+1),nOpt);const y=yOf(level+1);
    const xs=L.shuffle([.2,.5,.8]).slice(0,ops.length).sort();const cls=ops.map((t,k)=>{const el=L.el('cl pop live'+(drift?' drift':''),'<b>'+t+'</b>',world);el.style.left=xs[k]*Wd+'px';el.style.top=(y-cw*.21)+'px';el.style.animationDelay=k*90+'ms,0s';if(drift){el.style.setProperty('--dt',(lv>=3||boss?1.6:2.4)+k*.3+'s');el.style.animationDelay=(-k*.7)+'s'}el._ok=t===tok;return el});
    window._row=cls;window.__a=()=>cls.find(c=>c._ok);/* test hook */
-   await new Promise(res=>{let done=false,tm=0,an=null;
+   const tj20=performance.now();await new Promise(res=>{let done=false,tm=0,an=null;
      const xOf=el=>{const r=el.getBoundingClientRect(),ra=A.getBoundingClientRect();return r.left+r.width/2-ra.left};
      const good=async el=>{const x=xOf(el);el.classList.remove('drift','live');el.style.left=x+'px';await jump(x,y-cw*.21);
        el.classList.add('ok');L.sfx('good');L.speak(tok.replace(/[?.!,]/g,''));sl[j].textContent=tok;sl[j].classList.add('f');level++;cam();me={x,y};cls.forEach(c=>{if(c!==el)c.classList.add('fade')});setTimeout(()=>cls.forEach(c=>{if(c!==el)c.remove()}),450);el.classList.add('past')};
      const wrong=async el=>{clean=false;L.miss(el||meEl);if(el){const x=xOf(el);el.classList.remove('drift');el.style.left=x+'px';await jump(x,y-cw*.21);el.classList.add('puff');el.classList.remove('live');await L.wait(250);L.lion('think');await jump(me.x,me.y-cw*.21,600);setTimeout(()=>el.remove(),400)}
        const r=cls.find(c=>c._ok);r.classList.remove('drift');r.classList.add('hintc');L.say(tok,'think',{show:'Từ đúng là: '+tok,voice:tok.replace(/[?.!,]/g,'')});await L.wait(1100);r.classList.remove('hintc');await good(r);sl[j].classList.add('r')};
-     const pick=async el=>{if(done)return;done=true;clearTimeout(tm);if(an)an.cancel();jc.classList.remove('on');L.lock(true);if(el._ok)await good(el);else await wrong(el);L.lock(false);res()};
+     const pick=async el=>{if(done)return;done=true;if(performance.now()-tj20>2500)fastAll=false;clearTimeout(tm);if(an)an.cancel();jc.classList.remove('on');L.lock(true);if(el._ok)await good(el);else await wrong(el);L.lock(false);res()};
      cls.forEach(el=>L.tap(el,()=>pick(el)));
      if(TJ){jc.classList.add('on');an=jc.firstChild.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:TJ,easing:'linear',fill:'forwards'});tm=setTimeout(async()=>{if(done)return;done=true;jc.classList.remove('on');L.lock(true);L.flash('Hết giờ nhảy!');await wrong(null);L.lock(false);res()},TJ)}})}
   sl.forEach(x=>x.classList.remove('nx'));
-  if(clean){L.hit(goal.querySelector('.ln'));L.say(s,'cheer',{keep:false})}else{if(!again.includes(o))again.push(o);L.say(s,'think',{show:'Câu này sẽ quay lại sau nhé.',voice:s,keep:false})}
+  if(clean){L.hit(goal.querySelector('.ln'));if(fastAll){L.bonus(15,'nhảy nhanh');L.tally('hop')}if(wind20)L.bonus(20,'mây gió');L.say(s,'cheer',{keep:false})}else{if(!again.includes(o))again.push(o);L.say(s,'think',{show:'Câu này sẽ quay lại sau nhé.',voice:s,keep:false})}
   await L.wait(Math.max(1600,s.length*75))}
 });
 

@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Mê cung ăn chấm</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Mê cung ăn chấm</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Mê cung ăn chấm","scene":"studio"} */
 const Q=L.quiz();let W=Q.W;
 const MAP=['#############','#.....#.....#','#.###.#.###.#','#...........#','#.#.##.##.#.#','#.#.......#.#','#.###.#.###.#','#.....#.....#','#############'];
@@ -56,7 +56,7 @@ function path(r0,c0,r1,c1){if(r0===r1&&c0===c1)return null;const K=(r,c)=>r*CL+c
  while(qq.length){const [r,c]=qq.shift();if(r===r1&&c===c1){let k=K(r,c);while(prev.get(k)!==K(r0,c0))k=prev.get(k);return [k%CL-c0,Math.floor(k/CL)-r0]}
   for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const nr=r+dr,nc=c+dc;if(open(nr,nc)&&!prev.has(K(nr,nc))&&!items.some(it=>!it.used&&it!==target&&it.r===nr&&it.c===nc)){prev.set(K(nr,nc),K(r,c));qq.push([nr,nc])}}}return null}
 function fail(){if(failed||!target)return;failed=true;L.miss(target.el);target.el.classList.add('goal');L.speak(target.w.word);if(clk){clk.remove();clk=null}}
-L.game({title:'Mê cung ăn chấm',scene:'studio',rounds:6,tags:['v Từ vựng','v Nghe'],
+L.game({title:'Mê cung ăn chấm',scene:'studio',rounds:6,tags:['v Từ vựng','v Nghe'],badge:{t:'Tìm đúng thẻ dưới 8 giây 3 lần',k:'quick',n:3},
  how:'Vuốt hoặc chạm để sư tử chạy trong mê cung và tìm đến thẻ đúng. Ăn nhầm thẻ là mất tim. Từ cấp 2, chạm phải mây nghịch ngợm cũng mất tim, và có đồng hồ đếm ngược.',
  setup(){const p=L.el('play');const wr=L.el('wrap','',p);mz=L.el('mz',walls(),wr);dims();addEventListener('resize',dims);fillDots();
   meEl=L.el('me','<i><img src="../img/lion/happy.webp" alt=""></i>',mz);
@@ -67,13 +67,13 @@ L.game({title:'Mê cung ăn chấm',scene:'studio',rounds:6,tags:['v Từ vựng
   mz.addEventListener('pointerup',e=>{if(sx!=null&&!mv){const r=mz.getBoundingClientRect();const dx=(e.clientX-r.left)/cell-me.x-.5,dy=(e.clientY-r.top)/cell-me.y-.5;setQ(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)])}sx=null});
   tip=L.el('tip','Vuốt hoặc chạm để chạy',mz);requestAnimationFrame(loop)},
  async round(i){items.forEach(it=>it.el.remove());const mr=Math.round(me.y),mc=Math.round(me.x);failed=false;if(clk){clk.remove();clk=null}
-  const boss=L.boss();lv=boss?3:Math.min(3,L.level||0);gsp=[1.6,2,2.3,2.6][lv];window.__a=()=>{window.__auto=1;return null};/* test hook */
+  const boss=L.boss();lv=boss?3:Math.min(3,L.level||0);gsp=[1.6,2,2.3,2.6][lv];const rush18=!boss&&i>0&&L.chance(.3);if(rush18){gsp*=1.3;L.tag('Ma chạy nhanh: tìm đúng được thêm điểm')}const t018=performance.now();window.__a=()=>{window.__auto=1;return null};/* test hook */
   if(lv>=2&&ghosts.length<3){const [r,cc]=T([5,6]);const el=L.el('gh',GH('#f0442c'),mz);ghosts.push({el,x:cc,y:r,hx:cc,hy:r,d:[0,0]})}
   const nI=boss?5:[3,4,4,5][lv];const tq=again.length&&i%2===1?again.shift():null;
   const sp=L.shuffle(SPOTS.filter(([r,c])=>Math.abs(r-mr)+Math.abs(c-mc)>=4)).slice(0,nI);const q=Q.round(i,tq?{n:nI,t:tq}:{n:nI});W=q.pool;const ws=[q.t,...q.opts.filter(x=>x!==q.t)];const tw=ws[0];
   items=ws.filter(Boolean).slice(0,sp.length).map((w,k)=>{const [r,c]=sp[k];const el=L.el('it pic',L.art(w),mz);el.style.left=(c+.5)*100/CL+'%';el.style.top=(r+.5)*100/RW+'%';el.style.animationDelay=k*90+'ms,0s';return{r,c,w,el}});
   target=items[0];q.call('Find','wave');if(lv>=2){tTot=boss?16:[0,0,22,18][lv];tEnd=performance.now()+tTot*1000;clk=L.el('clk18','<span>Thời gian</span><b><i></i></b>',mz.parentNode)}
-  await new Promise(res=>{cb=it=>{if(it===target){cb=null;it.used=true;it.el.classList.remove('goal');it.el.classList.add('got');if(failed){again.push(q.t);L.sfx('pop')}else L.hit(it.el);if(clk){clk.remove();clk=null}q.speak();target=null;setTimeout(res,900)}
+  await new Promise(res=>{cb=it=>{if(it===target){cb=null;it.used=true;it.el.classList.remove('goal');it.el.classList.add('got');if(failed){again.push(q.t);L.sfx('pop')}else{L.hit(it.el);if(performance.now()-t018<8000){L.bonus(10,'tìm nhanh');L.tally('quick')}if(rush18)L.bonus(20,'ma chạy nhanh')}if(clk){clk.remove();clk=null}q.speak();target=null;setTimeout(res,900)}
    else if(!it.used){it.used=true;it.el.classList.add('say','miss');if(!it.w.txt)L.speak(it.w.word);if(!failed)fail();else L.sfx('pop')}}})}
 });
 

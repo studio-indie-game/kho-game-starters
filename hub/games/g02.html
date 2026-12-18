@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Sư tử qua suối</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Sư tử qua suối</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Sư tử qua suối","scene":"sea"} */
 const Q=L.quiz();let W=Q.W;
 const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
@@ -36,6 +36,7 @@ const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc
 .pad.ok2 .lf{box-shadow:0 0 0 calc(var(--ps)*.06) #ffc531}
 .clk02{position:absolute;left:2vmin;top:max(64px,12vmin);z-index:8;display:flex;align-items:center;gap:.6em;background:rgba(10,60,90,.6);color:#fff;font-weight:900;padding:.3em .9em;border-radius:999px;font-size:clamp(13px,2.4vmin,20px);pointer-events:none;white-space:nowrap}
 .clk02 b{display:block;width:clamp(50px,12vmin,120px);height:.6em;border-radius:999px;background:rgba(255,255,255,.25);overflow:hidden}.clk02 b i{display:block;height:100%;background:#ffc531;transform-origin:left}.clk02.low b i{background:#f0442c}
+.rv.rapid22 .lane{filter:saturate(1.3) brightness(1.06)}
 .tip{position:absolute;left:50%;transform:translateX(-50%);z-index:8;background:rgba(10,60,90,.6);color:#fff;font-weight:900;padding:.35em 1em;border-radius:999px;font-size:clamp(13px,2.4vmin,20px);pointer-events:none;white-space:nowrap;transition:opacity .3s}
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
@@ -43,14 +44,14 @@ const FLAG='<svg viewBox="0 0 40 70"><path d="M6 4v64" stroke="#8a5a2b" stroke-w
 const FISH='<svg viewBox="0 0 60 34"><path d="M4 17q16-16 36-6l14-9v30l-14-9Q20 33 4 17z" fill="#ff9a3c"/><circle cx="16" cy="14" r="3" fill="#2a2f7a"/></svg>';
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const NL=3;
+const NL=3;let rapid=false,t0r=0;
 let lv=0,failed=false,again=[],hopEnd=0,hopTot=0,clkEl=null,rv,top,bot,flag,lionEl,img,tipEl,lanes=[],G={},clock=0,last=0,at=null,hop=null,busy=true,cur=null,q=null,fishT=2;
 function dims(){const w=rv.clientWidth,h=rv.clientHeight,land=w>h;const tb=h*(land?.14:.13),bb=h*(land?.2:.17);const lh=(h-tb-bb)/NL;
  const ps=Math.min(lh*.84,w*(land?.16:.26));G={w,h,land,tb,bb,lh,ps,lw:ps*.95,np:land?4:3};
  rv.style.setProperty('--ps',ps+'px');rv.style.setProperty('--lw',G.lw+'px');top.style.height=tb+'px';bot.style.height=bb+'px';
  lanes.forEach((l,k)=>{l.y=h-bb-lh*(k+.5);Object.assign(l.el.style,{top:(h-bb-lh*(k+1))+'px',height:lh+'px'})});
  flag.style.left=(w*.84)+'px';tipEl.style.bottom=(bb*.2)+'px'}
-function laneDef(k){return{amp:G.w*(G.land?.07:.05)*(lv>=2?1.3:1),om:(.55+k*.12)*(k%2?-1:1)*[1,1.25,1.5,1.8][lv],ph:Math.random()*6.28}}
+function laneDef(k){return{amp:G.w*(G.land?.07:.05)*(lv>=2?1.3:1)*(rapid?1.45:1),om:(.55+k*.12)*(k%2?-1:1)*[1,1.25,1.5,1.8][lv]*(rapid?1.35:1),ph:Math.random()*6.28}}
 function padXY(p){const l=lanes[p.lane];return[p.bx+l.amp*Math.sin(l.om*clock+l.ph),l.y]}
 function spot(){if(!at)return[G.w/2,G.h-G.bb*.45];if(at.type==='bank')return[at.x,at.y];const[x,y]=padXY(at.pad);return[x,y-G.ps*.08]}
 /* one river crossing = 3 lanes; every lane has the target picture once among other words */
@@ -89,10 +90,10 @@ async function tapPad(p){if(busy||!p.alive)return;const nl=at.type==='pad'?at.pa
  await jumpTo(()=>{const[x,y]=padXY(p);return[x,y-G.ps*.08]});const[px,py]=padXY(p);
  if(p.ok){at={type:'pad',pad:p};face('happy');ripple(px,py+G.ps*.3);L.sfx('splash');p.el.animate([{marginTop:'0'},{marginTop:G.ps*.08+'px'},{marginTop:'0'}],{duration:300});L.speak(q.t.word);
   const[cx,cy]=L.center(p.el);L.burst(cx,cy,10);L.sfx('good');
-  if(p.lane===NL-1){await wait(450);const hx=G.w*.84-G.lw*.55;await jumpTo(()=>[hx,G.tb*.78],.6);at={type:'bank',x:hx,y:G.tb*.78};face('cheer');if(clkEl){clkEl.remove();clkEl=null}L.hit(flag);q.speak();flag.animate([{scale:'1'},{scale:'1.3'},{scale:'1'}],{duration:500});await wait(1300);cur&&cur()}
+  if(p.lane===NL-1){await wait(450);const hx=G.w*.84-G.lw*.55;await jumpTo(()=>[hx,G.tb*.78],.6);at={type:'bank',x:hx,y:G.tb*.78};face('cheer');if(clkEl){clkEl.remove();clkEl=null}L.hit(flag);{const sec=(performance.now()-t0r)/1000;if(sec<6){L.bonus(10,'qua nhanh');L.tally('dash')}if(rapid)L.bonus(20,'nước xiết')}q.speak();flag.animate([{scale:'1'},{scale:'1.3'},{scale:'1'}],{duration:500});await wait(1300);cur&&cur()}
   else{busy=false;mark();startClock()}}
  else{at={type:'pad',pad:p};failRound(p,p.lane)}}
-L.game({title:'Sư tử qua suối',scene:'sea',rounds:6,tags:['v Từ vựng','v Nghe'],
+L.game({title:'Sư tử qua suối',scene:'sea',rounds:6,tags:['v Từ vựng','v Nghe'],badge:{t:'Qua suối dưới 6 giây ở 3 lượt',k:'dash',n:3},
  how:'Lá sen trôi qua lại trên ba làn nước. Mỗi làn có một lá sen đúng với từ sư tử cần. Chạm lá sen ở làn kế tiếp để nhảy, qua đủ ba làn là cập bờ. Nhảy nhầm lá là rơi xuống nước và mất tim. Lên cấp cao, lá trôi nhanh hơn và phải nhảy kịp giờ.',
  setup(){const p=L.el('play');rv=L.el('rv','',p);top=L.el('bank top','<i style="left:8%"></i><i style="left:80%"></i>',rv);bot=L.el('bank bot','<i style="left:12%"></i><i style="right:14%"></i>',rv);
   for(let k=0;k<NL;k++){const el=L.el('lane'+(k%2?' r':''),'',rv);lanes.push({el,pads:[],y:0,amp:0,om:0,ph:0})}
@@ -103,8 +104,8 @@ L.game({title:'Sư tử qua suối',scene:'sea',rounds:6,tags:['v Từ vựng','
   requestAnimationFrame(tick)},
  async round(i){lv=L.boss()?3:Math.min(3,L.level||0);failed=false;const tq=again.length&&i%2===1?again.shift():null;q=Q.round(i,tq?{n:G.np,t:tq}:{n:G.np});W=q.pool;window.__a=()=>{if(busy)return null;const nl=at&&at.type==='pad'?at.pad.lane+1:0;const p=lanes[nl]&&lanes[nl].pads.find(x=>x.ok&&x.alive);return p?p.el:null};/* test hook */
   if(i>0)lionEl.animate([{opacity:0},{opacity:1}],{duration:500});
-  at={type:'bank',x:G.w/2,y:G.h-G.bb*.45};face('idle');build();mark();
-  q.call('Jump to','wave');busy=false;startClock();
+  rapid=!L.boss()&&i>0&&L.chance(.3);if(rapid)L.tag('Nước xiết! Qua suối được thêm điểm');rv.classList.toggle('rapid22',rapid);at={type:'bank',x:G.w/2,y:G.h-G.bb*.45};face('idle');build();mark();
+  q.call('Jump to','wave');busy=false;t0r=performance.now();startClock();
   await new Promise(res=>{cur=res});cur=null;busy=true}
 });
 

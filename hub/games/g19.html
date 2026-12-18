@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bắn gà vũ trụ</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bắn gà vũ trụ</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Bắn gà vũ trụ","scene":"night"} */
 const Q=L.quiz({skills:['listen','read']});let W=Q.W||L.pool({need:6});
 const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
@@ -108,13 +108,13 @@ function place(c,dt){if(c.state==='in'||c.state==='idle'){c.enter=Math.min(1,c.e
 function setHud(){hud.innerHTML=STAR+'<span>'+stars+'</span>'}
 function flyStar(x,y,to,fn){const s=L.el('fs',STAR,A);const[tx2,ty2]=to;s.animate([{transform:`translate(${x}px,${y}px) scale(.4)`},{transform:`translate(${(x+tx2)/2}px,${Math.min(y,ty2)-cw*.6}px) scale(1.3) rotate(180deg)`,offset:.45},{transform:`translate(${tx2}px,${ty2}px) scale(.8) rotate(360deg)`}],{duration:RM?10:720,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=()=>{s.remove();fn&&fn()}}
 function hudPt(){const r=hud.getBoundingClientRect(),a=A.getBoundingClientRect();return[r.left-a.left+r.height*.5,r.top-a.top+r.height*.5]}
-let onRight=null,onWrong=null;
+let onRight=null,onWrong=null,gold19=false,t019=0;
 function fire(c,auto){if(busy||!live)return;if(waveFail&&!auto)return;busy=true;tx=c.x;L.sfx('tap');rkEl.classList.remove('kick');void rkEl.offsetWidth;rkEl.classList.add('kick');
  if(tip){const k=tip;tip=null;k.style.opacity=0;setTimeout(()=>k.remove(),300)}
  const el=L.el('shot','',A);shots.push({el,sx:rx,sy:Hd-rw*1.15,c,t:0})}
 function land(s){const c=s.c;s.el.remove();
  if(c.good&&waveFail){c.state='win';c.el.classList.remove('hint');c.el.classList.add('win','show');L.sfx('pop');L.speak(c.o.say);setTimeout(()=>{busy=false},450);onRight&&onRight(c,true);return}
- if(c.good){c.state='win';c.el.classList.remove('hint');c.el.classList.add('win','show');L.sfx('pop');L.hit(c.el.querySelector('.cd'));L.speak(c.o.say);
+ if(c.good){c.state='win';c.el.classList.remove('hint');c.el.classList.add('win','show');L.sfx('pop');L.hit(c.el.querySelector('.cd'));L.speak(c.o.say);if(t019&&performance.now()-t019<3000){L.bonus(8,'bắn nhanh');L.tally('snap')}t019=performance.now();if(gold19)L.bonus(20,'sao băng');
   rkEl.querySelector('img').src='../img/lion/cheer.webp';setTimeout(()=>{rkEl.querySelector('img').src='../img/lion/happy.webp'},1400);
   got++;flyStar(c.x,c.y+cw*.8,hudPt(),()=>{stars++;setHud();L.sfx('coin');hud.animate([{scale:'1'},{scale:'1.3'},{scale:'1'}],{duration:300})});
   setTimeout(()=>{busy=false},450);onRight&&onRight(c)}
@@ -158,7 +158,7 @@ async function playWave(w){curW=w;w.cmd();await wait(90);dims();spawn(w.opts);li
  if(clkEl){clkEl.remove();clkEl=null}wEnd=0;window._wv=null;onRight=onWrong=null;live=false;chicks.forEach(c=>{if(c.state==='idle'||c.state==='in'){c.state='away'}});await wait(650)}
 async function banner(t){const b=L.el('wv',t,A);await b.animate([{opacity:0,scale:'.5'},{opacity:1,scale:'1.1',offset:.25},{opacity:1,scale:'1',offset:.75},{opacity:0,scale:'1'}],{duration:RM?300:1300,easing:'ease-out'}).finished;b.remove()}
 const PLAN=['listen','read','count','dup','read','count','boss'];
-L.game({title:'Bắn gà vũ trụ',scene:'night',rounds:7,tags:['v Từ vựng','v Nghe','v Số đếm'],
+L.game({title:'Bắn gà vũ trụ',scene:'night',rounds:7,tags:['v Từ vựng','v Nghe','v Số đếm'],badge:{t:'Bắn trúng gà đúng trong 3 giây đầu đợt 6 lần',k:'snap',n:6},
  how:'Nghe hoặc đọc lệnh của sư tử, rồi chạm vào chú gà ôm hình đúng. Tên lửa tự bay tới và bắn bong bóng. Mỗi đợt chỉ được chọn một lần: chọn nhầm là mất tim. Lên cấp cao, gà bay nhanh hơn và có đồng hồ. Lượt cuối có gà mẹ!',
  endText:()=>`Bạn bọc được ${got} chú gà vào bong bóng và thắng gà mẹ!`,
  setup(){const p=L.el('play');A=L.el('ar','',p);dims();addEventListener('resize',dims);
@@ -169,7 +169,7 @@ L.game({title:'Bắn gà vũ trụ',scene:'night',rounds:7,tags:['v Từ vựng'
   addEventListener('keydown',e=>{const idle=chicks.filter(c=>c.state==='idle').sort((a,b)=>a.x-b.x);const k=+e.key;if(k>=1&&k<=idle.length)fire(idle[k-1])});
   tip=L.el('tip','Chạm vào chú gà ôm hình đúng',A);requestAnimationFrame(loop)},
  async round(i){lvl=i;lv=L.boss()?3:Math.min(3,L.level||0);const m=PLAN[i]||'read';
-  if(m!=='boss'){if(i)await banner('Đợt '+(i+1));const w=makeWave(i,m==='dup'?'listen':m,[3,4,4,5][lv],m==='dup');
+  if(m!=='boss'){if(i)await banner('Đợt '+(i+1));gold19=i>0&&L.chance(.3);if(gold19)L.tag('Đợt sao băng: trúng đúng được thêm điểm');t019=performance.now();const w=makeWave(i,m==='dup'?'listen':m,[3,4,4,5][lv],m==='dup');
    if(m==='dup'){tip&&tip.remove();tip=L.el('tip','Có 2 chú gà ôm hình này đấy!',A)}
    await playWave(w);return}
   await banner('Gà mẹ tới rồi!');bossHp=3;

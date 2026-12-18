@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Chũi nghe lời</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Chũi nghe lời</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Chũi nghe lời","scene":"garden"} */
 const Q=L.quiz();let W=Q.W;
 const css=`
@@ -35,23 +35,23 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
 const STAY=[2600,2200,1800,1500],GAP=[950,850,720,600],TIMES=[4,3,3,2];
 let holes=[],tl;
 function like(t,W){const w=(t.base||t).word||'';const a=W.filter(x=>x!==t&&((x.base||x).word||'')[0]===w[0]);const c=W.filter(x=>x!==t&&(x.base||x).cat&&(x.base||x).cat===(t.base||t).cat);return a.length?a:c.length?c:W.filter(x=>x!==t)}
-L.game({title:'Chũi nghe lời',scene:'garden',rounds:8,tags:['v Từ vựng','v Nghe'],
+L.game({title:'Chũi nghe lời',scene:'garden',rounds:8,tags:['v Từ vựng','v Nghe'],badge:{t:'Đập đúng ngay lần nhô đầu ở 5 lượt',k:'first',n:5},
  how:'Nghe sư tử nói rồi đập đúng chú chũi mang thẻ đó. Chũi đúng chỉ nhô lên vài lần, bỏ lỡ hết là mất 1 tim. Đập nhầm chũi cũng mất 1 tim. Lên cấp, chũi chui nhanh hơn và có chũi đội mũ phải đập 2 lần.',
  setup(){const p=L.el('play');const f=L.el('field','',p);for(let i=0;i<6;i++){const h=L.el('hole','<div class="mound"></div><div class="pit"></div><div class="well"><div class="mole"><div class="helm"></div><div class="pic"></div><div class="paws"><i></i><i></i></div></div></div><div class="lip"></div>',f);h.m=h.querySelector('.mole');holes.push(h)}
   tl=L.el('tleft','',p)},
  async round(i){const q=Q.round(i);W=q.pool;const t=q.t;let solved=false,shown=0,tShown=0,lost=false;
-  const lv=L.level,boss=L.boss(),stay=STAY[lv]*(boss?.85:1),gap=GAP[lv],maxT=boss?2:TIMES[lv],helm=boss||lv>=2;
+  const lv=L.level,boss=L.boss(),stay=STAY[lv]*(boss?.85:1),gap=GAP[lv],maxT=boss?2:TIMES[lv],helm=boss||lv>=2;const gold=!boss&&i>0&&L.chance(.3);if(gold){L.tag('Lượt vàng! Đập đúng được thêm điểm');holes.forEach(x=>x.classList.add('gold22'))}
   const left=()=>{tl.innerHTML='Còn <b>'+Math.max(0,maxT-tShown)+'</b> lần nhô lên'};left();
   q.call('Find','wave');
   window.__a=()=>holes.find(h=>h.m.classList.contains('up')&&h.w===t);/* test hook */
   return new Promise(res=>{let iv;
    const end=async ok=>{solved=true;clearInterval(iv);
     if(!ok){lost=true;L.miss(null);const h=holes.find(x=>x.m.classList.contains('up')&&x.w===t)||L.pick(holes);h.w=t;h.m.querySelector('.pic').innerHTML=L.art(t);h.m.classList.remove('helmet');h.m.classList.add('up','miss');q.speak();L.flash('Chũi trốn mất rồi!');await L.wait(1800);h.m.classList.remove('miss')}
-    setTimeout(()=>{holes.forEach(x=>{x.m.classList.remove('up','helmet');clearTimeout(x.tm)});setTimeout(res,500)},ok?550:100)};
+    setTimeout(()=>{holes.forEach(x=>{x.classList.remove('gold22');x.m.classList.remove('up','helmet');clearTimeout(x.tm)});setTimeout(res,500)},ok?550:100)};
    holes.forEach(h=>{h.onpointerdown=e=>{if(!h.m.classList.contains('up')||solved)return;e.preventDefault();
      h.m.classList.remove('bonk');void h.m.offsetWidth;h.m.classList.add('bonk');
      if(h.w===t){if(h.m.classList.contains('helmet')){h.m.classList.remove('helmet');h.m.classList.add('knock');L.sfx('pop');setTimeout(()=>h.m.classList.remove('knock'),460);return}
-      L.hit(h.m);q.speak();h.m.querySelector('.pic').animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:400});end(true)}
+      L.hit(h.m);if(tShown===1){L.bonus(10,'nhanh tay');L.tally('first')}if(gold)L.bonus(20,'lượt vàng');q.speak();h.m.querySelector('.pic').animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:400});end(true)}
      else{L.miss(h.m);clearTimeout(h.tm);h.tm=setTimeout(()=>h.m.classList.remove('up','helmet'),250)}}});
    const pop=()=>{if(solved)return;const free=holes.filter(h=>!h.m.classList.contains('up'));if(!free.length)return;const h=L.pick(free);
      const up=holes.filter(x=>x.m.classList.contains('up')).map(x=>x.w);const tUp=up.includes(t);

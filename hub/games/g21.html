@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Sút phạt đền</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Sút phạt đền</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Sút phạt đền","scene":"garden"} */
 const W=L.pool();
 const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
@@ -159,7 +159,7 @@ async function kick(k){if(busy||!cur)return;stopClock();const b=ansEl[k].querySe
  if(good){await fly;goal.style.setProperty('--ix',(tx-G.gl)/G.gw*100+'%');goal.style.setProperty('--iy',(ty-G.gt)/G.gh*100+'%');
   net.animate([{transform:'scale(1)'},{transform:'scale(1.05,1.09)'},{transform:'scale(1)'}],{duration:440,easing:'ease-out'});Object.assign(dent.style,{left:(tx-G.gl)+'px',top:(ty-G.gt)+'px'});dent.animate([{transform:'translate(-50%,-50%) scale(.2)',opacity:1},{transform:'translate(-50%,-50%) scale(1.3)',opacity:0}],{duration:600});
   const bx=tx-G.bx,floor=G.gt+G.gh*.9-G.by;ball.animate([{transform:`translate(${bx}px,${ty-G.by}px) scale(.55)`},{transform:`translate(${bx}px,${floor}px) scale(.55)`,offset:.55},{transform:`translate(${bx}px,${floor-G.gh*.12}px) scale(.55)`,offset:.78},{transform:`translate(${bx}px,${floor}px) scale(.55)`}],{duration:650,fill:'forwards',easing:'ease-in'});
-  streak++;score[0]++;hist.push(1);setBoard();b.classList.remove('aim');b.classList.add('ok');L.hit(b);L.flash(close?'So close... GOAL!':'GOAL!');cheerCrowd();setTimeout(()=>L.sfx('fanfare'),150);
+  streak++;score[0]++;hist.push(1);setBoard();b.classList.remove('aim');b.classList.add('ok');L.hit(b);if(t021&&performance.now()-t021<4000+1200){L.bonus(10,'sút nhanh');L.tally('snap')}if(gold21)L.bonus(20,'quả phạt vàng');L.flash(close?'So close... GOAL!':'GOAL!');cheerCrowd();setTimeout(()=>L.sfx('fanfare'),150);
   setTimeout(()=>L.speak(cur.ok),550);board.animate([{scale:'1'},{scale:'1.18'},{scale:'1'}],{duration:400});
   await wait(950);kp.querySelectorAll('.arm').forEach(a=>a.style.transform='');
   await wait(650);await keeperHome();busy=false;L.lock(false);cur.done()}
@@ -169,7 +169,8 @@ async function kick(k){if(busy||!cur)return;stopClock();const b=ansEl[k].querySe
 /* swipe the ball toward a card */
 function swipe(){let s=null;ball.addEventListener('pointerdown',e=>{if(busy||!cur)return;s=[e.clientX,e.clientY];e.preventDefault()});
  addEventListener('pointerup',e=>{if(!s)return;const dx=e.clientX-s[0],dy=e.clientY-s[1];s=null;if(dy>-25)return;const t=(G.gt+G.gh*.5-G.by)/dy;const x=G.bx+dx*t;let best=-1,bd=1e9;ansEl.forEach((a,k)=>{const b=a.querySelector('button');if(!b||b.classList.contains('gone'))return;const cx=G.gl+G.gw*(k+.5)/3;if(Math.abs(cx-x)<bd){bd=Math.abs(cx-x);best=k}});if(best>=0)kick(best)})}
-L.game({title:'Sút phạt đền',scene:'garden',rounds:6,tags:['g Ngữ pháp','v Hỏi đáp'],
+let gold21=false,t021=0;
+L.game({title:'Sút phạt đền',scene:'garden',rounds:6,tags:['g Ngữ pháp','v Hỏi đáp'],badge:{t:'Ghi bàn trong 4 giây sau câu hỏi 3 lần',k:'snap',n:3},
  how:'Thủ môn chim cánh cụt hỏi về bức hình. Ba câu trả lời treo trên khung thành: chạm vào câu đúng, hoặc vuốt quả bóng về phía nó để sút. Mỗi quả chỉ được sút một lần: sai là thủ môn bắt được và mất tim. Lên cấp cao phải sút kịp giờ và chỉ được nghe câu hỏi.',
  endText:()=>`Sư tử ghi ${score[0]} bàn, thủ môn cản ${score[1]} quả.`,
  setup(){const p=L.el('play');ar=L.el('ar','',p);L.el('lawn','',ar);stand=L.el('stand','',ar);L.el('box','',ar);L.el('spot','',ar);board=L.el('board','',ar);
@@ -182,11 +183,11 @@ L.game({title:'Sút phạt đền',scene:'garden',rounds:6,tags:['g Ngữ pháp'
   layout();setBoard();addEventListener('resize',()=>{if(!busy)layout()});requestAnimationFrame(idleLoop);swipe();
   ar.addEventListener('pointerdown',e=>{const a=e.target.closest('.ans');if(a){e.preventDefault();kick(ansEl.indexOf(a))}})},
  async round(i){lv=L.boss()?3:Math.min(3,L.level||0);const ag=again.length&&i%2===1?again.shift():null;let o=ag||L.pick(W.filter(w=>w!==window._prev))||W[0];window._prev=o;const Q=qa(o,i);const opts=L.shuffle(Q.opts);
-  resetBall();kp.classList.add('idle');kq.classList.add('off');
+  resetBall();kp.classList.add('idle');kq.classList.add('off');gold21=!L.boss()&&i>0&&L.chance(.3);if(gold21)L.tag('Quả phạt vàng: ghi bàn được thêm điểm');
   kq.innerHTML=`<div class="pic">${L.art(o)}</div><div class="q">${Q.q}</div><button class="sp" aria-label="Nghe lại">${SPKW}</button>`;kq.classList.toggle('noq',lv>=3);kq.querySelector('.sp').addEventListener('pointerdown',e=>{e.stopPropagation();ask(Q.q)});
   ansEl.forEach((a,k)=>{a.querySelector('button')?.remove();const b=document.createElement('button');b.innerHTML=opts[k]+'<span class="k">'+'ABC'[k]+'</span>';b._ok=opts[k]===Q.ok;a.appendChild(b);if(!RM)b.animate([{translate:'0 -140%',opacity:0},{translate:'0 0',opacity:1}],{duration:520,delay:200+k*120,easing:'cubic-bezier(.3,1.5,.5,1)',fill:'backwards'})});
   L.say(Q.q,null,{voice:false,show:''});await wait(380);ask(Q.q);
-  window.__a=()=>ansEl.map(a=>a.querySelector('button')).find(x=>x&&x._ok);/* test hook */
+  window.__a=()=>ansEl.map(a=>a.querySelector('button')).find(x=>x&&x._ok);/* test hook */t021=performance.now();
   if(lv>=2){sTot=L.boss()?6:[0,0,9,7][lv];sEnd=performance.now()+sTot*1000+900;clkEl=L.el('clk21','<span>Sút nhanh</span><b><i></i></b>',ar);
    clkT=setInterval(async()=>{if(!sEnd||busy||!cur)return;const left=Math.max(0,(sEnd-performance.now())/1000);clkEl.querySelector('i').style.transform=`scaleX(${Math.min(1,left/sTot)})`;clkEl.classList.toggle('low',left<3);
     if(left<=0){stopClock();busy=true;L.lock(true);streak=0;score[1]++;hist.push(0);setBoard();L.miss(kp);L.sfx('boing');kp.classList.add('up');L.speak('Time!');await wait(700);kp.classList.remove('up');await reveal();busy=false;L.lock(false);cur&&cur.done()}},100)}

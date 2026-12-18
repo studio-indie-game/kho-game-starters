@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Xếp câu</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Xếp câu</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Xếp câu","scene":"sky"} */
 /* v21 GDD: design/gdd/g05-xep-cau.md
    Tàu câu: each word rides its own wagon in the yard. Couple the wagons to the engine in sentence order.
@@ -54,14 +54,14 @@ function decoys(t,o,n){const out=[],low=t.map(x=>x.toLowerCase().replace(/[?.!,]
  const other=L.pick(W.filter(x=>x!==o&&!x.word.includes(' ')&&(o.cat?x.cat===o.cat:true)))||L.pick(W.filter(x=>x!==o&&!x.word.includes(' ')));
  if(other&&out.length<n){const k=low.findIndex(w=>w===o.word.toLowerCase());out.push(other.word+(k>=0?t[k].match(/[?.!,]*$/)[0]:''))}
  return out.filter(d=>!t.includes(d)).slice(0,n)}
-L.game({title:'Xếp câu',scene:'sky',rounds:7,tags:['g Ngữ pháp','v Câu'],
+L.game({title:'Xếp câu',scene:'sky',rounds:7,tags:['g Ngữ pháp','v Câu'],badge:{t:'Nối toa nhanh mà đúng hết ở 3 câu',k:'quick',n:3},
  how:'Mỗi toa tàu chở một từ. Chạm các toa theo đúng thứ tự để nối vào đầu tàu thành câu. Nối nhầm toa thì toa bị bật ra và mất 1 tim. Lên cấp sẽ có toa đánh lừa và đồng hồ tàu chạy.',
  setup(){},
  async round(i){
   const boss=L.boss(),lv=L.level;let o;const back=again.findIndex(a=>a.at<=i);
   if(back>=0)o=again.splice(back,1)[0].o;else o=boss?order.reduce((a,b)=>L.sentence(b,i).length>L.sentence(a,i).length?b:a,order[i%order.length]):order[i%order.length];
   const s=L.sentence(o,i),t=toks(s),full=t.join(' ');
-  const nd=boss?2:lv>=2?2:lv>=1?1:0,timed=boss||lv>=3,listen=lv<2&&!boss;
+  const night=!boss&&lv<2&&i>0&&L.chance(.3);const nd=boss?2:lv>=2?2:lv>=1?1:0,timed=boss||lv>=3,listen=lv<2&&!boss&&!night;if(night)L.tag('Tàu đêm: không đọc trước, đúng được thêm điểm');
   R=L.el('rail'+(timed?' timed':''));
   R.innerHTML=`<div class="sign"><div class="pic">${L.art(o)}</div><div class="q">${boss?'Lượt trùm!':'Nối toa thành câu'}<small>${t.length} toa${nd?', có '+nd+' toa đánh lừa':''}</small></div></div><div class="clock"><i></i></div><div class="yard"></div>
    <div class="track"><div class="tunnel"></div><div class="train"><div class="eng">${ENG}</div>${t.map(()=>'<div class="slot"></div>').join('')}</div></div>`;
@@ -72,13 +72,13 @@ L.game({title:'Xếp câu',scene:'sky',rounds:7,tags:['g Ngữ pháp','v Câu'],
   cars.forEach((c,j)=>{c.el=L.el('wg',c.x,yard);c.el.style.setProperty('--c',COLS[j%COLS.length])});
   fit();
   if(listen)L.say(full,'wave',{show:'Nghe rồi nối toa nhé'});else L.say('Make the sentence!','think',{show:'Nhìn hình, nối toa thành câu',voice:'Make the sentence!'});
-  let pos=0,bad=false,over=false;
+  let pos=0,bad=false,over=false;const tq=performance.now();
   const couple=async c=>{const slot=train.querySelectorAll('.slot')[0];const a=c.el.getBoundingClientRect();
    c.el.classList.remove('hint');slot.replaceWith(c.el);fit();const b=c.el.getBoundingClientRect();
    if(!RM&&c.el.animate){const sc=b.width/a.width;await c.el.animate([{transform:`translate(${a.left-b.left+(a.width-b.width)/2}px,${a.top-b.top}px) scale(${1/sc})`},{transform:'translate(0,-2vmin)',offset:.8},{transform:'none'}],{duration:380,easing:'cubic-bezier(.3,1.2,.5,1)'}).finished}
    L.sfx('pick');pos++};
   const depart=async()=>{over=true;L.lock(true);
-   if(!bad){L.hit(train);clean++}L.say(full,bad?'think':'cheer',{keep:false});
+   if(!bad){L.hit(train);clean++;if((performance.now()-tq)/t.length<1700){L.bonus(5+2*t.length,'nối nhanh');L.tally('quick')}if(night)L.bonus(20,'tàu đêm')}L.say(full,bad?'think':'cheer',{keep:false});
    await L.wait(600);L.sfx('whoosh');
    if(!RM&&train.animate){puffs(train);await train.animate([{transform:train.style.transform||'none'},{transform:(train.style.transform||'')+' translateX(-120vw)'}],{duration:1500,easing:'cubic-bezier(.5,0,.8,.6)',fill:'forwards'}).finished}
    await L.wait(Math.max(400,full.length*45));R.remove();L.lock(false)};

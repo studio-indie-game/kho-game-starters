@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bắn bong bóng</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bắn bong bóng</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Bắn bong bóng","scene":"sky"} */
 const Q=L.quiz({skills:['listen','read','pic'],persist:true});const W=Q.W;
 const css=`
@@ -41,7 +41,7 @@ function guide(a){const cx=Wd/2,cy=Hd-L.vmin()*8;let x=cx,y=cy,vx=Math.sin(a),vy
 const again=[];let clk,sway=0,swOn=false;
 function near(b,o){return Math.hypot(b.x0-o.x0,b.y-o.y)<R*2.35}
 function swayLoop(){if(!swOn)return;sway+=.016;const dx=Math.sin(sway)*R*1.1;bubs.forEach(b=>{b.x=b.x0+dx;b.d.style.left=b.x+'px'});requestAnimationFrame(swayLoop)}
-L.game({title:'Bắn bong bóng',scene:'sky',rounds:8,tags:['v Từ vựng','v Nghe'],
+L.game({title:'Bắn bong bóng',scene:'sky',rounds:8,tags:['v Từ vựng','v Nghe'],badge:{t:'Bắn bật tường trúng bóng đúng 2 lần',k:'bank',n:2},
  how:'Kéo ngón tay để ngắm, thả ra để bắn trúng bong bóng đúng. Mỗi lượt chỉ có 1 phát: bắn trượt hay trúng bóng sai là mất 1 tim. Trúng bóng đúng thì các bóng cùng màu dính liền cũng vỡ theo, được thêm điểm. Lên cấp có đồng hồ ngắm và bảng bóng lắc lư.',
  setup(){const p=L.el('play');A=L.el('arena','',p);aim=document.createElementNS('http://www.w3.org/2000/svg','svg');aim.setAttribute('class','aim');A.appendChild(aim);
   can=L.el('can','<div class="bar"></div><div class="base"></div><div class="ball"></div>',A);clk=L.el('clk8','<i></i>',A);addEventListener('resize',layout)},
@@ -54,25 +54,25 @@ L.game({title:'Bắn bong bóng',scene:'sky',rounds:8,tags:['v Từ vựng','v N
   if(!tb)tb=L.pick(cand);const t=tb.w;
   bubs.filter(b=>b!==tb&&b.w===t).forEach(b=>{const o=L.pick(W.filter(x=>x!==t));b.w=o;b.d._w=o.word;b.d.querySelector('.in').innerHTML=L.art(o)});
   if(lv>=1||boss){const sim=W.filter(x=>x!==t&&x.cat&&x.cat===t.cat);if(sim.length)bubs.filter(b=>b!==tb&&near(b,tb)).slice(0,2+lv).forEach(b=>{const o=L.pick(sim);b.w=o;b.d._w=o.word;b.d.querySelector('.in').innerHTML=L.art(o)})}
-  window._t=t.word;const q=Q.round(i,{t});
+  window._t=t.word;const q=Q.round(i,{t});const gold=!boss&&i>0&&L.chance(.25);bubs.forEach(b=>b.d.classList.remove('gold22'));if(gold){L.tag('Lượt vàng: bắn trúng bóng đúng được thêm điểm');can.classList.add('gold22')}else can.classList.remove('gold22')
   q.call('Pop','wave');
   window.__a=()=>tb.d;/* test hook */
   const hint=first?L.el('hint','Kéo để ngắm, thả để bắn. Chỉ 1 phát!',A):null;first=false;
-  return new Promise(res=>{let ang=0,down=false,ended=false,tmo=0;
+  return new Promise(res=>{let ang=0,down=false,ended=false,tmo=0,bounced=false;
    const pos=e=>{const r=A.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
    A.onpointerdown=e=>{if(shooting||ended)return;down=true;try{A.setPointerCapture(e.pointerId)}catch(_){}ang=angle(...pos(e));guide(ang)};
    A.onpointermove=e=>{if(!down||shooting)return;ang=angle(...pos(e));guide(ang)};
    A.onpointerup=e=>{if(!down||shooting||ended)return;down=false;aim.innerHTML='';if(hint)hint.remove();fire(ang)};
    if(lv>=2||boss){const T=(lv>=3||boss?5:6.5)*1000;clk.classList.add('on');const an=clk.firstChild.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:T,easing:'linear',fill:'forwards'});
      tmo=setTimeout(()=>{if(shooting||ended)return;down=false;aim.innerHTML='';L.flash('Hết giờ ngắm!');fire(ang)},T);clk._an=an}
-   const fire=a=>{if(ended)return;ended=true;clearTimeout(tmo);clk.classList.remove('on');if(clk._an)clk._an.cancel();shooting=true;L.sfx('whoosh');const cx=Wd/2,cy=Hd-L.vmin()*8;const s=L.el('shot','',A);let x=cx,y=cy,vx=Math.sin(a),vy=-Math.cos(a),sp=L.vmin()*2.2,br=L.vmin()*2.5;
-    let tl=0;const step=t=>{const f=t&&tl?Math.min(2.5,(t-tl)/16.667):1;if(t)tl=t;const st=sp*f/3;for(let k=0;k<3;k++){x+=vx*st;y+=vy*st;if(x<br){x=br;vx=-vx}if(x>Wd-br){x=Wd-br;vx=-vx}
+   const fire=a=>{if(ended)return;ended=true;clearTimeout(tmo);clk.classList.remove('on');if(clk._an)clk._an.cancel();shooting=true;L.sfx('whoosh');const cx=Wd/2,cy=Hd-L.vmin()*8;const s=L.el('shot','',A);let x=cx,y=cy,vx=Math.sin(a),vy=-Math.cos(a),sp=L.vmin()*2.2,br=L.vmin()*2.5;bounced=false;
+    let tl=0;const step=t=>{const f=t&&tl?Math.min(2.5,(t-tl)/16.667):1;if(t)tl=t;const st=sp*f/3;for(let k=0;k<3;k++){x+=vx*st;y+=vy*st;if(x<br){x=br;vx=-vx;bounced=true}if(x>Wd-br){x=Wd-br;vx=-vx;bounced=true}
       const hitB=bubs.find(b=>Math.hypot(b.x-x,b.y-y)<R+br*.8);
       if(hitB||y<br){s.remove();return done(hitB)}}
      s.style.left=x+'px';s.style.top=y+'px';requestAnimationFrame(step)};step()};
    const end=ms=>{A.onpointerdown=A.onpointermove=A.onpointerup=null;setTimeout(()=>{shooting=false;res()},ms)};
    const done=async b=>{if(b&&b.w===t){const grp=[b],st=[b];while(st.length){const c=st.pop();bubs.forEach(o=>{if(!grp.includes(o)&&o.ci===b.ci&&near(o,c)){grp.push(o);st.push(o)}})}
-      const r=b.d.getBoundingClientRect();L.hit([r.left+R,r.top+R]);q.speak();
+      const r=b.d.getBoundingClientRect();L.hit([r.left+R,r.top+R]);if(bounced){L.bonus(15,'bật tường');L.tally('bank')}if(gold)L.bonus(20,'lượt vàng');q.speak();
       grp.forEach((g,k)=>setTimeout(()=>{g.d.classList.add('boom');L.sfx('pop');setTimeout(()=>g.d.remove(),400)},k*90));
       bubs=bubs.filter(x=>!grp.includes(x));
       const top=Math.min(...bubs.map(x=>x.r));const keep=bubs.filter(x=>x.r===0);const st2=[...keep];while(st2.length){const c=st2.pop();bubs.forEach(o=>{if(!keep.includes(o)&&near(o,c)){keep.push(o);st2.push(o)}})}

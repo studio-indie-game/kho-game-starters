@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Phá gạch</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Phá gạch</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Phá gạch","scene":"night"} */
 const Q=L.quiz({skills:['listen','read','pic'],persist:true});let q=null;const W=Q.W||L.pool({need:12});
 const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}
@@ -44,11 +44,11 @@ function loop(t){const dt=Math.min(.033,(t-(last||t))/1000);last=t;
   if(b.y>Hd+b.r*2){b.stuck=true;if(!failed&&!window.__auto)L.miss();if(q)q.call('Hit','think');break}}}
  if(window.__auto&&target){const tx=target.x+target.w/2,off=Math.max(-.8,Math.min(.8,(tx-b.x)/(Wd*.5)));padX=Math.min(Math.max(b.x-off*pad._w/2,pad._w/2),Wd-pad._w/2);if(b.stuck&&t-(window._al||0)>400){window._al=t;launch()}}
  ballEl.classList.toggle('mg',!!(target&&failed));ballEl.style.transform=`translate(${b.x-b.r}px,${b.y-b.r}px)`;window._bk={bx:b.x,by:b.y,vx:b.vx,vy:b.vy,stuck:b.stuck,tx:target&&target.x+target.w/2,Hd,pw:pad._w};requestAnimationFrame(loop)}
-function launch(){if(!b.stuck||!target)return;b.stuck=false;const sp=Hd*([.95,1.1,1.25,1.4][lvS]+(spd>=7?.1:0)),a=(Math.random()-.5)*.6;b.vx=sp*Math.sin(a);b.vy=-sp*Math.cos(a);L.sfx('whoosh');if(tip){tip.remove();tip=null}}
+let fire17=false,bounce17=0;function launch(){if(!b.stuck||!target)return;b.stuck=false;bounce17=0;const sp=Hd*([.95,1.1,1.25,1.4][lvS]+(spd>=7?.1:0))*(fire17?1.2:1),a=(Math.random()-.5)*.6;b.vx=sp*Math.sin(a);b.vy=-sp*Math.cos(a);L.sfx('whoosh');if(tip){tip.remove();tip=null}}
 function drawPips(){if(!pipEl)return;let h='<span>Còn '+bud+' lần chạm</span>';for(let k=0;k<budMax;k++)h+='<i class="'+(k<bud?'':'off')+'"></i>';pipEl.innerHTML=h}
 function useBud(){if(failed||!target||window.__auto)return;bud=Math.max(0,bud-1);drawPips();if(bud===0){failed=true;L.miss(target.el);target.el.classList.add('hint','say');L.speak(target.o.word)}}
 function reshuffle(){const live=bricks.slice();const cells=L.shuffle(live.map(k=>[k.r,k.c]));live.forEach((k,j)=>{k.r=cells[j][0];k.c=cells[j][1]});dims()}
-L.game({title:'Phá gạch',scene:'night',rounds:8,tags:['v Từ vựng','v Nghe'],
+L.game({title:'Phá gạch',scene:'night',rounds:8,tags:['v Từ vựng','v Nghe'],badge:{t:'Phá gạch đúng mà không chạm gạch sai 4 lần',k:'one',n:4},
  how:'Kéo tấm đỡ có sư tử để đỡ bóng, rồi bắn bóng phá viên gạch đúng. Mỗi lần chạm gạch sai sẽ mất một lần chạm, hết lần chạm thì mất tim. Để rơi bóng cũng mất tim.',
  setup(){const p=L.el('play');A=L.el('ar','',p);pad=L.el('pad','<img src="../img/lion/happy.webp" alt="">',A);ballEl=L.el('ball','',A);build();addEventListener('resize',dims);
   const mv=e=>{const r=A.getBoundingClientRect();padX=Math.min(Math.max(e.clientX-r.left,pad._w/2),Wd-pad._w/2)};
@@ -56,11 +56,11 @@ L.game({title:'Phá gạch',scene:'night',rounds:8,tags:['v Từ vựng','v Nghe
   addEventListener('keydown',e=>{if(e.key==='ArrowLeft')padX=Math.max(pad._w/2,padX-Wd*.06);if(e.key==='ArrowRight')padX=Math.min(Wd-pad._w/2,padX+Wd*.06);if(e.code==='Space')launch()});
   pipEl=L.el('pips','',A);dims();tip=L.el('tip','Chạm để bắn bóng, kéo để di chuyển',A);requestAnimationFrame(loop)},
  async round(i){spd=i;wrong=0;failed=false;const boss=L.boss&&L.boss();lvS=boss?3:Math.min(3,L.level||0);window.__a=()=>{window.__auto=1;return null};/* test hook */
-  budMax=bud=boss?2:[4,3,3,2][lvS];drawPips();
+  budMax=bud=boss?2:[4,3,3,2][lvS];drawPips();fire17=!boss&&i>0&&L.chance(.3);ballEl.classList.toggle('gold22',fire17);if(fire17)L.tag('Bóng lửa: bóng nhanh hơn, phá đúng được thêm điểm');
   if(lvS>=2&&i>0)reshuffle();
   const live=bricks.filter(k=>k.alive);const aw=again.length&&i%2===1?again.shift():null;target=(aw&&live.find(k=>k.o===aw))||L.pick(live.filter(k=>k.o!==window._prev));window._prev=target.o;q=Q.round(i,{t:target.o});
   q.call('Hit','wave');
-  await new Promise(res=>{cb=k=>{cb=null;const t=target;target=null;b.stuck=true;t.alive=false;t.el.classList.remove('hint','say');t.el.classList.add('boom');if(failed){again.push(t.o);L.sfx('pop')}else{L.hit(t.el);if(bud>1)L.addScore((bud-1)*5,t.el)}q.speak();
+  await new Promise(res=>{cb=k=>{cb=null;const t=target;target=null;b.stuck=true;t.alive=false;t.el.classList.remove('hint','say');t.el.classList.add('boom');if(failed){again.push(t.o);L.sfx('pop')}else{L.hit(t.el);if(bud>1)L.addScore((bud-1)*5,t.el);if(!wrong){L.bonus(10,'không chạm sai');L.tally('one')}if(fire17)L.bonus(20,'bóng lửa')}q.speak();
    setTimeout(()=>{t.el.remove();const used=bricks.filter(k=>k.alive).map(k=>k.o);const nw=(failed&&!used.includes(t.o))?t.o:(L.pick(W.filter(w=>!used.includes(w)))||L.pick(W));const nk=mkBrick(t.r,t.c,nw);bricks[bricks.indexOf(t)]=nk;dims();res()},700)}})}
 });
 

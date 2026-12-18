@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đâu rồi nhỉ?</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đâu rồi nhỉ?</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đâu rồi nhỉ?","scene":"sun-y"} */
 /* v21 GDD: design/gdd/g07-dau-roi-nhi.md
    Two kinds of round in one room with a box and a table.
@@ -51,7 +51,7 @@ const say=(o,k)=>{const[p,f]=k.split('|');return `The ${o.word} is ${p} the ${f}
 const put=(o,k)=>{const[p,f]=k.split('|');return `Put the ${o.word} ${p} the ${f}.`};
 const vi={'in':'trong','on':'trên','under':'dưới','next to':'bên cạnh','behind':'phía sau'};
 let R,again=[],placed=[];
-L.game({title:'Đâu rồi nhỉ?',scene:'sun-y',rounds:8,tags:['g Ngữ pháp','g Giới từ'],
+L.game({title:'Đâu rồi nhỉ?',scene:'sun-y',rounds:8,tags:['g Ngữ pháp','g Giới từ'],badge:{t:'Đặt hoặc chọn đúng chỗ dưới 4 giây 5 lần',k:'snap',n:5},
  how:'Nghe sư tử nói rồi kéo đồ vật đặt vào đúng chỗ: in, on, under, next to. Từ cấp 2, đồ vật tự trốn và bạn chọn câu tả đúng chỗ nó trốn. Mỗi lượt chỉ được làm một lần, sai mất 1 tim.',
  setup(){},
  async round(i){
@@ -61,11 +61,11 @@ L.game({title:'Đâu rồi nhỉ?',scene:'sun-y',rounds:8,tags:['g Ngữ pháp',
   let job=again.findIndex(a=>a.at<=i);job=job>=0?again.splice(job,1)[0]:null;
   const mode=job?job.mode:(lv>=1&&i%2===1&&!boss?'read':'drag');
   if(mode==='read')return readRound(i,job,sc,redraw);
-  const n=boss?2:1;let bad=false;
+  const dbl=!boss&&i>0&&L.chance(.3);if(dbl)L.tag('Đơn hàng đôi: đặt 2 món, đúng cả hai được thêm điểm');const n=boss||dbl?2:1;let bad=false;
   for(let k=0;k<n;k++){const o=job?job.o:L.pick(W.filter(x=>!placed.some(p=>p.o===x)))||L.pick(W);
    const keys=lv===0?KEYS0.filter(x=>x.endsWith(i%2?'|table':'|box')):KEYS0;const key=job?job.key:L.pick(keys.filter(x=>!placed.some(p=>p.key===x)));job=null;
    const ok=await dragOne(o,key,sc,redraw,boss);if(!ok){bad=true;again.push({o,key,mode:'drag',at:i+2})}if(L.hearts()<=0)return}
-  if(!bad)L.hit(sc);
+  if(!bad){L.hit(sc);if(dbl)L.bonus(20,'đơn đôi')}
   await L.wait(1200);R.remove()}
 });
 function dragOne(o,key,sc,redraw,boss){
@@ -76,11 +76,11 @@ function dragOne(o,key,sc,redraw,boss){
  const zs={};for(const k of Object.keys(ZONE)){const[x0,y0,x1,y1]=ZONE[k];const z=document.createElement('div');z.className='zone';Object.assign(z.style,{left:x0/2.3+'%',top:y0/1.1+'%',width:(x1-x0)/2.3+'%',height:(y1-y0)/1.1+'%'});sc.appendChild(z);zs[k]=z}
  const clear=()=>{Object.values(zs).forEach(z=>z.remove());sc.classList.remove('drag')};
  window.__a=()=>zs[key];/* test hook */
- return new Promise(res=>{let done=false,drag=null,fly=null;
+ const t7=performance.now();return new Promise(res=>{let done=false,drag=null,fly=null;
   const answer=async k=>{if(done)return;done=true;L.lock(true);clear();shelf.remove();
    placed.push({o,key:k});redraw();const good=k===key;const[x,y,s]=SPOT[k];
    const mk=document.createElement('div');mk.className='mark '+(good?'ok':'no');mk.style.left=(x+s+3)/2.3+'%';mk.style.top=(y+4)/1.1+'%';mk.innerHTML=good?E.CHECK:E.CROSS;sc.appendChild(mk);
-   if(good){L.sfx('pick');L.speak(say(o,key));await L.wait(900)}
+   if(good){L.sfx('pick');if(performance.now()-t7<4000){L.bonus(8,'nhanh tay');L.tally('snap')}L.speak(say(o,key));await L.wait(900)}
    else{L.miss(mk);L.say(put(o,key),'think',{show:'Bạn đặt '+vi[k.split('|')[0]]+'. Đúng phải là '+vi[p]+' '+(f==='box'?'cái hộp':'cái bàn')+'.',voice:'Oops! Look. '+put(o,key)});
     await L.wait(1500);placed[placed.length-1].key=key;redraw();const[x2,y2,s2]=SPOT[key];mk.className='mark ok';mk.innerHTML=E.CHECK;mk.style.left=(x2+s2+3)/2.3+'%';mk.style.top=(y2+4)/1.1+'%';await L.wait(1300)}
    setTimeout(()=>mk.remove(),200);cmd.remove();L.lock(false);res(good)};
@@ -105,11 +105,11 @@ async function readRound(i,job,sc,redraw){
  if(lv>=2&&SPOT[p+'|'+other])wrong.push(p+'|'+other);
  wrong=wrong.concat(L.shuffle(pool.filter(k=>k!==key&&!wrong.includes(k))));wrong=wrong.slice(0,2);
  const opts=L.shuffle([key].concat(wrong));
- const box=L.el('opts7','',R);
+ const box=L.el('opts7','',R);const t7=performance.now();
  window.__a=()=>[...box.children].find(b=>b.textContent===say(o,key));/* test hook */
  return new Promise(res=>{opts.forEach(k=>{const b=document.createElement('button');b.textContent=say(o,k);box.appendChild(b);L.tap(b,async()=>{
    L.lock(true);const good=k===key;b.classList.add(good?'ok':'no');
-   if(good){L.hit(b);L.speak(say(o,key));await L.wait(1500)}
+   if(good){L.hit(b);if(performance.now()-t7<4000){L.bonus(8,'nhanh tay');L.tally('snap')}L.speak(say(o,key));await L.wait(1500)}
    else{L.miss(b);[...box.children].find(x=>x.textContent===say(o,key)).classList.add('ok');again.push({o,key,mode:'read',at:i+2});
     L.say(say(o,key),'think',{show:'Nó ở '+vi[p]+' '+(f==='box'?'cái hộp':'cái bàn')+'.'});await L.wait(2400)}
    R.remove();L.lock(false);res()})})})}

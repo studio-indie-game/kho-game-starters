@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đoán chữ</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đoán chữ</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đoán chữ","scene":"studio"} */
 let W=L.pool({single:true,max:6,need:4}).filter(o=>o.word.length>=3);if(W.length<3)W=E.words({single:true}).filter(o=>o.word.length>=3&&o.word.length<=7);
 const order=L.shuffle(W);
@@ -23,7 +23,7 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
 let P,tries=[];const again=[];/* v21: a few guesses only (5 at level 0, 3 at level 3 and the boss). Running out costs a heart, shows the word and brings it back later. More decoy letters as the level rises. */
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.left10{font-weight:900;color:#2a2f7a;background:#fffaf2;border-radius:999px;padding:.2em .9em;font-size:min(3.4vmin,19px);box-shadow:0 .5vmin 0 rgba(42,47,122,.15);align-self:center}.left10 b{color:#ff6a13}'}));
 function score(g,w){const r=Array(w.length).fill('x'),rest={};[...w].forEach((c,i)=>{if(g[i]===c)r[i]='g';else rest[c]=(rest[c]||0)+1});[...g].forEach((c,i)=>{if(r[i]!=='g'&&rest[c]){r[i]='y';rest[c]--}});return r}
-L.game({title:'Đoán chữ',scene:'studio',rounds:6,tags:['v Từ vựng','v Đánh vần'],
+L.game({title:'Đoán chữ',scene:'studio',rounds:6,tags:['v Từ vựng','v Đánh vần'],badge:{t:'Đoán trúng ngay lần đầu 3 từ',k:'one',n:3},
  how:'Nhìn hình, gõ từ tiếng Anh rồi bấm OK. Ô xanh lá: đúng chữ đúng chỗ. Ô vàng: có chữ đó nhưng sai chỗ. Mỗi từ chỉ có vài lượt đoán, hết lượt là mất 1 tim. Đoán ra trong 1 hoặc 2 lượt mới được điểm đầy đủ.',
  stars:()=>{const a=tries.reduce((s,x)=>s+x,0)/tries.length;return a<=1.6?3:a<=2.6?2:1},
  endText:()=>'Trung bình bạn đoán '+(tries.reduce((s,x)=>s+x,0)/tries.length).toFixed(1)+' lần mỗi từ.',
@@ -32,7 +32,7 @@ L.game({title:'Đoán chữ',scene:'studio',rounds:6,tags:['v Từ vựng','v Đ
   const wr=L.el('wrap','',P);wr._w=w;L.el('pic pop',L.art(o),wr);const rows=L.el('rows','',wr);
   const s=Math.min(L.vmin()*9,(P.clientWidth*.9)/n-L.vmin());rows.style.setProperty('--s',s+'px');
   const kb=L.el('kb','',wr);L.el('leg','<span><i style="background:#5cc84a"></i>đúng chỗ</span><span><i style="background:#ffc531"></i>sai chỗ</span><span><i style="background:#6a5aa8"></i>không có</span>',wr);
-  const letters=L.shuffle([...new Set([...w,...L.shuffle('abcdefghiklmnoprstuy'.split('').filter(c=>!w.includes(c))).slice(0,Math.max(2+lv,9+lv*2-new Set(w).size))])]);
+  const full=!boss&&i>0&&L.chance(.3);if(full)L.tag('Bàn phím đầy chữ: đoán ra được thêm điểm');const letters=L.shuffle([...new Set([...w,...L.shuffle('abcdefghiklmnoprstuy'.split('').filter(c=>!w.includes(c))).slice(0,full?20:Math.max(2+lv,9+lv*2-new Set(w).size))])]);
   L.say('What is it?','think',{show:'Từ này có '+n+' chữ cái',voice:'What is it?'});const lf=L.el('left10','',wr);wr.insertBefore(lf,kb);const upd=k=>lf.innerHTML='Còn <b>'+k+'</b> lượt đoán';upd(MAX);
   return new Promise(res=>{let cur=[],row,cells,n_try=0,keys={};
    const newRow=()=>{row=L.el('rowx','',rows);cells=[...w].map(()=>L.el('cell','',row));if(rows.children.length>4)rows.firstChild.remove();cur=[]};newRow();
@@ -43,7 +43,7 @@ L.game({title:'Đoán chữ',scene:'studio',rounds:6,tags:['v Từ vựng','v Đ
     L.lock(true);n_try++;const g=cur.join(''),sc=score(g,w);
     for(let k=0;k<n;k++){cells[k].classList.add('flip');await L.wait(160);cells[k].classList.add(sc[k]);L.sfx('tap');const kk=keys[g[k]];if(kk&&!kk.classList.contains('g'))kk.className='k '+(sc[k]==='g'?'g':(kk.classList.contains('y')?'y':sc[k]))}
     await L.wait(250);
-    if(g===w){tries.push(n_try);if(n_try>2)L.slip();L.hit(row);L.speak(o.word);await L.wait(1300);wr.remove();L.lock(false);res()}
+    if(g===w){tries.push(n_try);if(n_try>2)L.slip();L.hit(row);if(n_try===1){L.bonus(15,'trúng ngay');L.tally('one')}if(full&&n_try<=2)L.bonus(20,'phím đầy');L.speak(o.word);await L.wait(1300);wr.remove();L.lock(false);res()}
     else if(n_try>=MAX){tries.push(MAX+1);L.miss(row);if(!again.includes(o))again.push(o);L.say(o.word,'think',{show:'Từ đúng là: '+o.word,voice:o.word+'. '+[...w].join(', ')});await L.wait(2200);wr.remove();L.lock(false);res()}
     else{upd(MAX-n_try);L.lion('think',1400);if(n_try===3&&lv<2){L.say(o.word,'wave',{show:'Gợi ý: '+w[0].toUpperCase()+'…',voice:o.word+'. '+[...w].join(' ')})}newRow();L.lock(false)}})})}
 });

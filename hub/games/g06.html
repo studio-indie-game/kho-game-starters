@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đúng hay sai</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đúng hay sai</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đúng hay sai","scene":"garden"} */
 /* v21 GDD: design/gdd/g06-dung-hay-sai.md
    Nhà máy băng chuyền: one card rides the belt toward the pit. Flick it into the Đúng or Sai crate before it drops.
@@ -58,7 +58,7 @@ const TIME=[10,8,6.5,5.2];            /* seconds for a card to ride the whole be
 let F,belt,cr={},cnt={yes:0,no:0},plan,again=[];
 function near(o){const same=W.filter(x=>x!==o&&x.cat&&x.cat===o.cat);return same.length?same:W.filter(x=>x!==o)}
 function far(o){const d=W.filter(x=>x!==o&&(!o.cat||x.cat!==o.cat));return d.length?d:W.filter(x=>x!==o)}
-L.game({title:'Đúng hay sai',scene:'garden',rounds:10,tags:['g Ngữ pháp','v Đọc hiểu'],
+L.game({title:'Đúng hay sai',scene:'garden',rounds:10,tags:['g Ngữ pháp','v Đọc hiểu'],badge:{t:'Gạt đúng khi thẻ còn ở nửa trên băng 5 lần',k:'early',n:5},
  how:'Thẻ chạy trên băng chuyền. Câu đúng với hình thì gạt vào thùng xanh Đúng, sai thì gạt vào thùng đỏ Sai. Mỗi thẻ chỉ chọn một lần. Bỏ nhầm thùng hay để thẻ rơi xuống hố đều mất 1 tim. Đúng liên tiếp thì băng chạy nhanh hơn.',
  setup(){F=L.el('fac'+(RM?' rm':''));
   F.innerHTML=`<div class="belt"><i class="rail l"></i><i class="rail r"></i></div><div class="pit"></div><div class="gear l">${GEAR}</div><div class="gear r">${GEAR}</div><div class="lamp"></div>
@@ -76,7 +76,7 @@ L.game({title:'Đúng hay sai',scene:'garden',rounds:10,tags:['g Ngữ pháp','v
   const T=TIME[Math.min(3,L.level)]*(boss?.85:1)*1000;
   F.style.setProperty('--sp',(T/8000).toFixed(2)+'s');F.classList.remove('stop');
   const card=L.el('tf',`<span class="tag n">Sai</span><span class="tag y">Đúng</span><div class="pic">${L.art(o)}</div><div class="s">${s}</div>`,F);
-  L.say(s,'think',{show:boss?'Lượt trùm! Đúng hay sai?':'Đúng hay sai?'});
+  L.say(s,'think',{show:boss?'Lượt trùm! Đúng hay sai?':'Đúng hay sai?'});const gold=!boss&&i>0&&L.chance(.25);if(gold){card.classList.add('gold22');L.tag('Thẻ vàng: xếp đúng được thêm điểm')}
   const fr=F.getBoundingClientRect(),br=belt.getBoundingClientRect(),ch=card.offsetHeight;
   const y0=-ch-8,y1=br.bottom-fr.top-ch*.35,yEnd=br.bottom-fr.top+ch*.2;
   window.__a=()=>truth?cr.yes:cr.no;/* test hook: the right crate */
@@ -84,10 +84,10 @@ L.game({title:'Đúng hay sai',scene:'garden',rounds:10,tags:['g Ngữ pháp','v
    const put=()=>{card.style.transform=`translate(${dx}px,${y}px) rotate(${dx/22}deg)`;card.classList.toggle('hot',y>(y1-y0)*.62+y0)};put();
    const tick=t=>{if(over)return;const dt=Math.min(50,t-last);last=t;if(!window.__pause&&!drag)y+=(y1-y0)*dt/T;put();
     if(y>=y1){drop();return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick);
-   const finish=async(ok,where)=>{over=true;cancelAnimationFrame(raf);L.lock(true);F.classList.add('stop');
+   const finish=async(ok,where)=>{const yAt=(y-y0)/(y1-y0);over=true;cancelAnimationFrame(raf);L.lock(true);F.classList.add('stop');
     const right=truth?cr.yes:cr.no;
     if(where){const k=where===cr.yes?'yes':'no';where.classList.add('open');await fly(card,where);where.classList.remove('open');
-     if(ok){cnt[k]++;where.querySelector('.n').textContent=cnt[k];L.hit(where)}
+     if(ok){cnt[k]++;where.querySelector('.n').textContent=cnt[k];L.hit(where);if(yAt<.5){L.bonus(8,'quyết nhanh');L.tally('early')}if(gold)L.bonus(20,'thẻ vàng')}
      else{where.classList.add('bad');L.miss(where);right.classList.add('glow')}}
     else{L.miss(card);right.classList.add('glow')}
     if(!ok){again.push({o,truth,at:i+2});

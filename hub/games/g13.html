@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đố vui sân khấu</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đố vui sân khấu</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đố vui sân khấu","scene":"studio"} */
 const W=L.pool();
 const RULES=[
@@ -71,7 +71,7 @@ function pod(key,html,name){const p=L.el('pod'+(key==='me'?' me':''),'<div class
 function setScore(){for(const k of ['me','Robo','Vẹt'])pods[k].querySelector('small').textContent=sc[k]}
 function banner(t,ms){const b=L.el('bn',t,S);b.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:0},{transform:'translate(-50%,-50%) scale(1.08)',opacity:1,offset:.25},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.8},{transform:'translate(-50%,-50%) scale(.9)',opacity:0}],{duration:ms||1300}).onfinish=()=>b.remove()}
 function sweep(target){if(RM)return;beams.forEach((b,k)=>{let to;if(target){const r=target.getBoundingClientRect(),s=S.getBoundingClientRect();const x=r.left+r.width/2-s.left,bx=b.offsetLeft+b.offsetWidth/2;to=Math.atan2(bx-x,r.top-s.top+r.height)*180/Math.PI}else to=(k?1:-1)*(10+Math.random()*25);b.animate([{rotate:getComputedStyle(b).rotate},{rotate:to+'deg'}],{duration:target?500:1400,easing:'ease-in-out',fill:'forwards'})})}
-L.game({title:'Đố vui sân khấu',scene:'studio',rounds,tags:['g Ngữ pháp','v Đọc hiểu'],
+L.game({title:'Đố vui sân khấu',scene:'studio',rounds,tags:['g Ngữ pháp','v Đọc hiểu'],badge:{t:'Cướp lượt và trả lời đúng 2 lần',k:'steal',n:2},
  how:'Bạn thi cùng Robo và Vẹt. Nhìn hình rồi chạm câu viết đúng trước khi vòng suy nghĩ của bạn kia chạy hết. Mỗi câu bạn chỉ được chọn một lần: chọn sai là mất tim và nhường lượt. Bạn kia trả lời sai thì bạn được cướp lượt!',
  endText:()=>{const arr=[['bạn',sc.me],['Robo',sc.Robo],['Vẹt',sc['Vẹt']]].sort((a,b)=>b[1]-a[1]);const rank=arr.findIndex(x=>x[0]==='bạn')+1;return `Bạn được ${sc.me} điểm, xếp thứ ${rank} trên sân khấu.`},
  setup(){const p=L.el('play');S=L.el('show','',p);L.el('cur l','',S);L.el('cur r','',S);L.el('val','',S);L.el('floor','',S);
@@ -79,7 +79,7 @@ L.game({title:'Đố vui sân khấu',scene:'studio',rounds,tags:['g Ngữ pháp
   board=L.el('board','',S);scr=L.el('scr','<i class="bulbs"></i><div class="pic"></div>',board);askEl=L.el('ask','Câu nào đúng?',board);al=L.el('ansl','',S);
   pods.wrap=L.el('pods','',S);pod('Robo',ROBO,'Robo');pod('me','<img src="../img/lion/happy.webp" alt="">','Bạn');pod('Vẹt',PARROT,'Vẹt');
   lay();addEventListener('resize',lay);setScore();sweep()},
- async round(i){const lv=L.boss()?3:Math.min(3,L.level||0);const ag=again.length&&i%2===1?again.shift():null;const o=ag?ag.o:L.pick(W),s=ag?ag.s:L.sentence(o,i);const opts=L.shuffle([s,...wrongs(s,o,lv>=2?3:2)]);const last=i===rounds-1,mult=last?2:1;window.__a=()=>bs.find(x=>x._t===s);/* test hook */
+ async round(i){const lv=L.boss()?3:Math.min(3,L.level||0);const ag=again.length&&i%2===1?again.shift():null;const o=ag?ag.o:L.pick(W),s=ag?ag.s:L.sentence(o,i);const guest=!L.boss()&&i>0&&i<rounds-1&&lv<2&&L.chance(.3);if(guest)L.tag('Câu khách mời: thêm 1 đáp án nhiễu, đúng được thêm điểm');const opts=L.shuffle([s,...wrongs(s,o,lv>=2||guest?3:2)]);const last=i===rounds-1,mult=last?2:1;window.__a=()=>bs.find(x=>x._t===s);/* test hook */
   scr.querySelector('.pic').innerHTML=L.art(o);scr.animate([{scale:'.6',opacity:0},{scale:'1.06',opacity:1,offset:.7},{scale:'1'}],{duration:450,easing:'ease-out'});
   askEl.textContent=last?'Câu cuối, điểm nhân đôi!':'Câu nào đúng?';askEl.classList.toggle('x2',last);if(last)banner('Điểm x2!');
   al.innerHTML='';const bs=opts.map((t,k)=>{const b=L.el('an','<i>'+'ABCD'[k]+'</i><span>'+t+'</span>',al);b._t=t;b.animate([{transform:'translateX(30%)',opacity:0},{transform:'none',opacity:1}],{duration:420,delay:150+k*120,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'backwards'});return b});
@@ -99,7 +99,7 @@ L.game({title:'Đố vui sân khấu',scene:'studio',rounds,tags:['g Ngữ pháp
     for(const r of R){const p=Math.min(1,el/r.t);pods[r.n].style.setProperty('--p',r.out?0:p);if(!r.out&&p>=1&&!pausedAt){rivalBuzz(r)}}
     timer=requestAnimationFrame(tick)};timer=requestAnimationFrame(tick);
    bs.forEach(b=>L.tap(b,()=>{if(over||pausedAt||meOut||b.classList.contains('gone'))return;
-    if(b._t===s){const el=performance.now()-t0-paused;const bonus=tries?0:Math.round(Math.max(0,1-el/T)*50);sc.me+=(tries?50:100+bonus)*mult;L.hit(b);if(bonus>0)L.flash('+'+((100+bonus)*mult));finish('me',b)}
+    if(b._t===s){const el=performance.now()-t0-paused;const bonus=tries?0:Math.round(Math.max(0,1-el/T)*50);sc.me+=(tries?50:100+bonus)*mult;L.hit(b);if(R.some(r=>r.out)){L.bonus(15,'cướp lượt');L.tally('steal')}else if(el<T*.35)L.bonus(8,'bấm nhanh');if(guest)L.bonus(20,'khách mời');if(bonus>0)L.flash('+'+((100+bonus)*mult));finish('me',b)}
     else{tries++;meOut=true;b.classList.add('no','gone');L.miss(b);L.speak(b._t);pods.me.classList.add('out');banner('Sai rồi! Lượt này bạn dừng lại.',1300);const el=performance.now()-t0-paused;R.forEach((r,k)=>{if(!r.out)r.t=Math.min(r.t,el+1400+k*900)});if(R.every(x=>x.out))finish(null)}}))})}
 });
 

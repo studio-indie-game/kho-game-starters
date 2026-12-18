@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Lật thẻ</title><link rel="stylesheet" href="../shared/lion.css?v=21c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=21c"></script><script src="../shared/engine.js?v=21c"></script><script src="../shared/lion.js?v=21c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Lật thẻ</title><link rel="stylesheet" href="../shared/lion.css?v=22a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=22a"></script><script src="../shared/engine.js?v=22a"></script><script src="../shared/lion.js?v=22a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Lật thẻ","scene":"garden"} */
 const W=L.pool({need:7});
 const PAIRS=[3,4,5,6];
@@ -23,12 +23,12 @@ const css=`
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`.cd .b{background:radial-gradient(rgba(255,255,255,.2) 16%,transparent 18%) 0 0/24% 24%,linear-gradient(155deg,#ffa54d,#ff7a1f 55%,#f0601a);border:.45vmin solid #fff;box-shadow:0 .8vmin 0 #d4471a,0 1.6vmin 2vmin rgba(42,47,122,.22)}.cd .b::before{content:"";grid-area:1/1;width:64%;height:64%;border-radius:50%;background:rgba(255,255,255,.22)}.cd .b::after{grid-area:1/1;width:46%;height:46%;border-radius:0;background:linear-gradient(180deg,#ffe27a,#ffc531);box-shadow:none;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}.cd .f{background:linear-gradient(180deg,#fff,#fff6e6);border:.45vmin solid #fff;box-shadow:0 .8vmin 0 #e8d9bf,0 1.6vmin 2vmin rgba(42,47,122,.18)}.cd.done .f{background:linear-gradient(180deg,#eefbe6,#d6f3c6);box-shadow:0 .8vmin 0 #9fd88a,0 0 2.4vmin rgba(92,200,74,.55)}`}));
 let P,flips=0,best=0;
-L.game({title:'Lật thẻ',scene:'garden',rounds:5,gap:700,tags:['v Từ vựng','v Ghi nhớ'],
+L.game({title:'Lật thẻ',scene:'garden',rounds:5,gap:700,tags:['v Từ vựng','v Ghi nhớ'],badge:{t:'Lật cả bàn không sai lần nào 2 lần',k:'perfect',n:2},
  how:'Nhìn nhanh các thẻ lúc đầu, rồi lật hai thẻ một lượt để tìm cặp hình và chữ giống nhau. Mỗi vòng chỉ có vài lượt lật sai miễn phí (chấm xanh). Hết chấm xanh thì mỗi lần lật sai mất 1 tim.',
  stars:()=>{const r=best/flips;return r>=.6?3:r>=.4?2:1},
  endText:()=>'Bạn lật '+flips+' lượt để tìm '+best+' cặp.',
  setup(){P=L.el('play')},
- async round(i){const lv=L.level,boss=L.boss();const n=Math.min(boss?6:PAIRS[lv],W.length);let bud=Math.max(1,n-(boss?3:[0,1,2,3][lv]));const look=(boss?1.4:[3.2,2.6,2,1.6][lv])*1000;const ws=L.pickN(W,n);best+=n;
+ async round(i){const lv=L.level,boss=L.boss();const n=Math.min(boss?6:PAIRS[lv],W.length);let bud=Math.max(1,n-(boss?3:[0,1,2,3][lv]));const blink=!boss&&i>0&&L.chance(.3);if(blink)L.tag('Nhìn chớp: xem thẻ ngắn hơn, xong bàn được thêm điểm');const look=(boss?1.4:[3.2,2.6,2,1.6][lv])*1000*(blink?.55:1);let wrong=0,run=0;const ws=L.pickN(W,n);best+=n;
   const cards=L.shuffle(ws.flatMap(w=>[{w,pic:1},{w,pic:0}]));
   const pw=P.clientWidth,ph=P.clientHeight;let cols=Math.ceil(Math.sqrt(cards.length*pw/ph));cols=Math.min(cards.length,Math.max(2,cols));const rws=Math.ceil(cards.length/cols);
   const s=Math.min((pw-cols*20)/cols,(ph*.9-rws*20)/rws,L.vmin()*24);
@@ -40,9 +40,9 @@ L.game({title:'Lật thẻ',scene:'garden',rounds:5,gap:700,tags:['v Từ vựng
    L.tap(d,async()=>{if(!ready||d.classList.contains('open')||d.classList.contains('done')||open.length>1)return;d.classList.add('open');L.sfx('tap');open.push({d,c});
     if(!c.pic)L.speak(c.w.word);
     if(open.length===2){flips++;const[a,z]=open;
-     if(a.c.w===z.c.w){await L.wait(380);a.d.classList.add('done');z.d.classList.add('done');L.sfx('good');L.speak(a.c.w.word);L.lion('happy',1200);L.hop();open=[];left--;
-       if(left===0){L.lock(true);L.hit(b);if(bud>0)L.addScore(bud*5,[innerWidth/2,innerHeight*.35]);await L.wait(1100);b.remove();L.lock(false);res()}}
-     else{bud--;if(bud<0){L.miss(z.d)}else{L.sfx('bad')}drawB();await L.wait(950);a.d.classList.remove('open');z.d.classList.remove('open');L.lion('think',900);open=[]}}})});
+     if(a.c.w===z.c.w){await L.wait(380);a.d.classList.add('done');z.d.classList.add('done');L.sfx('good');L.speak(a.c.w.word);L.lion('happy',1200);L.hop();open=[];left--;run++;if(run>=3)L.bonus(4*run,'chuỗi cặp');
+       if(left===0){L.lock(true);L.hit(b);if(!wrong){L.bonus(20,'không sai');L.tally('perfect')}if(blink)L.bonus(20,'nhìn chớp');if(bud>0)L.addScore(bud*5,[innerWidth/2,innerHeight*.35]);await L.wait(1100);b.remove();L.lock(false);res()}}
+     else{bud--;wrong++;run=0;if(bud<0){L.miss(z.d)}else{L.sfx('bad')}drawB();await L.wait(950);a.d.classList.remove('open');z.d.classList.remove('open');L.lion('think',900);open=[]}}})});
    (async()=>{await L.wait(cards.length*40+450);[...b.children].forEach(d=>d.classList.add('open'));await L.wait(look);[...b.children].forEach(d=>d.classList.remove('open'));await L.wait(450);ready=true;L.say('Find the pairs!','think',{show:'Tìm các cặp giống nhau'})})()})}
 });
 
