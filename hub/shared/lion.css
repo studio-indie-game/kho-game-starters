@@ -249,3 +249,15 @@ body.boss21 .hud21{background:#ffe08a}
 @media (max-width:400px){.title{letter-spacing:-.025em}}
 @media (max-width:440px){.title{font-size:13px;padding:.5em .65em;letter-spacing:-.03em}}
 @media (max-width:380px){.title{font-size:12px;padding:.5em .55em}}
+/* v23: one star family in the round bar, readable next-medal target */
+.prog b.so svg path{fill:#ffe9ad;stroke:#e5b84a}
+.prog b.lk22{box-shadow:none}
+.prog b.lk22 svg{filter:drop-shadow(0 0 2.5px #ffb300) drop-shadow(0 0 1px #ffb300)}
+.hud21 .nx22{font-size:.8em;color:#4d5290;gap:.25em;padding-left:.7vmin}
+.hud21 .nx22 .md22{width:1.15em;height:1.4em}
+.prog b.ok,.prog b.so,.prog b.now,.prog b.lk22{background:none}
+/* v23: the lion's bubble was a narrow 5-line column on wide screens */
+@media (orientation:landscape){.bub:not(.wide){max-width:max(calc(var(--hostw) * 1.05),min(22vw,290px))}}
+
+/* v23: the sea scene sun showed as a clipped orange square under the top bar */
+.sea .scene .sun{display:none}

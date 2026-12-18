@@ -27,7 +27,7 @@ const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc
 .me img{display:block;width:100%}
 .goal{position:absolute;left:1.4vmin;top:calc(var(--gt,clamp(40px,8vmin,64px) + 2.4vmin));right:1.4vmin;justify-content:center;z-index:8;display:flex;align-items:center;gap:1.4vmin;pointer-events:none}
 .goal .pic{width:min(11vmin,14vw);aspect-ratio:1;flex:none}
-.goal .ln{display:flex;flex-wrap:wrap;gap:.8vmin;background:rgba(255,255,255,.85);border-radius:2vmin;padding:.8vmin 1.2vmin}
+.goal .ln{display:flex;flex-wrap:wrap;gap:1.4vmin;background:rgba(255,255,255,.85);border-radius:2vmin;padding:.8vmin 1.2vmin}
 .goal .ln span{min-width:2.4em;border-bottom:.2em solid #c5bff0;text-align:center;font-weight:900;color:#2a2f7a;font-size:clamp(16px,3.2vmin,28px);padding:0 .15em}
 .goal .ln span.f{border-color:#5cc84a;animation:popin .35s cubic-bezier(.3,1.7,.5,1)}
 .goal .ln span.nx{border-color:#ff7a1f}
@@ -54,7 +54,7 @@ const again=[];let jc;
 L.game({title:'Nhảy mây xếp câu',scene:'sky',rounds:6,gap:300,tags:['g Ngữ pháp','v Trật tự câu'],badge:{t:'Nhảy cả câu không sai, mỗi bước dưới 2,5 giây ở 3 câu',k:'hop',n:3},
  how:'Nghe câu sư tử đọc. Chạm vào đám mây có từ tiếp theo của câu để sư tử nhảy lên. Chọn nhầm thì mây tan, mất 1 tim, và câu đó sẽ quay lại sau. Lên cấp thì mây trôi qua lại và có đồng hồ cho mỗi bước nhảy.',
  setup(){const p=L.el('play');A=L.el('ar','',p);A.style.backgroundColor='#6fd3ee';world=L.el('world','',A);dims();addEventListener('resize',()=>{dims();cam()});
-  const g=L.el('gnd','',world);g.style.top=(base)+'px';msh=L.el('msh','',world);meEl=L.el('me','<img src="../img/lion/idle.webp" alt="">',world);me={x:Wd/2,y:base};stand(Wd/2,base);goal=L.el('goal','',A);jc=L.el('jclk','<i></i>',A);cam()},
+  const g=L.el('gnd','',world);g.style.top=(base)+'px';msh=L.el('msh','',world);meEl=L.el('me','<img src="../img/lion/idle.webp" alt="">',world);me={x:Wd/2,y:base};stand(Wd/2,base);goal=L.el('goal','',A);goal.dataset.tagat='1';jc=L.el('jclk','<i></i>',A);cam()},
  async round(i){const lv=L.level,boss=L.boss();let o=again.length&&i%2===1?again.shift():null;if(!o){o=L.pick(W.filter(w=>w!==window._prev));}window._prev=o;
   let s=L.sentence(o,i);if(boss){for(let k=0;k<4;k++){const c=L.pick(W);const s2=L.sentence(c,i+k);if(s2.split(' ').length>s.split(' ').length){s=s2;o=c}}}
   const toks=s.split(' ');window._toks=toks;let clean=true,fastAll=true;const wind20=!boss&&i>0&&L.chance(.3);if(wind20)L.tag('Mây gió: mây trôi, nhảy đúng hết được thêm điểm');

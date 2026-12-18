@@ -31,14 +31,14 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
 let wr,board,goalEl,C=8,R=8,cell=40,snake=[],dir=[1,0],nd=[1,0],tiles=[],timer=null,step=240,tip,onEat=null;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.clk16{width:min(50vmin,70vw);height:1.4vmin;border-radius:1vmin;background:rgba(42,47,122,.15);overflow:hidden;margin:.6vmin auto;visibility:hidden}.clk16.on{visibility:visible}.clk16 i{display:block;height:100%;background:#ff7a1f;transform-origin:left}'}));
 const DIRS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
-function dims(){const p=wr.parentNode.getBoundingClientRect();const availH=p.height-Math.max(54,L.vmin()*11)-L.vmin()*15,availW=p.width;const land=availW>availH;C=land?12:9;R=land?7:10;cell=Math.floor(Math.min(availW/C,availH/R));board.style.setProperty('--c',cell+'px');board.style.setProperty('--bw',cell*C+'px');board.style.setProperty('--bh',cell*R+'px')}
+function dims(){const p=wr.parentNode.getBoundingClientRect();const availH=p.height-Math.max(54,L.vmin()*11)-L.vmin()*19,availW=p.width;const land=availW>availH;C=land?12:9;R=land?7:10;cell=Math.floor(Math.min(availW/C,availH/R));board.style.setProperty('--c',cell+'px');board.style.setProperty('--bw',cell*C+'px');board.style.setProperty('--bh',cell*R+'px')}
 let paused=true;
 function setDir(d){if(!paused&&d[0]===-dir[0]&&d[1]===-dir[1])return;nd=d;if(paused){dir=d;paused=false}if(tip){tip.remove();tip=null}}
 function pos(el,x,y){el.style.transform=`translate(${x*cell}px,${y*cell}px)`}
 function draw(wrapList){snake.forEach((s,k)=>{s.el.classList.toggle('nt',!!(wrapList&&wrapList[k]));pos(s.el,s.x,s.y)})}
 function free(){const busy=new Set([...snake.map(s=>s.x+','+s.y),...tiles.map(t=>t.x+','+t.y)]);const hd=snake[0];let c;for(let k=0;k<200;k++){const x=Math.floor(Math.random()*C),y=Math.floor(Math.random()*R);if(busy.has(x+','+y))continue;if(Math.abs(x-hd.x)+Math.abs(y-hd.y)<3)continue;if((dir[0]&&y===hd.y&&Math.sign(x-hd.x)===dir[0])||(dir[1]&&x===hd.x&&Math.sign(y-hd.y)===dir[1]))continue;c=[x,y];break}return c||[0,0]}
 function addTile(ch){const[x,y]=free();const el=L.el('lt','<b>'+ch+'</b>',board);pos(el,x,y);const t={x,y,ch,el};tiles.push(t);return t}
-function grow(){const t=snake[snake.length-1];const el=L.el('sg','<i></i>',board);board.insertBefore(el,snake[0].el);snake.push({x:t.x,y:t.y,el});pos(el,t.x,t.y)}
+function grow(){if(snake.length>=8)return;const t=snake[snake.length-1];const el=L.el('sg','<i></i>',board);board.insertBefore(el,snake[0].el);snake.push({x:t.x,y:t.y,el});pos(el,t.x,t.y)}
 let need=null;
 function auto(){if(!window.__auto||!need)return;const hd=snake[0];const t=tiles.find(t=>t.ch===need);if(!t)return;const ds=[];const dx=t.x-hd.x,dy=t.y-hd.y;if(dx)ds.push([Math.sign(dx),0]);if(dy)ds.push([0,Math.sign(dy)]);ds.push([0,1],[0,-1],[1,0],[-1,0]);
  for(const d of ds){if(d[0]===-dir[0]&&d[1]===-dir[1])continue;const nx=(hd.x+d[0]+C)%C,ny=(hd.y+d[1]+R)%R;if(tiles.some(o=>o!==t&&o.x===nx&&o.y===ny))continue;if(snake.some(o=>o.x===nx&&o.y===ny))continue;nd=d;if(paused){dir=d;paused=false}return}}

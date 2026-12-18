@@ -63,7 +63,7 @@ L.game({title:'Đâu rồi nhỉ?',scene:'sun-y',rounds:8,tags:['g Ngữ pháp',
   if(mode==='read')return readRound(i,job,sc,redraw);
   const dbl=!boss&&i>0&&L.chance(.3);if(dbl)L.tag('Đơn hàng đôi: đặt 2 món, đúng cả hai được thêm điểm');const n=boss||dbl?2:1;let bad=false;
   for(let k=0;k<n;k++){const o=job?job.o:L.pick(W.filter(x=>!placed.some(p=>p.o===x)))||L.pick(W);
-   const keys=lv===0?KEYS0.filter(x=>x.endsWith(i%2?'|table':'|box')):KEYS0;const key=job?job.key:L.pick(keys.filter(x=>!placed.some(p=>p.key===x)));job=null;
+   const keys=lv===0?KEYS0.filter(x=>x.endsWith(i%2?'|table':'|box')):KEYS0;const key=job?job.key:L.pick(keys.filter(x=>!placed.some(p=>p.key===x||(p.key+x)==='in|boxon|box'||(p.key+x)==='on|boxin|box')));job=null;
    const ok=await dragOne(o,key,sc,redraw,boss);if(!ok){bad=true;again.push({o,key,mode:'drag',at:i+2})}if(L.hearts()<=0)return}
   if(!bad){L.hit(sc);if(dbl)L.bonus(20,'đơn đôi')}
   await L.wait(1200);R.remove()}

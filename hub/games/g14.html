@@ -5,9 +5,9 @@ const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc
 .track{position:absolute;inset:0;overflow:hidden;border-radius:3vmin;touch-action:none;background:#6fd3ee}
 .track canvas{position:absolute;inset:0;width:100%;height:100%}
 .obj{position:absolute;left:0;top:0;transform-origin:50% 100%;will-change:transform}
-.sign{width:var(--s)}
+.sign{width:0}
 .sign .pic{width:100%;aspect-ratio:1;border-radius:22%;box-shadow:0 .8vmin 0 rgba(42,47,122,.25)}
-.sign i{display:block;width:10%;height:calc(var(--s)*.35);margin:0 auto;background:#2a2f7a;border-radius:0 0 4px 4px}
+.sign i{display:block;width:9%;aspect-ratio:1/4;margin:0 auto;background:#2a2f7a;border-radius:0 0 4px 4px}
 .sign.ok .pic{box-shadow:0 0 0 1.1vmin #5cc84a}.sign.no{opacity:.45}
 .kart{width:var(--k)}
 .kart img{position:absolute;left:21%;width:58%;bottom:44%;z-index:0}
@@ -19,8 +19,11 @@ const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc
 .hint{position:absolute;left:50%;bottom:30%;transform:translateX(-50%);z-index:150;color:#fff;font-weight:900;background:rgba(42,47,122,.55);padding:.4em 1em;border-radius:999px;font-size:clamp(15px,2.8vmin,24px);pointer-events:none;white-space:nowrap}
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
-const KART=(c,d,me)=>`<svg viewBox="0 0 100 62"><rect x="1" y="30" width="19" height="30" rx="7" fill="#2a2f7a"/><rect x="80" y="30" width="19" height="30" rx="7" fill="#2a2f7a"/><rect x="22" y="8" width="5" height="18" fill="${d}"/><rect x="73" y="8" width="5" height="18" fill="${d}"/><rect x="8" y="4" width="84" height="9" rx="4.5" fill="${d}"/><rect x="12" y="22" width="76" height="32" rx="13" fill="${c}"/><rect x="12" y="40" width="76" height="14" rx="7" fill="${d}"/><circle cx="50" cy="35" r="8.5" fill="#fffaf2"/>${me?'<path d="M45.5 35.5l3 3 6-6.5" stroke="#ff7a1f" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>':''}<circle cx="34" cy="56" r="3" fill="#2a2f7a"/><circle cx="66" cy="56" r="3" fill="#2a2f7a"/></svg>`;
-const HELM=c=>`<svg viewBox="0 0 100 62" style="position:absolute;left:0;bottom:62%;z-index:0"><circle cx="50" cy="40" r="22" fill="${c}"/><rect x="34" y="34" width="32" height="10" rx="5" fill="#2a2f7a" opacity=".85"/></svg>`;
+const KART=(c,d,me)=>`<svg viewBox="0 0 100 62"><rect x="1" y="30" width="19" height="30" rx="7" fill="#2a2f7a"/><rect x="80" y="30" width="19" height="30" rx="7" fill="#2a2f7a"/><rect x="22" y="8" width="5" height="18" fill="${d}"/><rect x="73" y="8" width="5" height="18" fill="${d}"/><rect x="8" y="4" width="84" height="9" rx="4.5" fill="${d}"/><rect x="12" y="22" width="76" height="32" rx="13" fill="${c}"/><rect x="12" y="40" width="76" height="14" rx="7" fill="${d}"/><circle cx="50" cy="35" r="8.5" fill="#fffaf2"/>${me?'<path d="M50 29.2l1.8 3.7 4 .5-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.5z" fill="#ffc531" stroke="#e59a00" stroke-width="1" stroke-linejoin="round"/>':''}<circle cx="34" cy="56" r="3" fill="#2a2f7a"/><circle cx="66" cy="56" r="3" fill="#2a2f7a"/></svg>`;
+const EARS={bun:(c,d)=>`<ellipse cx="38" cy="12" rx="6.5" ry="17" fill="${c}" stroke="#2a2f7a" stroke-width="2.4"/><ellipse cx="62" cy="12" rx="6.5" ry="17" fill="${c}" stroke="#2a2f7a" stroke-width="2.4"/><ellipse cx="38" cy="13" rx="2.8" ry="11" fill="${d}"/><ellipse cx="62" cy="13" rx="2.8" ry="11" fill="${d}"/>`,
+ bear:(c,d)=>`<circle cx="31" cy="24" r="8.5" fill="${c}" stroke="#2a2f7a" stroke-width="2.4"/><circle cx="69" cy="24" r="8.5" fill="${c}" stroke="#2a2f7a" stroke-width="2.4"/><circle cx="31" cy="24" r="4" fill="${d}"/><circle cx="69" cy="24" r="4" fill="${d}"/>`,
+ cat:(c,d)=>`<path d="M29 32L31 11l15 12z" fill="${c}" stroke="#2a2f7a" stroke-width="2.4" stroke-linejoin="round"/><path d="M71 32L69 11 54 23z" fill="${c}" stroke="#2a2f7a" stroke-width="2.4" stroke-linejoin="round"/><path d="M33 26l1-8 6 5z" fill="${d}"/><path d="M67 26l-1-8-6 5z" fill="${d}"/>`};
+const HELM=(a,c,d)=>`<svg viewBox="0 -8 100 70" style="position:absolute;left:0;bottom:52%;z-index:0;overflow:visible">${EARS[a](c,d)}<ellipse cx="50" cy="42" rx="22" ry="20" fill="${c}" stroke="#2a2f7a" stroke-width="2.4"/><ellipse cx="50" cy="48" rx="10" ry="7.5" fill="#fffaf2"/><circle cx="41.5" cy="39" r="3" fill="#2a2f7a"/><circle cx="58.5" cy="39" r="3" fill="#2a2f7a"/><circle cx="42.5" cy="38" r="1" fill="#fff"/><circle cx="59.5" cy="38" r="1" fill="#fff"/><ellipse cx="50" cy="45" rx="3" ry="2.2" fill="#2a2f7a"/><path d="M46 49.5q4 3.5 8 0" stroke="#2a2f7a" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="35" cy="47" r="3" fill="${d}" opacity=".5"/><circle cx="65" cy="47" r="3" fill="${d}" opacity=".5"/></svg>`;
 const again=[];let run=0;let A,cv,cx,Wd=0,Hd=0,hy=0,dist=0,v=0,vT=3,lane=0,lx=0,kart,signs=[],rivals=[],rankEl,hint,cb=null,boostT=0,slowT=0,last=0,finish=null;
 const S=z=>1/(1+z*.55);
 const Y=z=>hy+(Hd*1.02-hy)*S(z);
@@ -44,21 +47,21 @@ function place(el,x,z,base){const s=S(z);el.style.transform=`translate(${x-base*
 function tick(t){const dt=Math.min(.05,(t-(last||t))/1000);last=t;
  boostT-=dt;slowT-=dt;const tv=boostT>0?vT*2.1:slowT>0?vT*.6:vT;v+=(tv-v)*Math.min(1,dt*4);dist+=v*dt;
  lx+=(lane-lx)*Math.min(1,dt*9);
- for(const s of signs){s.z-=v*dt;const sz=S(s.z)*Math.min(Wd*.2,Hd*.26);s.el.style.width=sz+'px';s.el.style.transform=`translate(${LX(s.l,s.z)-sz/2}px,${Y(s.z)-sz*1.35}px)`;s.el.style.zIndex=Math.round(100-s.z*5);
+ for(const s of signs){s.z-=v*dt;const zc=Math.max(s.z,-.35),base=Math.min(Wd*.27,Hd*.26),lo=Math.min(Wd*.26,Hd*.17);const sz=Math.min(base*1.05,Math.max(lo,base*S(zc)*1.15)),sp=Math.max(RW(zc)*.667,sz*1.1);const x=Math.max(sz/2+6,Math.min(Wd-sz/2-6,Wd/2+s.l*sp));s.el.style.width=sz+'px';s.el.style.transform=`translate(${x-sz/2}px,${Y(zc)-sz*1.35}px)`;s.el.style.zIndex=Math.round(100-s.z*5);s.el.style.opacity=s.z<.15?Math.max(0,(s.z+.35)/.5):s.z>11.5?Math.max(0,12.5-s.z):'';
   if(!s.done&&s.z<=.55){s.done=true;s.cb&&s.cb()}}
- signs=signs.filter(s=>{if(s.z<-1.4){s.el.remove();return false}return true});
- const vr=vT*(1.02+.03*L.level);for(const r of rivals){r.z+=(vr-v)*dt*.9;const vis=r.z>-1.3&&r.z<14;r.el.style.display=vis?'':'none';if(vis){const k=Math.min(Wd*.2,Hd*.3)*S(r.z)/S(.12);r.el.style.width=k+'px';r.el.style.transform=`translate(${LX(r.l,r.z)-k/2}px,${Y(r.z)-k*.62}px)`;r.el.style.zIndex=Math.round(100-r.z*5)}}
+ signs=signs.filter(s=>{if(s.z<-.35){s.el.remove();return false}return true});
+ const vr=vT*(1.02+.03*L.level);for(const r of rivals){r.z+=(vr-v)*dt*.9;if(r.x==null)r.x=r.l;if(Math.abs(r.z-.12)<.9&&r.l===lane){const fr=[-1,0,1].filter(l=>l!==lane&&!rivals.some(o=>o!==r&&o.l===l&&Math.abs(o.z-r.z)<.9));if(fr.length)r.l=fr.sort((a,b)=>Math.abs(a-r.l)-Math.abs(b-r.l))[0]}r.x+=(r.l-r.x)*Math.min(1,dt*5);const vis=r.z>-.3&&r.z<14;r.el.style.display=vis?'':'none';if(vis){const k=Math.min(Wd*.2,Hd*.3)*Math.min(1.35,S(r.z)/S(.12));r.el.style.width=k+'px';r.el.style.transform=`translate(${LX(r.x,r.z)-k/2}px,${Y(r.z)-k*.62}px)`;r.el.style.zIndex=Math.round(100-r.z*5)}}
  if(finish)finish.z-=v*dt;
  const k=Math.min(Wd*.2,Hd*.3),kxp=LX(lx,.12)-k/2,bob=Math.sin(t/170)*(v>.5?1:0);kart.style.transform=`translate(${kxp}px,${Hd-k*.62-L.vmin()*1.6+bob}px) rotate(${(lane-lx)*-10}deg)`;kart.classList.toggle('boost',boostT>0);
  const rk=1+rivals.filter(r=>r.z>.12).length;if(rankEl._r!==rk){rankEl._r=rk;rankEl.innerHTML='Hạng <b>'+rk+'</b>/4'}
  draw();requestAnimationFrame(tick)}
 function steer(d){const n=Math.max(-1,Math.min(1,lane+d));if(n!==lane){lane=n;L.sfx('tap')}if(hint){hint.remove();hint=null}}
-function spawn(t){const sim=(L.level>=1||L.boss())?W.filter(x=>x!==t&&x.cat&&x.cat===t.cat):[];const others=sim.length>=2?L.pickN(sim,2):sim.length?[sim[0],...L.pickN(W,1,[t,sim[0]])]:L.pickN(W,2,[t]);const ws=L.shuffle([t,...others]);const out=[];ws.forEach((w,i)=>{const el=L.el('obj sign','<div class="pic">'+L.art(w)+'</div><i></i>',A);el._ok=w===t;el._l=i-1;el.style.setProperty('--s','100%');const s={el,l:i-1,z:12.5,w};signs.push(s);out.push(s)});return out}
+function spawn(t){const sim=(L.level>=1||L.boss())?W.filter(x=>x!==t&&x.cat&&x.cat===t.cat):[];const others=sim.length>=2?L.pickN(sim,2):sim.length?[sim[0],...L.pickN(W,1,[t,sim[0]])]:L.pickN(W,2,[t]);const ws=L.shuffle([t,...others]);const out=[];ws.forEach((w,i)=>{const el=L.el('obj sign','<div class="pic">'+L.art(w)+'</div><i></i>',A);el._ok=w===t;el._l=i-1;el.style.width='0px';el.style.opacity='0';const s={el,l:i-1,z:12.5,w};signs.push(s);out.push(s)});return out}
 L.game({title:'Đua xe sư tử',scene:'sky',rounds:8,gap:200,tags:['v Từ vựng','v Nghe'],badge:{t:'Về đích hạng nhất',k:'win',n:1},
  how:'Lái xe vào làn có biển đúng để tăng tốc vượt các xe khác. Vuốt hoặc chạm sang trái, sang phải, hay chạm thẳng vào biển hình. Sai làn thì xe trượt, mất 1 tim và bị bỏ lại. Đúng liên tiếp thì nitro mạnh dần. Lên cấp xe chạy nhanh hơn và biển dễ nhầm hơn.',
  setup(){const p=L.el('play');A=L.el('track','',p);cv=document.createElement('canvas');A.appendChild(cv);cx=cv.getContext('2d');dims();addEventListener('resize',dims);
   kart=L.el('obj kart','<img src="../img/lion/happy.webp" alt="">'+KART('#ff7a1f','#d4471a',1),A);kart.style.zIndex=120;
-  [['#21bcc0','#14898d','#ffc531'],['#9b7bff','#6a49de','#fffaf2'],['#f0442c','#b8301d','#21bcc0']].forEach((c,i)=>{const el=L.el('obj kart',HELM(c[2])+KART(c[0],c[1]),A);rivals.push({el,l:[-1,1,0][i],z:2.2+i*2.1})});
+  [['#21bcc0','#14898d','bear','#c98b55','#8a5a33'],['#9b7bff','#6a49de','bun','#fffaf2','#ff9fb0'],['#f0442c','#b8301d','cat','#ffc531','#ff8a5c']].forEach((c,i)=>{const el=L.el('obj kart',HELM(c[2],c[3],c[4])+KART(c[0],c[1]),A);rivals.push({el,l:[-1,1,0][i],z:2.2+i*2.1})});
   rankEl=L.el('rank','',A);hint=L.el('hint','Vuốt hoặc chạm để đổi làn',A);
   let sx=null,sd=0;
   A.addEventListener('pointerdown',e=>{e.preventDefault();sx=e.clientX;sd=0;const sg=e.target.closest('.sign');if(sg){lane=sg._l;L.sfx('tap');if(hint){hint.remove();hint=null}sx=null;return}

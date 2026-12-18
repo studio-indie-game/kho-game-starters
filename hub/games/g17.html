@@ -54,7 +54,7 @@ L.game({title:'Phá gạch',scene:'night',rounds:8,tags:['v Từ vựng','v Nghe
   const mv=e=>{const r=A.getBoundingClientRect();padX=Math.min(Math.max(e.clientX-r.left,pad._w/2),Wd-pad._w/2)};
   A.addEventListener('pointerdown',e=>{e.preventDefault();mv(e);launch()});A.addEventListener('pointermove',mv);
   addEventListener('keydown',e=>{if(e.key==='ArrowLeft')padX=Math.max(pad._w/2,padX-Wd*.06);if(e.key==='ArrowRight')padX=Math.min(Wd-pad._w/2,padX+Wd*.06);if(e.code==='Space')launch()});
-  pipEl=L.el('pips','',A);dims();tip=L.el('tip','Chạm để bắn bóng, kéo để di chuyển',A);requestAnimationFrame(loop)},
+  pipEl=L.el('pips','',A);pipEl.dataset.tagat='1';dims();tip=L.el('tip','Chạm để bắn bóng, kéo để di chuyển',A);requestAnimationFrame(loop)},
  async round(i){spd=i;wrong=0;failed=false;const boss=L.boss&&L.boss();lvS=boss?3:Math.min(3,L.level||0);window.__a=()=>{window.__auto=1;return null};/* test hook */
   budMax=bud=boss?2:[4,3,3,2][lvS];drawPips();fire17=!boss&&i>0&&L.chance(.3);ballEl.classList.toggle('gold22',fire17);if(fire17)L.tag('Bóng lửa: bóng nhanh hơn, phá đúng được thêm điểm');
   if(lvS>=2&&i>0)reshuffle();
