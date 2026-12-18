@@ -479,13 +479,13 @@ body:has(#chat>*) .wishp,body:has(#chat>*) .arrow{visibility:hidden}
 #dock{left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));gap:clamp(6px,1.6vw,18px);align-items:flex-start;transition:transform .35s cubic-bezier(.3,1.3,.5,1),opacity .25s}
 body:has(#chat>*) #dock,body:has(.sheet.on) #dock{transform:translate(-50%,150%);opacity:0;pointer-events:none}
 .dk{appearance:none;border:0;background:none;padding:0;font:inherit;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;width:clamp(56px,8.4vw,84px);-webkit-tap-highlight-color:transparent}
-.dk .ring{--s:clamp(52px,7vw,70px);width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--rc,#ffb02e) calc(var(--v,100)*1%),#e6e1ee 0);box-shadow:0 4px 0 rgba(42,47,122,.16);transition:transform .2s}
+.dk .ring{--s:clamp(52px,7vw,70px);width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--rc,#ffb02e) calc(var(--v,100)*1%),#d6d0e6 0);box-shadow:0 0 0 3px #fff,0 3px 8px rgba(42,47,122,.22);transition:transform .2s}
 .dk .in{width:calc(100% - 9px);height:calc(100% - 9px);border-radius:50%;background:#fffaf2;display:grid;place-items:center}
 .dk .in svg{width:58%;height:58%}
 .dk-shop .ring,.dk-garden .ring{background:#ffb02e}
 .dk .nm{font-size:clamp(10.5px,1.25vw,13px);font-weight:900;color:#2a2f7a;background:#fffaf2;border-radius:9px;padding:1px 7px;white-space:nowrap;box-shadow:0 2px 0 rgba(42,47,122,.12)}
 .dk.cur .in{background:#ffe08a}
-.dk.cur .ring{transform:translateY(-4px) scale(1.08);box-shadow:0 6px 0 rgba(42,47,122,.18),0 0 0 4px #fff}
+.dk.cur .ring{transform:translateY(-4px) scale(1.08);box-shadow:0 0 0 3px #fff,0 0 0 6px rgba(255,122,31,.45),0 4px 10px rgba(42,47,122,.25)}
 .dk.cur .nm{background:#ff7a1f;color:#fff}
 .dk:active .ring{transform:scale(.92)}
 .dk .bd{display:none;position:absolute;top:-4px;right:calc(50% - var(--s,60px)/2 - 6px);right:2px;min-width:22px;height:22px;border-radius:11px;background:#ef4b3c;color:#fff;font-size:13px;font-weight:900;line-height:22px;text-align:center;box-shadow:0 2px 0 rgba(120,20,10,.3);animation:dkb 1.2s ease-in-out infinite}
