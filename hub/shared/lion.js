@@ -250,7 +250,7 @@ function endCard(){const r=rpLoad(),bs=myBadges(),m=L.medalAt(score),old=r.med,n
  return `<div class="rp22 end"><div class="rm">${medSvg(m,1)}<span>${m?'Ván này: '+MED22[m-1][0]:'Ván này chưa có huy hiệu'}${r.med>old?'<em>Huy hiệu mới!</em>':''}<small>${m<4?'Còn '+(L.medalNeed(m+1)-score)+' điểm nữa tới '+MED22[m][0]:'Đỉnh nhất rồi!'}</small></span></div><ul class="rbd">${bs.map(b=>`<li class="${r.bd[b.id]?'ok':''}${newB.includes(b.id)?' new':''}"><i></i>${b.t}${!r.bd[b.id]&&b.prog?b.prog():''}${newB.includes(b.id)?' <em>Mới!</em>':''}</li>`).join('')}</ul><div class="rnx">Thử thách ${got}/3 · Biến tấu: ${MOD.n}${RUN.boon?' · Bùa: '+BOONS22.find(x=>x.id===RUN.boon).n:''}</div></div>`}
 
 /* frame */
-L.game=function(g){G=g;rounds=g.rounds||8;/* v23 lesson play (unit handed in by the house, U.lf): one round per word of the lesson, never fewer than the game's own count, at most 12 */if(E.U&&E.U.lf)rounds=Math.max(rounds,Math.min(12,E.U.words.length));done=[];
+L.game=function(g){G=g;rounds=g.rounds||8;/* v23 lesson play (unit handed in by the house, U.lf): one round per word of the lesson, never fewer than the game's own count, at most 12 */if(E.U&&E.U.lf)rounds=Math.max(rounds,Math.min(g.maxRounds||12,E.U.words.length));done=[];
  document.body.classList.add(g.scene||'sky');
  const sc=mk('div','scene',SC19(g.scene||'sky'));document.body.appendChild(sc);
   sc.querySelectorAll('.wv').forEach((el,i)=>L.calm(el,s=>{el.style.transform=`translateX(${(2+2*L.wave(s,11,i*1.9)).toFixed(3)}vmin)`}));
