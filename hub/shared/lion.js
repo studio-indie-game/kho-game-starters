@@ -109,9 +109,11 @@ L.quiz=(opt={})=>{const base=L.pool(opt.pool);const allow=(opt.skills||['listen'
  const nextT=()=>{if(!bag.length){bag=L.shuffle(base.slice());if(bag.length>1&&bag[bag.length-1]===prev)bag.unshift(bag.pop())}return bag.pop()};
  Q.kindAt=i=>rot[i%rot.length];
  Q.W=persist&&want==='pic'?base.map(b=>L.txt(b.word,b)):base;
- Q.round=(i,o2={})=>{const sk=Q.kindAt(i),n=o2.n||3;let b=o2.t?(o2.t.base||o2.t):null;if(!b)b=nextT();prev=b;
+ Q.round=(i,o2={})=>{let sk=Q.kindAt(i);const n=o2.n||3;let b=o2.t?(o2.t.base||o2.t):null;if(!b)b=nextT();prev=b;
+  /* v23d a word with no drawing is only ever asked by ear: showing its text and asking for the same text (read, pic, spell, gram) answers itself. read also needs drawn options. */
+  const dr=base.filter(x=>x.drawn);if(sk!=='listen'&&!b.drawn||sk==='read'&&dr.length<Math.max(2,n))sk='listen';
   const q={skill:sk,base:b,word:b.word};let pool,t;
-  if(sk==='listen'||sk==='read'){pool=base;t=b}
+  if(sk==='listen'||sk==='read'){pool=sk==='read'?dr:base;t=b}
   else if(sk==='pic'){pool=base.map(x=>L.txt(x.word,x));t=L.txt(b.word,b)}
   else if(sk==='spell'){t=L.txt(b.word,b,true);pool=[t,...L.misspell(b.word,Math.max(2,n-1)).map(m=>L.txt(m,null,true))]}
   else{const g=L.gapOf(b,i,base);q.gap=g;t=L.txt(g.ok,b,true);pool=[t,...g.bad.map(m=>L.txt(m,null,true))]}
