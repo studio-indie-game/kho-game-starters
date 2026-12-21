@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đoán chữ</title><link rel="stylesheet" href="../shared/lion.css?v=27c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27c"></script><script src="../shared/engine.js?v=27c"></script><script src="../shared/lion.js?v=27c"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đoán chữ</title><link rel="stylesheet" href="../shared/lion.css?v=27e"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27e"></script><script src="../shared/engine.js?v=27e"></script><script src="../shared/lion.js?v=27e"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đoán chữ","scene":"studio"} */
 let W=L.pool({single:true,max:6,need:4}).filter(o=>o.word.length>=3);if(W.length<3)W=E.words({single:true}).filter(o=>o.word.length>=3&&o.word.length<=7);
 const order=L.shuffle(W);
@@ -41,9 +41,9 @@ L.game({title:'Đoán chữ',scene:'studio',rounds:6,tags:['v Từ vựng','v Đ
    const del=L.el('k del','⌫',kb);L.tap(del,()=>{cur.pop();show();L.sfx('tap')});
    const ent=L.el('k ent','OK',kb);window.__a=()=>cur.length<n?keys[w[cur.length]]:ent;/* test hook */L.tap(ent,async()=>{if(cur.length<n){row.classList.remove('shake');void row.offsetWidth;row.classList.add('shake');return}
     L.lock(true);n_try++;const g=cur.join(''),sc=score(g,w);
-    for(let k=0;k<n;k++){cells[k].classList.add('flip');await L.wait(160);cells[k].classList.add(sc[k]);L.sfx('tap');const kk=keys[g[k]];if(kk&&!kk.classList.contains('g'))kk.className='k '+(sc[k]==='g'?'g':(kk.classList.contains('y')?'y':sc[k]))}
+    for(let k=0;k<n;k++){cells[k].classList.add('flip');await L.wait(160);cells[k].classList.add(sc[k]);L.sfx(sc[k]==='g'?'pick':'tap');if(sc[k]==='g'){const[cx,cy]=L.center(cells[k]);L.ring(cx,cy,'#7be07b')}const kk=keys[g[k]];if(kk&&!kk.classList.contains('g'))kk.className='k '+(sc[k]==='g'?'g':(kk.classList.contains('y')?'y':sc[k]))}
     await L.wait(250);
-    if(g===w){tries.push(n_try);if(n_try>2)L.slip();L.hit(row);if(n_try===1){L.bonus(15,'trúng ngay');L.tally('one')}if(full&&n_try<=2)L.bonus(20,'phím đầy');L.speak(o.word);await L.wait(1300);wr.remove();L.lock(false);res()}
+    if(g===w){cells.forEach((c,k)=>setTimeout(()=>{c.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-3.2vmin) scale(1.16,.92)',offset:.4},{transform:'translateY(.5vmin) scale(1.04,.96)',offset:.75},{transform:'none'}],{duration:560,easing:'ease-out'});L.sfx('pick')},k*95));tries.push(n_try);if(n_try>2)L.slip();L.hit(row);if(n_try===1){L.bonus(15,'trúng ngay');L.tally('one')}if(full&&n_try<=2)L.bonus(20,'phím đầy');L.speak(o.word);await L.wait(1300);wr.remove();L.lock(false);res()}
     else if(n_try>=MAX){tries.push(MAX+1);L.miss(row);if(!again.includes(o))again.push(o);L.say(o.word,'think',{show:'Từ đúng là: '+o.word,voice:o.word+'. '+[...w].join(', ')});await L.wait(2200);wr.remove();L.lock(false);res()}
     else{upd(MAX-n_try);L.lion('think',1400);if(n_try===3&&lv<2){L.say(o.word,'wave',{show:'Gợi ý: '+w[0].toUpperCase()+'…',voice:o.word+'. '+[...w].join(' ')})}newRow();L.lock(false)}})})}
 });
