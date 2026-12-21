@@ -104,8 +104,18 @@ const hsh=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;retu
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const slug=w=>String(w).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'w';
 /* a picture card for words that have no drawing yet: lit paper tile with the word */
-function cardArt(w){const [a,b]=PALC[hsh(w)%PALC.length];const t=String(w);const n=t.length;const fs=n<=3?36:n<=4?33:n<=5?29:n<=6?26:n<=8?22:18;const fit=n*fs*.56>76?` textLength="76" lengthAdjust="spacingAndGlyphs"`:'';
- return `<rect x="8" y="12" width="84" height="76" rx="18" fill="${a}" ${st(4)}/><path d="M14 30q0-12 14-12h44" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/><circle cx="78" cy="76" r="5" fill="${b}" opacity=".5"/><circle cx="22" cy="78" r="3.5" fill="${b}" opacity=".45"/><text x="50" y="${58+fs*.12}" text-anchor="middle" font-family="'Patrick Hand','Baloo 2',cursive" font-weight="400" font-size="${fs}" fill="${OL}"${fit}>${esc(t)}</text>`}
+/* Text card for a word with no drawing. A long phrase is wrapped onto up to 3 lines at word breaks (the split with the biggest letters that
+   still fits the card), and a long single word shrinks a little instead of being squashed flat: either way the label stays readable. */
+function cardLines(t){const ws=t.split(/\s+/).filter(Boolean);if(t.length<=8||ws.length<2)return [t];
+ let best=[t],bs=0;const fsOf=ls=>{const m=Math.max(...ls.map(x=>x.length));return Math.max(13,Math.min(36,76/(m*.52),[36,25,19][ls.length-1]))};
+ const cuts=(i,k)=>k===1?[[ws.slice(i).join(' ')]]:ws.slice(i+1,ws.length-k+2).flatMap((_,j)=>cuts(i+1+j,k-1).map(r=>[ws.slice(i,i+1+j).join(' '),...r]));
+ for(let k=1;k<=Math.min(3,ws.length);k++)for(const ls of cuts(0,k)){const f=fsOf(ls);if(f>bs+.01){bs=f;best=ls}}return best}
+function cardArt(w){const [a,b]=PALC[hsh(w)%PALC.length];const t=String(w);const ls=cardLines(t);const n=t.length;
+ let fs,txt,fit='';
+ if(ls.length>1){const m=Math.max(...ls.map(x=>x.length));fs=Math.max(13,Math.min(36,76/(m*.52),[36,25,19][ls.length-1]));const lh=fs*1.08;
+  txt=ls.map((x,i)=>`<tspan x="50" y="${50-(ls.length-1)*lh/2+i*lh+fs*.34}">${esc(x)}</tspan>`).join('')}
+ else{fs=n<=3?36:n<=4?33:n<=5?29:n<=6?26:n<=8?22:Math.max(13,Math.min(18,76/(n*.52)));fit=n*fs*.56>76?` textLength="76" lengthAdjust="spacingAndGlyphs"`:'';txt=esc(t)}
+ return `<rect x="8" y="12" width="84" height="76" rx="18" fill="${a}" ${st(4)}/><path d="M14 30q0-12 14-12h44" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/><circle cx="78" cy="76" r="5" fill="${b}" opacity=".5"/><circle cx="22" cy="78" r="3.5" fill="${b}" opacity=".45"/><text x="50" y="${58+fs*.12}" text-anchor="middle" font-family="'Patrick Hand','Baloo 2',cursive" font-weight="400" font-size="${fs}" fill="${OL}"${fit}>${txt}</text>`}
 const LBL={};
 function regWord(o){if(o.art){const k='x_'+slug(o.word);ART[k]=o.art;LBL[k]=o.word;o.k=k;o.drawn=true;return o}
  let k=W2K[String(o.word).toLowerCase()]||(ART[slug(o.word)]&&!o.image?slug(o.word):null);

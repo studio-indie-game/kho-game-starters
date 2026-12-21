@@ -12,6 +12,7 @@ const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc
 .dt.e{transform:scale(0);transition:transform .15s}
 .it{position:absolute;z-index:5;width:calc(var(--c)*1.04);height:calc(var(--c)*1.04);margin:calc(var(--c)*-.52) 0 0 calc(var(--c)*-.52);border-radius:28%;box-shadow:0 .5vmin 0 rgba(0,0,0,.25);animation:popin .45s cubic-bezier(.3,1.7,.5,1) backwards,bob 2.8s ease-in-out infinite;}
 @keyframes bob{50%{translate:0 -4%}}
+.it.lg{width:calc(var(--c)*1.75);height:calc(var(--c)*1.75);margin:calc(var(--c)*-.875) 0 0 calc(var(--c)*-.875)}
 .it .lb{position:absolute;left:50%;top:-38%;transform:translateX(-50%);background:#2a2f7a;color:#fff;font-weight:900;border-radius:999px;padding:.1em .6em;font-size:calc(var(--c)*.3);white-space:nowrap;opacity:0;transition:opacity .2s}
 .it.say .lb{opacity:1}
 .it.got{animation:boom .4s forwards}@keyframes boom{to{transform:scale(1.6);opacity:0}}
@@ -71,7 +72,7 @@ L.game({title:'Mê cung ăn chấm',scene:'studio',rounds:6,tags:['v Từ vựng
   if(lv>=2&&ghosts.length<3){const [r,cc]=T([5,6]);const el=L.el('gh',GH('#f0442c'),mz);ghosts.push({el,x:cc,y:r,hx:cc,hy:r,d:[0,0]})}
   const nI=boss?5:[3,4,4,5][lv];const tq=again.length&&i%2===1?again.shift():null;
   const sp=L.shuffle(SPOTS.filter(([r,c])=>Math.abs(r-mr)+Math.abs(c-mc)>=4)).slice(0,nI);const q=Q.round(i,tq?{n:nI,t:tq}:{n:nI});W=q.pool;const ws=[q.t,...q.opts.filter(x=>x!==q.t)];const tw=ws[0];
-  items=ws.filter(Boolean).slice(0,sp.length).map((w,k)=>{const [r,c]=sp[k];const el=L.el('it pic',L.art(w),mz);el.style.left=(c+.5)*100/CL+'%';el.style.top=(r+.5)*100/RW+'%';el.style.animationDelay=k*90+'ms,0s';return{r,c,w,el}});
+  items=ws.filter(Boolean).slice(0,sp.length).map((w,k)=>{const [r,c]=sp[k];const el=L.el('it pic'+(!w.drawn&&String(w.word).length>8?' lg':''),L.art(w),mz);el.style.left=(c+.5)*100/CL+'%';el.style.top=(r+.5)*100/RW+'%';el.style.animationDelay=k*90+'ms,0s';return{r,c,w,el}});
   target=items[0];q.call('Find','wave');if(lv>=2){tTot=boss?16:[0,0,22,18][lv];tEnd=performance.now()+tTot*1000;clk=L.el('clk18','<span>Thời gian</span><b><i></i></b>',mz.parentNode)}
   await new Promise(res=>{cb=it=>{if(it===target){cb=null;it.used=true;it.el.classList.remove('goal');it.el.classList.add('got');if(failed){again.push(q.t);L.sfx('pop')}else{L.hit(it.el);if(performance.now()-t018<8000){L.bonus(10,'tìm nhanh');L.tally('quick')}if(rush18)L.bonus(20,'ma chạy nhanh')}if(clk){clk.remove();clk=null}q.speak();target=null;setTimeout(res,900)}
    else if(!it.used){it.used=true;it.el.classList.add('say','miss');if(!it.w.txt)L.speak(it.w.word);if(!failed)fail();else L.sfx('pop')}}})}
