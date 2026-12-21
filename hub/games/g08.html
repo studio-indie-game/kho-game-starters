@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bắn bong bóng</title><link rel="stylesheet" href="../shared/lion.css?v=23j"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=23j"></script><script src="../shared/engine.js?v=23j"></script><script src="../shared/lion.js?v=23j"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bắn bong bóng</title><link rel="stylesheet" href="../shared/lion.css?v=24a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=24a"></script><script src="../shared/engine.js?v=24a"></script><script src="../shared/lion.js?v=24a"></script><script>(function(){const E=window.E;
 /*@ {"title":"Bắn bong bóng","scene":"sky"} */
 const Q=L.quiz({skills:['listen','read','pic'],persist:true});const W=Q.W;
 const css=`
@@ -42,7 +42,7 @@ const again=[];let clk,sway=0,swOn=false;
 function near(b,o){return Math.hypot(b.x0-o.x0,b.y-o.y)<R*2.35}
 let swT8=0;function swayLoop(t){if(!swOn||!t)swT8=0;if(!swOn)return;sway+=.016*(t&&swT8?Math.min(2.5,(t-swT8)/16.667):1);if(t)swT8=t;const dx=Math.sin(sway)*R*1.1;bubs.forEach(b=>{b.x=b.x0+dx;b.d.style.left=b.x+'px'});requestAnimationFrame(swayLoop)}
 L.game({title:'Bắn bong bóng',scene:'sky',rounds:8,tags:['v Từ vựng','v Nghe'],badge:{t:'Bắn bật tường trúng bóng đúng 2 lần',k:'bank',n:2},
- how:'Kéo ngón tay để ngắm, thả ra để bắn trúng bong bóng đúng. Mỗi lượt chỉ có 1 phát: bắn trượt hay trúng bóng sai là mất 1 tim. Trúng bóng đúng thì các bóng cùng màu dính liền cũng vỡ theo, được thêm điểm. Lên cấp có đồng hồ ngắm và bảng bóng lắc lư.',
+ how:'Chạm vào bong bóng đúng để bắn trúng nó (bạn lớn có thể kéo ngón tay để ngắm và bắn bật tường). Mỗi lượt chỉ có 1 phát: bắn trượt hay trúng bóng sai là mất 1 tim. Trúng bóng đúng thì các bóng cùng màu dính liền cũng vỡ theo, được thêm điểm. Lên cấp có đồng hồ ngắm và bảng bóng lắc lư.',
  setup(){const p=L.el('play');A=L.el('arena','',p);aim=document.createElementNS('http://www.w3.org/2000/svg','svg');aim.setAttribute('class','aim');A.appendChild(aim);
   can=L.el('can','<div class="bar"></div><div class="base"></div><div class="ball"></div>',A);clk=L.el('clk8','<i></i>',A);addEventListener('resize',layout)},
  async round(i){if(bubs.length<8)fill();const lv=L.level,boss=L.boss();
@@ -57,17 +57,19 @@ L.game({title:'Bắn bong bóng',scene:'sky',rounds:8,tags:['v Từ vựng','v N
   window._t=t.word;const q=Q.round(i,{t});const gold=!boss&&i>0&&L.chance(.25);bubs.forEach(b=>b.d.classList.remove('gold22'));if(gold){L.tag('Lượt vàng: bắn trúng bóng đúng được thêm điểm');can.classList.add('gold22')}else can.classList.remove('gold22')
   q.call('Pop','wave');
   window.__a=()=>tb.d;/* test hook */
-  const hint=first?L.el('hint','Kéo để ngắm, thả để bắn. Chỉ 1 phát!',A):null;first=false;
+  const hint=first?L.el('hint','Chạm vào bong bóng để bắn. Chỉ 1 phát!',A):null;first=false;
   return new Promise(res=>{let ang=0,down=false,ended=false,tmo=0,bounced=false;
    const pos=e=>{const r=A.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-   A.onpointerdown=e=>{if(shooting||ended)return;down=true;try{A.setPointerCapture(e.pointerId)}catch(_){}ang=angle(...pos(e));guide(ang)};
-   A.onpointermove=e=>{if(!down||shooting)return;ang=angle(...pos(e));guide(ang)};
-   A.onpointerup=e=>{if(!down||shooting||ended)return;down=false;aim.innerHTML='';if(hint)hint.remove();fire(ang)};
+   let p0=null,moved=false;/* v24: a tap on a bubble shoots at that bubble; a drag aims by hand (bank shots) */
+   A.onpointerdown=e=>{if(shooting||ended)return;down=true;moved=false;p0=pos(e);try{A.setPointerCapture(e.pointerId)}catch(_){}ang=angle(...p0)};
+   A.onpointermove=e=>{if(!down||shooting)return;const q=pos(e);if(!moved&&Math.hypot(q[0]-p0[0],q[1]-p0[1])>L.vmin()*2.2)moved=true;if(moved){ang=angle(...q);guide(ang)}};
+   A.onpointerup=e=>{if(!down||shooting||ended)return;down=false;aim.innerHTML='';if(moved){if(hint)hint.remove();fire(ang);return}
+    const q=pos(e);let hb=null,bd=R*1.35;for(const b of bubs){const d=Math.hypot(b.x-q[0],b.y-q[1]);if(d<bd){bd=d;hb=b}}if(!hb)return;if(hint)hint.remove();fire(angle(hb.x,hb.y),hb)};
    if(lv>=2||boss){const T=(lv>=3||boss?5:6.5)*1000;clk.classList.add('on');const an=clk.firstChild.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:T,easing:'linear',fill:'forwards'});
      tmo=setTimeout(()=>{if(shooting||ended)return;down=false;aim.innerHTML='';L.flash('Hết giờ ngắm!');fire(ang)},T);clk._an=an}
-   const fire=a=>{if(ended)return;ended=true;clearTimeout(tmo);clk.classList.remove('on');if(clk._an)clk._an.cancel();shooting=true;L.sfx('whoosh');const cx=Wd/2,cy=Hd-L.vmin()*8;const s=L.el('shot','',A);let x=cx,y=cy,vx=Math.sin(a),vy=-Math.cos(a),sp=L.vmin()*2.2,br=L.vmin()*2.5;bounced=false;
+   const fire=(a,only)=>{if(ended)return;ended=true;clearTimeout(tmo);clk.classList.remove('on');if(clk._an)clk._an.cancel();shooting=true;L.sfx('whoosh');const cx=Wd/2,cy=Hd-L.vmin()*8;const s=L.el('shot','',A);let x=cx,y=cy,vx=Math.sin(a),vy=-Math.cos(a),sp=L.vmin()*2.2,br=L.vmin()*2.5;bounced=false;
     let tl=0;const step=t=>{const f=t&&tl?Math.min(2.5,(t-tl)/16.667):1;if(t)tl=t;const st=sp*f/3;for(let k=0;k<3;k++){x+=vx*st;y+=vy*st;if(x<br){x=br;vx=-vx;bounced=true}if(x>Wd-br){x=Wd-br;vx=-vx;bounced=true}
-      const hitB=bubs.find(b=>Math.hypot(b.x-x,b.y-y)<R+br*.8);
+      const hitB=only?(Math.hypot(only.x-x,only.y-y)<R+br*.8?only:null):bubs.find(b=>Math.hypot(b.x-x,b.y-y)<R+br*.8);
       if(hitB||y<br){s.remove();return done(hitB)}}
      s.style.left=x+'px';s.style.top=y+'px';requestAnimationFrame(step)};step()};
    const end=ms=>{A.onpointerdown=A.onpointermove=A.onpointerup=null;setTimeout(()=>{shooting=false;res()},ms)};
