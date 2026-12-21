@@ -155,7 +155,7 @@ function normUnit(raw){const u=Object.assign({},raw||{});let ws=u.words||[];if(t
  u.patterns=(u.patterns||[]).map(String);let ph=u.phonics||{};if(typeof ph==='string')ph={letters:(ph.match(/\b([A-Z])[a-z]\b/g)||[]).map(x=>x[1].toLowerCase())};if(Array.isArray(ph))ph={pairs:ph};u.phonics={letters:ph.letters||[],pairs:(ph.pairs||[]).filter(p=>Array.isArray(p)&&p.length===2)};
  u.custom=!u.builtin||u.id!=='starters';u.name=[u.book,u.unit&&('Unit '+u.unit),u.title].filter(Boolean).join(' · ');return u}
 function readUnit(){let raw=null;
- try{if(window.name&&window.name.slice(0,6)==='{"lf":'){raw=JSON.parse(window.name).lf}}catch(e){}
+ try{if(window.name&&window.name.slice(0,6)==='{"lf":'){raw=JSON.parse(window.name).lf;if(raw&&typeof raw==='object')raw.lf=1}}catch(e){}
  try{if(!raw&&window.parent!==window&&window.parent.LF&&window.parent.LF.active)raw=window.parent.LF.active()}catch(e){}
  try{if(!raw){const id=new URLSearchParams(location.search).get('unit');if(id&&UNITS[id])raw=UNITS[id]}}catch(e){}
  try{if(!raw){const s=localStorage.getItem('lf_unit');if(s)raw=JSON.parse(s)}}catch(e){}
