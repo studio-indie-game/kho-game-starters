@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đúng hay sai</title><link rel="stylesheet" href="../shared/lion.css?v=27f"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27f"></script><script src="../shared/engine.js?v=27f"></script><script src="../shared/lion.js?v=27f"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đúng hay sai</title><link rel="stylesheet" href="../shared/lion.css?v=27g"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27g"></script><script src="../shared/engine.js?v=27g"></script><script src="../shared/lion.js?v=27g"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đúng hay sai","scene":"garden"} */
 /* v21 GDD: design/gdd/g06-dung-hay-sai.md
    Nhà máy băng chuyền: one card rides the belt toward the pit. Flick it into the Đúng or Sai crate before it drops.
@@ -87,8 +87,8 @@ L.game({title:'Đúng hay sai',scene:'garden',rounds:10,tags:['g Ngữ pháp','v
    const finish=async(ok,where)=>{const yAt=(y-y0)/(y1-y0);over=true;cancelAnimationFrame(raf);L.lock(true);F.classList.add('stop');
     const right=truth?cr.yes:cr.no;
     if(where){const k=where===cr.yes?'yes':'no';where.classList.add('open');await fly(card,where);where.classList.remove('open');
-     if(ok){cnt[k]++;where.querySelector('.n').textContent=cnt[k];L.hit(where);if(yAt<.5){L.bonus(8,'quyết nhanh');L.tally('early')}if(gold)L.bonus(20,'thẻ vàng')}
-     else{where.classList.add('bad');L.miss(where);right.classList.add('glow')}}
+     if(ok){cnt[k]++;where.querySelector('.n').textContent=cnt[k];L.hit(where);{const lp=F.querySelector('.lamp');if(lp&&lp.animate)lp.animate([{background:'#3dd05a',boxShadow:'0 0 0 .7vmin #2a2f7a,0 0 5vmin 2vmin #3dd05a'},{background:'#3dd05a',boxShadow:'0 0 0 .7vmin #2a2f7a,0 0 5vmin 2vmin #3dd05a',offset:.7},{}],{duration:900})}[...F.querySelectorAll('.gear svg')].forEach(g=>g.animate([{filter:'brightness(1)'},{filter:'brightness(1.5)'},{filter:'brightness(1)'}],{duration:600}));if(yAt<.5){L.bonus(8,'quyết nhanh');L.tally('early')}if(gold)L.bonus(20,'thẻ vàng')}
+     else{where.classList.add('bad');{const lp=F.querySelector('.lamp');if(lp&&lp.animate)lp.animate([{background:'#ff4b3a',boxShadow:'0 0 0 .7vmin #2a2f7a,0 0 5vmin 2vmin #ff4b3a'},{background:'#ff4b3a',offset:.7},{}],{duration:900})}L.miss(where);right.classList.add('glow')}}
     else{L.miss(card);right.classList.add('glow')}
     if(!ok){again.push({o,truth,at:i+2});
      L.say(truth?s:"It's "+L.an(o.word)+'.','think',{show:truth?'Câu này đúng: '+s:'Câu này sai. Hình là: '+o.word,voice:truth?'Yes. '+s:"No. It's "+L.an(o.word)+'.'});
