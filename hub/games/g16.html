@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Rắn săn chữ</title><link rel="stylesheet" href="../shared/lion.css?v=23e"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=23e"></script><script src="../shared/engine.js?v=23e"></script><script src="../shared/lion.js?v=23e"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Rắn săn chữ</title><link rel="stylesheet" href="../shared/lion.css?v=23f"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=23f"></script><script src="../shared/engine.js?v=23f"></script><script src="../shared/lion.js?v=23f"></script><script>(function(){const E=window.E;
 /*@ {"title":"Rắn săn chữ","scene":"garden"} */
 const again=[];let clk16;/* v21: wrong letter costs a heart and the word comes back; faster with level, word hidden from level 1, word clock at level 3 and the boss. */
 let W=L.pool({single:true,max:6,need:4}).filter(o=>/^[a-z]{3,6}$/.test(o.word));if(W.length<3)W=E.words({single:true}).filter(o=>/^[a-z]{3,6}$/.test(o.word));
@@ -33,7 +33,14 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
 const DIRS={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
 function dims(){const p=wr.parentNode.getBoundingClientRect();const availH=p.height-Math.max(54,L.vmin()*11)-L.vmin()*19,availW=p.width;const land=availW>availH;C=land?12:9;R=land?7:10;cell=Math.floor(Math.min(availW/C,availH/R));board.style.setProperty('--c',cell+'px');board.style.setProperty('--bw',cell*C+'px');board.style.setProperty('--bh',cell*R+'px')}
 let paused=true;
-function setDir(d){if(!paused&&d[0]===-dir[0]&&d[1]===-dir[1])return;nd=d;if(paused){dir=d;paused=false}if(tip){tip.remove();tip=null}}
+/* v23b tap-to-go: the child taps a letter and the snake finds its own way there and stops; no steering in real time. Arrow keys still step one cell. */
+let route=[];
+function setDir(d){if(!paused&&d[0]===-dir[0]&&d[1]===-dir[1])return;route=[d];paused=false;if(tip){tip.remove();tip=null}}
+function pathTo(t){const hd=snake[0],key=(x,y)=>x+','+y,block=new Set(tiles.filter(o=>o!==t).map(o=>key(o.x,o.y)));
+ const seen=new Map([[key(hd.x,hd.y),null]]),q=[[hd.x,hd.y]];const D=[[1,0],[-1,0],[0,1],[0,-1]];
+ while(q.length){const[x,y]=q.shift();if(x===t.x&&y===t.y)break;for(const d of D){if(x===hd.x&&y===hd.y&&!paused&&d[0]===-dir[0]&&d[1]===-dir[1])continue;const nx=(x+d[0]+C)%C,ny=(y+d[1]+R)%R,k=key(nx,ny);if(seen.has(k)||block.has(k))continue;seen.set(k,[x,y,d]);q.push([nx,ny])}}
+ const out=[];let k=key(t.x,t.y);if(!seen.has(k))return null;while(seen.get(k)){const[px,py,d]=seen.get(k);out.unshift(d);k=key(px,py)}return out}
+function goTo(t){const r=pathTo(t);if(!r||!r.length)return;route=r;paused=false;if(tip){tip.remove();tip=null}}
 function pos(el,x,y){el.style.transform=`translate(${x*cell}px,${y*cell}px)`}
 function draw(wrapList){snake.forEach((s,k)=>{s.el.classList.toggle('nt',!!(wrapList&&wrapList[k]));pos(s.el,s.x,s.y)})}
 function free(){const busy=new Set([...snake.map(s=>s.x+','+s.y),...tiles.map(t=>t.x+','+t.y)]);const hd=snake[0];let c;for(let k=0;k<200;k++){const x=Math.floor(Math.random()*C),y=Math.floor(Math.random()*R);if(busy.has(x+','+y))continue;if(Math.abs(x-hd.x)+Math.abs(y-hd.y)<3)continue;if((dir[0]&&y===hd.y&&Math.sign(x-hd.x)===dir[0])||(dir[1]&&x===hd.x&&Math.sign(y-hd.y)===dir[1]))continue;c=[x,y];break}return c||[0,0]}
@@ -41,28 +48,24 @@ function addTile(ch){const[x,y]=free();const el=L.el('lt','<b>'+ch+'</b>',board)
 function grow(){if(snake.length>=8)return;const t=snake[snake.length-1];const el=L.el('sg','<i></i>',board);board.insertBefore(el,snake[0].el);snake.push({x:t.x,y:t.y,el});pos(el,t.x,t.y)}
 let need=null;/* v23 easier for young children: the letter to eat next pulses at levels 0-1 */
 function hint(){tiles.forEach(t=>t.el.classList.toggle('nx16',L.level<2&&t.ch===need))}
-function auto(){if(!window.__auto||!need)return;const hd=snake[0];const t=tiles.find(t=>t.ch===need);if(!t)return;const ds=[];const dx=t.x-hd.x,dy=t.y-hd.y;if(dx)ds.push([Math.sign(dx),0]);if(dy)ds.push([0,Math.sign(dy)]);ds.push([0,1],[0,-1],[1,0],[-1,0]);
- for(const d of ds){if(d[0]===-dir[0]&&d[1]===-dir[1])continue;const nx=(hd.x+d[0]+C)%C,ny=(hd.y+d[1]+R)%R;if(tiles.some(o=>o!==t&&o.x===nx&&o.y===ny))continue;if(snake.some(o=>o.x===nx&&o.y===ny))continue;nd=d;if(paused){dir=d;paused=false}return}}
-function tick(){auto();if(paused)return;dir=nd;const hd=snake[0];let x=hd.x+dir[0],y=hd.y+dir[1];const wrapped=x<0||y<0||x>=C||y>=R;x=(x+C)%C;y=(y+R)%R;
+function auto(){if(!window.__auto||!need||route.length)return;const t=tiles.find(t=>t.ch===need);if(t)goTo(t)}
+function tick(){auto();if(paused||!route.length)return;nd=route.shift();dir=nd;const hd=snake[0];let x=hd.x+dir[0],y=hd.y+dir[1];const wrapped=x<0||y<0||x>=C||y>=R;x=(x+C)%C;y=(y+R)%R;
  window._sn=null;const old=snake.map(s=>[s.x,s.y]);const wl=[wrapped];for(let k=snake.length-1;k>0;k--){snake[k].x=old[k-1][0];snake[k].y=old[k-1][1];wl[k]=Math.abs(old[k][0]-old[k-1][0])+Math.abs(old[k][1]-old[k-1][1])>1}
  hd.x=x;hd.y=y;draw(wl);hd.el.querySelector('i').style.transform=`rotate(${dir[0]<0?-8:dir[0]>0?8:0}deg)`;
  const t=tiles.find(t=>t.x===x&&t.y===y);if(t&&onEat)onEat(t);window._sn={hx:x,hy:y,dir,C,R,tiles:tiles.map(t=>({x:t.x,y:t.y,ch:t.ch}))}}
 L.game({title:'Rắn săn chữ',scene:'garden',rounds:5,maxRounds:6,tags:['v Từ vựng','v Đánh vần'],badge:{t:'Ăn 3 ngôi sao vàng trong một ván',k:'star',n:3},
- how:'Vuốt hoặc chạm để rắn sư tử đổi hướng. Ăn các chữ cái theo đúng thứ tự để ghép thành từ. Ăn nhầm chữ là mất 1 tim. Lên cấp thì rắn chạy nhanh hơn và từ bị ẩn chỉ còn hình; lượt trùm có đồng hồ.',
+ how:'Chạm vào chữ cái, rắn sư tử tự tìm đường chạy tới đó. Ăn các chữ cái theo đúng thứ tự để ghép thành từ. Ăn nhầm chữ là mất 1 tim. Lên cấp thì rắn chạy nhanh hơn và từ bị ẩn chỉ còn hình; lượt trùm có đồng hồ.',
  setup(){const p=L.el('play');wr=L.el('wrap','',p);goalEl=L.el('goal','',wr);clk16=L.el('clk16','<i></i>',wr);board=L.el('board','',wr);dims();
   for(let k=0;k<3;k++){const el=L.el('sg'+(k?'':' hd'),k?'<i></i>':'<i><img src="../img/lion/happy.webp" alt=""></i>',board);snake.push({x:3-k,y:Math.floor(R/2),el})}draw();
   addEventListener('resize',()=>{dims();draw();tiles.forEach(t=>pos(t.el,Math.min(t.x,C-1),Math.min(t.y,R-1)))});
   addEventListener('keydown',e=>{if(DIRS[e.key]){e.preventDefault();setDir(DIRS[e.key])}});
-  let sx=null,sy=null,moved=false;
-  board.addEventListener('pointerdown',e=>{e.preventDefault();sx=e.clientX;sy=e.clientY;moved=false});
-  board.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>28){setDir(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]);moved=true;sx=null}});
-  board.addEventListener('pointerup',e=>{if(sx!=null&&!moved){const r=board.getBoundingClientRect(),hd=snake[0];const dx=(e.clientX-r.left)/cell-hd.x-.5,dy=(e.clientY-r.top)/cell-hd.y-.5;
-   const opts=Math.abs(dx)>Math.abs(dy)?[[Math.sign(dx),0],[0,Math.sign(dy)||1]]:[[0,Math.sign(dy)],[Math.sign(dx)||1,0]];for(const d of opts){if(!(d[0]===-dir[0]&&d[1]===-dir[1])&&(d[0]||d[1])){setDir(d);break}}}sx=null});
+  board.addEventListener('pointerdown',e=>{e.preventDefault();const r=board.getBoundingClientRect(),cx=Math.floor((e.clientX-r.left)/cell),cy=Math.floor((e.clientY-r.top)/cell);
+   let best=null,bd=9;for(const t of tiles){const d=Math.max(Math.abs(t.x-cx),Math.abs(t.y-cy));if(d<bd){bd=d;best=t}}if(best&&bd<=1)goTo(best)});
   },
  async round(i){const lv=L.level,boss=L.boss();const o=again.length&&i%2===1?again.shift():order[i%order.length];const w=o.word;window._word=w;let k=0,clean=true;window.__a=()=>{window.__auto=1;return null};/* test hook */
   goalEl.innerHTML='<div class="pic">'+L.art(o)+'</div><div class="slots">'+[...w].map(()=>'<span class="sl"></span>').join('')+'</div>';const sl=goalEl.querySelectorAll('.sl');sl[0].classList.add('next');
   tiles.forEach(t=>t.el.remove());tiles=[];const t16=performance.now();[...w].forEach(c=>addTile(c));const dec=L.shuffle([...'abcdefghijklmnoprstuwy'].filter(c=>!w.includes(c))).slice(0,Math.min(3,1+lv)+(boss?1:0));dec.forEach(c=>addTile(c));need=w[0];hint();if(!boss&&L.chance(.6)){const st=addTile('★');st.el.classList.add('gold22');}
-  paused=true;if(!tip&&i<2)tip=L.el('tip','Vuốt hoặc chạm để rắn chạy',board);
+  paused=true;route=[];if(!tip&&i<2)tip=L.el('tip','Chạm vào chữ cái, rắn sẽ chạy tới đó',board);
   L.say(lv>=1||boss?'':'Spell '+w+'!','wave',{show:lv>=1||boss?'Đánh vần từ trong hình':w,voice:lv>=1||boss?'Spell the word in the picture.':w});step=boss?260:[420,380,340,300][Math.min(lv,3)];board.style.setProperty('--t',step+'ms');
   clearInterval(timer);timer=setInterval(tick,step);const hd0=snake[0];window._sn={hx:hd0.x,hy:hd0.y,dir,C,R,tiles:tiles.map(t=>({x:t.x,y:t.y,ch:t.ch}))};
   let wt=0;await new Promise(res=>{if(boss){const T=(14+w.length*4.5)*1000;clk16.classList.add('on');const an=clk16.firstChild.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:T,easing:'linear',fill:'forwards'});wt=setTimeout(()=>{if(!onEat)return;onEat=null;clearInterval(timer);timer=null;L.miss(goalEl);if(!again.includes(o))again.push(o);sl.forEach((x,j)=>{x.textContent=w[j]});L.say(w,'think',{show:'Hết giờ! Từ đúng là '+w,voice:w});setTimeout(res,1800)},T);clk16._an=an}else clk16.classList.remove('on');
