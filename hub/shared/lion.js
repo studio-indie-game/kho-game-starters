@@ -104,10 +104,12 @@ L.quiz=(opt={})=>{const base=L.pool(opt.pool);const allow=(opt.skills||['listen'
  let rot=want==='mix'?L.shuffle(opt.mixOnly?allow.filter(k=>opt.mixOnly.includes(k)):allow):[want];
  if(want==='mix'&&rot.length>2){const cf=E.CEFR||'pa1';const drop=cf==='pa1'?['gram','spell']:cf==='a2'?['listen']:[];const r2=rot.filter(k=>!drop.includes(k));if(r2.length>=2)rot=r2}if(!rot.length)rot=[allow[0]];
  const persist=!!opt.persist;if(persist&&want==='mix')rot=rot.filter(k=>k==='listen'||k==='read');if(!rot.length)rot=['listen'];
- const Q={skill:want,base,rot};let prev=null;
+ const Q={skill:want,base,rot};let prev=null,bag=[];
+ /* v23 coverage: the target of each round comes from a shuffled bag, so every word of the lesson is asked once before any is asked twice (random picks with replacement left 3 of 9 words unasked in a play) */
+ const nextT=()=>{if(!bag.length){bag=L.shuffle(base.slice());if(bag.length>1&&bag[bag.length-1]===prev)bag.unshift(bag.pop())}return bag.pop()};
  Q.kindAt=i=>rot[i%rot.length];
  Q.W=persist&&want==='pic'?base.map(b=>L.txt(b.word,b)):base;
- Q.round=(i,o2={})=>{const sk=Q.kindAt(i),n=o2.n||3;let b=o2.t?(o2.t.base||o2.t):null;if(!b){const c=base.filter(x=>x!==prev);b=L.pick(c.length?c:base)}prev=b;
+ Q.round=(i,o2={})=>{const sk=Q.kindAt(i),n=o2.n||3;let b=o2.t?(o2.t.base||o2.t):null;if(!b)b=nextT();prev=b;
   const q={skill:sk,base:b,word:b.word};let pool,t;
   if(sk==='listen'||sk==='read'){pool=base;t=b}
   else if(sk==='pic'){pool=base.map(x=>L.txt(x.word,x));t=L.txt(b.word,b)}
