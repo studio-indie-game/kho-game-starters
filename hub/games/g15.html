@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đua thuyền ngữ pháp</title><link rel="stylesheet" href="../shared/lion.css?v=26b"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=26b"></script><script src="../shared/engine.js?v=26b"></script><script src="../shared/lion.js?v=26b"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đua thuyền ngữ pháp</title><link rel="stylesheet" href="../shared/lion.css?v=27c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27c"></script><script src="../shared/engine.js?v=27c"></script><script src="../shared/lion.js?v=27c"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đua thuyền ngữ pháp","scene":"sea"} */
 /* v21 GDD: design/gdd/g15-dua-thuyen.md
    Steer the lion's boat between three lanes. Each lane has a buoy gate with a word; pass the gate whose word fills the gap.
@@ -43,6 +43,17 @@ body .bub{display:none!important}
 .me15.wob .bt{animation:wob .5s ease-in-out 2}
 @keyframes wob{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
 .wake{position:absolute;left:50%;bottom:-18%;width:40%;height:30%;margin-left:-20%;border-radius:50%;background:radial-gradient(rgba(255,255,255,.7),transparent 65%)}
+.me15 .bt{animation:bobb 1.7s ease-in-out infinite}
+@keyframes bobb{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-1.1vmin) rotate(2deg)}}
+.me15.wob .bt{animation:wob .5s ease-in-out 2}
+.wake{width:150%;height:90%;margin-left:-75%;bottom:-62%;background:none}
+.wake::before,.wake::after{content:"";position:absolute;top:0;width:46%;height:100%;border-radius:50%;border:.8vmin solid rgba(255,255,255,.75);border-color:rgba(255,255,255,.75) transparent transparent transparent;animation:vwake 1.3s ease-out infinite}
+.wake::before{left:2%;transform-origin:100% 0;transform:rotate(-34deg)}.wake::after{right:2%;transform-origin:0 0;transform:rotate(34deg);animation-delay:-.65s}
+@keyframes vwake{0%{opacity:.9;scale:.6 .6}100%{opacity:0;scale:1.5 1.7}}
+.gate::before,.gate::after{animation:buoy 1.9s ease-in-out infinite}.gate::after{animation-delay:-.9s}
+@keyframes buoy{0%,100%{transform:translateY(-.5vmin) rotate(-6deg)}50%{transform:translateY(.7vmin) rotate(6deg)}}
+.river::after{content:"";position:absolute;inset:-20vmin 0;background:radial-gradient(circle 1.1vmin at 20% 30%,rgba(255,255,255,.55) 40%,transparent 45%) 0 0/23vmin 31vmin,radial-gradient(circle .8vmin at 60% 70%,rgba(255,255,255,.4) 40%,transparent 45%) 5vmin 9vmin/19vmin 27vmin;animation:water calc(var(--wt,2s)*.62) linear infinite;pointer-events:none}
+.splash{position:fixed;width:1.8vmin;height:1.8vmin;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bfeaff);pointer-events:none;z-index:60}
 .rowbtn{position:absolute;right:4.6vmin;bottom:3vmin;z-index:4;font:inherit;font-weight:900;font-size:clamp(15px,3.4vmin,24px);color:#fff;background:#ff7a1f;border-radius:999px;padding:.5em 1em;box-shadow:0 .8vmin 0 #c9520c}
 .rowbtn:active{transform:translateY(.6vmin)}
 .rowbtn.off{opacity:.4}
@@ -56,6 +67,7 @@ function makeGap(o,i){const s=L.sentence(o,i);const toks=s.split(' ');const cand
  if(!cand.length&&L.unc(o.word)){const ws=L.pickN(W,2,[o]).map(x=>x.word);return{toks:['It\'s',o.word+'.'],k:1,ans:o.word,punc:'.',opts:L.shuffle([o.word,...ws]),s:"It's "+o.word+'.',vocab:true}}
  if(!cand.length)return{toks:['It\'s',L.an(o.word).split(' ')[0],o.word+'.'],k:1,ans:L.an(o.word).split(' ')[0],punc:'',opts:L.shuffle(['a','an','am']),s:"It's "+L.an(o.word)+'.'};
  const[k,w,p]=L.pick(cand);return{toks,k,ans:w,punc:p,opts:L.shuffle([w,...RULES[w]]),s}}
+const _hit=L.hit;L.hit=(el,w)=>{_hit(el,w);const b=document.querySelector('.me15 .bt');if(!b)return;b.animate([{translate:'0 0',scale:'1'},{translate:'0 -3.4vmin',scale:'1.1 1.12',offset:.35},{translate:'0 .6vmin',scale:'1.02 .96',offset:.72},{translate:'0 0',scale:'1'}],{duration:650,easing:'ease-out'});const r=b.getBoundingClientRect();for(let k=0;k<14;k++){const d=document.createElement('i');d.className='splash';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height*.7)+'px';document.body.appendChild(d);const a=(Math.random()-.5)*Math.PI*1.1,v=L.vmin()*(6+Math.random()*7);d.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.sin(a)*v}px,${-Math.cos(a)*v*1.2}px) scale(.5)`,opacity:.9,offset:.55},{transform:`translate(${Math.sin(a)*v*1.2}px,${-Math.cos(a)*v*.2}px) scale(.3)`,opacity:0}],{duration:760,easing:'ease-out'}).onfinish=()=>d.remove()}};
 let F,riv,gatesEl,me,bar,mk={},lane=1,pos={me:0,r1:0,r2:0},again=[];
 function rank(){return 1+['r1','r2'].filter(k=>pos[k]>pos.me+.001).length}
 function showBar(){const x=p=>`calc(20% + ${Math.min(1,p)} * 71%)`;mk.me.style.left=x(pos.me);mk.r1.style.left=x(pos.r1);mk.r2.style.left=x(pos.r2);bar.querySelector('.rk').innerHTML='Hạng <b>'+rank()+'</b>'}

@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Chũi nghe lời</title><link rel="stylesheet" href="../shared/lion.css?v=26b"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=26b"></script><script src="../shared/engine.js?v=26b"></script><script src="../shared/lion.js?v=26b"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Chũi nghe lời</title><link rel="stylesheet" href="../shared/lion.css?v=27c"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27c"></script><script src="../shared/engine.js?v=27c"></script><script src="../shared/lion.js?v=27c"></script><script>(function(){const E=window.E;
 /*@ {"title":"Chũi nghe lời","scene":"garden"} */
 const Q=L.quiz();let W=Q.W;
 const css=`
@@ -26,12 +26,26 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
 .mole.bonk{animation:bonk .3s}
 @keyframes bonk{40%{transform:translateY(14%) scale(1.06,.9)}}
 .mole.miss .pic{filter:grayscale(.7)}
+.mole{transition:transform .34s cubic-bezier(.2,1.7,.45,1)}
+.mole.up .pic{animation:wob .9s ease-in-out .35s infinite alternate}@keyframes wob{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.hammer{position:absolute;left:50%;top:-34%;width:46%;aspect-ratio:1;margin-left:-6%;z-index:6;pointer-events:none;transform-origin:85% 90%}
+.hammer svg{width:100%;height:100%;overflow:visible}
+.dust{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3e1c2,#c9a674);pointer-events:none;z-index:5;animation:dust .6s ease-out forwards}
+@keyframes dust{from{transform:translate(0,0) scale(.4);opacity:.95}to{transform:translate(var(--dx),var(--dy)) scale(1.6);opacity:0}}
+.dizzy{position:absolute;left:50%;top:-6%;width:70%;margin-left:-35%;height:22%;pointer-events:none;z-index:7}
+.dizzy i{position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;margin:-11%;background:#ffd23f;clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%);animation:orb 1.1s linear infinite}
+.dizzy i:nth-child(2){animation-delay:-.37s}.dizzy i:nth-child(3){animation-delay:-.74s}
+@keyframes orb{0%{transform:translate(-140%,0) scale(.8)}25%{transform:translate(0,-55%) scale(1.1)}50%{transform:translate(140%,0) scale(.8)}75%{transform:translate(0,55%) scale(.6)}100%{transform:translate(-140%,0) scale(.8)}}
 .tleft{position:absolute;left:2vmin;top:max(64px,12vmin);z-index:5;font-weight:900;color:#2a2f7a;background:#fffaf2;border-radius:999px;padding:.2em .8em;font-size:min(3.4vmin,19px);box-shadow:0 .5vmin 0 rgba(42,47,122,.15)}
 .tleft b{color:#ff6a13}
 `}));
 /* v21: the right card only pops up a few times per round and hides sooner as the level rises.
    Miss all of them and the round is lost (1 heart). Every wrong whack also costs a heart.
    Level 1 adds look-alike decoys, level 2 adds a helmet on the right card (2 taps). */
+const HAM='<svg viewBox="0 0 100 100"><path d="M82 92L40 40" stroke="#8a5a3b" stroke-width="10" stroke-linecap="round"/><rect x="12" y="8" width="52" height="34" rx="8" transform="rotate(38 38 25)" fill="#ff5a3c" stroke="#2a2f7a" stroke-width="5"/><rect x="22" y="14" width="10" height="22" rx="4" transform="rotate(38 38 25)" fill="#ffa08a"/></svg>';
+function dust(h,n){for(let k=0;k<n;k++){const d=L.el('dust','',h);const z=L.vmin()*(1.4+Math.random()*1.6);d.style.cssText+=`;width:${z}px;height:${z}px;left:${20+Math.random()*60}%;bottom:${12+Math.random()*10}%;--dx:${(Math.random()-.5)*L.vmin()*10}px;--dy:${-L.vmin()*(2+Math.random()*5)}px`;setTimeout(()=>d.remove(),650)}}
+function swing(h,hit){const m=L.el('hammer',HAM,h);m.animate([{transform:'rotate(-52deg) translateY(-30%)'},{transform:'rotate(-70deg) translateY(-40%)',offset:.3},{transform:'rotate(12deg) translateY(30%)',offset:.62},{transform:'rotate(8deg) translateY(26%)',offset:.8},{transform:'rotate(8deg) translateY(26%)',opacity:0}],{duration:hit?620:480,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=()=>m.remove();setTimeout(()=>{dust(h,hit?7:4)},hit?330:260)}
+function stars(h){const z=L.el('dizzy','<i></i><i></i><i></i>',h.m.parentNode);setTimeout(()=>z.remove(),1300)}
 const STAY=[2600,2200,1800,1500],GAP=[950,850,720,600],TIMES=[4,3,3,2];
 let holes=[],tl;
 function like(t,W){const w=(t.base||t).word||'';const a=W.filter(x=>x!==t&&((x.base||x).word||'')[0]===w[0]);const c=W.filter(x=>x!==t&&(x.base||x).cat&&(x.base||x).cat===(t.base||t).cat);return a.length?a:c.length?c:W.filter(x=>x!==t)}
@@ -49,16 +63,16 @@ L.game({title:'Chũi nghe lời',scene:'garden',rounds:8,tags:['v Từ vựng','
     if(!ok){lost=true;L.miss(null);const h=holes.find(x=>x.m.classList.contains('up')&&x.w===t)||L.pick(holes);h.w=t;h.m.querySelector('.pic').innerHTML=L.art(t);h.m.classList.remove('helmet');h.m.classList.add('up','miss');q.speak();L.flash('Chũi trốn mất rồi!');await L.wait(1800);h.m.classList.remove('miss')}
     setTimeout(()=>{holes.forEach(x=>{x.classList.remove('gold22');x.m.classList.remove('up','helmet');clearTimeout(x.tm)});setTimeout(res,500)},ok?550:100)};
    holes.forEach(h=>{h.onpointerdown=e=>{if(!h.m.classList.contains('up')||solved)return;e.preventDefault();
-     h.m.classList.remove('bonk');void h.m.offsetWidth;h.m.classList.add('bonk');
+     h.m.classList.remove('bonk');void h.m.offsetWidth;h.m.classList.add('bonk');swing(h,h.w===t);
      if(h.w===t){if(h.m.classList.contains('helmet')){h.m.classList.remove('helmet');h.m.classList.add('knock');L.sfx('pop');setTimeout(()=>h.m.classList.remove('knock'),460);return}
-      L.hit(h.m);if(tShown===1){L.bonus(10,'nhanh tay');L.tally('first')}if(gold)L.bonus(20,'lượt vàng');q.speak();h.m.querySelector('.pic').animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:400});end(true)}
+      L.hit(h.m);stars(h);if(tShown===1){L.bonus(10,'nhanh tay');L.tally('first')}if(gold)L.bonus(20,'lượt vàng');q.speak();h.m.querySelector('.pic').animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:400});end(true)}
      else{L.miss(h.m);clearTimeout(h.tm);h.tm=setTimeout(()=>h.m.classList.remove('up','helmet'),250)}}});
    const pop=()=>{if(solved)return;const free=holes.filter(h=>!h.m.classList.contains('up'));if(!free.length)return;const h=L.pick(free);
      const up=holes.filter(x=>x.m.classList.contains('up')).map(x=>x.w);const tUp=up.includes(t);
      const wantT=!tUp&&tShown<maxT&&(shown%2===1||Math.random()<.4);
      const pool=(lv>=1||boss)?like(t,W):W.filter(x=>x!==t);
      const w=wantT?t:L.pick(pool.filter(x=>!up.includes(x)))||L.pick(W.filter(x=>x!==t))||t;
-     shown++;h.w=w;h.m.querySelector('.pic').innerHTML=L.art(w);h.m.classList.toggle('helmet',w===t&&helm&&Math.random()<.6);h.m.classList.add('up');L.sfx('pop');
+     shown++;h.w=w;dust(h,3);h.m.querySelector('.pic').innerHTML=L.art(w);h.m.classList.toggle('helmet',w===t&&helm&&Math.random()<.6);h.m.classList.add('up');L.sfx('pop');
      if(w===t){tShown++;left()}
      clearTimeout(h.tm);h.tm=setTimeout(()=>{h.m.classList.remove('up','helmet');if(w===t&&!solved&&tShown>=maxT)end(false)},w===t?stay:stay*.8)};
    pop();setTimeout(pop,450);iv=setInterval(pop,gap)})}
