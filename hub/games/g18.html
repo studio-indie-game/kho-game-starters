@@ -30,7 +30,7 @@ const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc
 `;
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 const GH=c=>`<svg viewBox="0 0 40 40"><path d="M9 33a7 7 0 0 1-1-14 9 9 0 0 1 12-9 9 9 0 0 1 13 7 8 8 0 0 1-1 16z" fill="${c}"/><circle cx="11" cy="27" r="3" fill="#ff9aa8" opacity=".6"/><circle cx="29" cy="27" r="3" fill="#ff9aa8" opacity=".6"/><circle cx="14" cy="18" r="5" fill="#fff"/><circle cx="26" cy="18" r="5" fill="#fff"/><circle cx="15" cy="19" r="2.4" fill="#2a2f7a"/><circle cx="27" cy="19" r="2.4" fill="#2a2f7a"/></svg>`;
-let gsp=1.6,lv=0,failed=false,again=[],tEnd=0,tTot=0,clk=null,mz,cell=40,me={r:5,c:6,x:TALL?5:6,y:TALL?6:5,d:[0,0],q:[0,0],dz:0},ghosts=[],dots=[],items=[],target=null,cb=null,last=0,tip;
+let dotsAte=0,gsp=1.6,lv=0,failed=false,again=[],tEnd=0,tTot=0,clk=null,mz,cell=40,me={r:5,c:6,x:TALL?5:6,y:TALL?6:5,d:[0,0],q:[0,0],dz:0},ghosts=[],dots=[],items=[],target=null,cb=null,last=0,tip;
 const SPOTS=[[1,1],[1,11],[7,1],[7,11],[5,3],[5,9],[1,5],[1,7],[7,5],[7,7]].map(T);
 function dims(){const p=mz.parentNode.getBoundingClientRect();cell=Math.floor(Math.min(p.width/CL,p.height/RW));mz.style.setProperty('--c',cell+'px')}
 function walls(){let s='';const t=.12;for(let r=0;r<RW;r++)for(let c=0;c<CL;c++)if(!open(r,c)){s+=`<rect x="${c+t}" y="${r+t}" width="${1-2*t}" height="${1-2*t}" rx=".28" fill="#2a2f7a"/>`;if(!open(r,c+1)&&c+1<CL)s+=`<rect x="${c+.5}" y="${r+t}" width="1" height="${1-2*t}" fill="#2a2f7a"/>`;if(r+1<RW&&!open(r+1,c))s+=`<rect x="${c+t}" y="${r+.5}" width="${1-2*t}" height="1" fill="#2a2f7a"/>`}
@@ -47,8 +47,8 @@ function loop(t){const dt=Math.min(.04,(t-(last||t))/1000);last=t;
  for(const g of ghosts)stepEnt(g,gsp,dt,(cx,cy)=>{if(g.lc===cx+','+cy)return null;g.lc=cx+','+cy;const ds=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>open(cy+d[1],cx+d[0]));let ok=ds.filter(d=>!(d[0]===-g.d[0]&&d[1]===-g.d[1]));if(!ok.length)ok=ds;if(lv>=3&&Math.random()<.55){ok.sort((a,b)=>Math.hypot(cx+a[0]-me.x,cy+a[1]-me.y)-Math.hypot(cx+b[0]-me.x,cy+b[1]-me.y));return ok[0]}return L.pick(ok)});
  if(window.__auto&&target&&me.dz<=0){const st=path(Math.round(me.y),Math.round(me.x),target.r,target.c);if(st)me.q=st}
  if(clk&&target&&!failed){const left=Math.max(0,(tEnd-t)/1000);clk.querySelector('i').style.transform=`scaleX(${left/tTot})`;clk.classList.toggle('low',left<5);if(left<=0)fail()}
- put(meEl,me.x,me.y);ghosts.forEach(g=>{put(g.el,g.x,g.y);if(me.dz<=0&&!window.__auto&&Math.hypot(g.x-me.x,g.y-me.y)<.62){me.dz=1.2;meEl.classList.add('dz');L.sfx('boing');L.lion('wow',900);if(lv>=1&&target)L.miss(meEl);g.x=g.hx;g.y=g.hy;g.d=[0,0];g.lc=null}});
- const mr=Math.round(me.y),mc=Math.round(me.x);if(Math.abs(me.x-mc)+Math.abs(me.y-mr)<.3){const d=dots.find(d=>d.r===mr&&d.c===mc&&!d.e);if(d){d.e=1;d.el.classList.add('e');if(Math.random()<.5)L.sfx('tap');if(dots.every(d=>d.e)){setTimeout(fillDots,600)}}
+ put(meEl,me.x,me.y);ghosts.forEach(g=>{put(g.el,g.x,g.y);if(me.dz<=0&&!window.__auto&&Math.hypot(g.x-me.x,g.y-me.y)<.62){me.dz=1.2;meEl.classList.add('dz');L.sfx('boing');L.lion('wow',900);if(target)L.miss(meEl);g.x=g.hx;g.y=g.hy;g.d=[0,0];g.lc=null}});
+ const mr=Math.round(me.y),mc=Math.round(me.x);if(Math.abs(me.x-mc)+Math.abs(me.y-mr)<.3){const d=dots.find(d=>d.r===mr&&d.c===mc&&!d.e);if(d){d.e=1;d.el.classList.add('e');if(Math.random()<.5)L.sfx('tap');if(++dotsAte%6===0)L.bonus(2);if(dots.every(d=>d.e)){L.bonus(20,'hết chấm');L.sfx('pop');setTimeout(fillDots,600)}}
   const it=items.find(i=>i.r===mr&&i.c===mc&&!i.used);if(it&&cb)cb(it)}
  window._mz={r:mr,c:mc,x:me.x,y:me.y,tr:target&&target.r,tc:target&&target.c,items:items.filter(i=>!i.used).map(i=>[i.r,i.c])};requestAnimationFrame(loop)}
 let meEl;
