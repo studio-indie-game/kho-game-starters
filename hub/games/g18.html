@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Mê cung ăn chấm</title><link rel="stylesheet" href="../shared/lion.css?v=23h"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=23h"></script><script src="../shared/engine.js?v=23h"></script><script src="../shared/lion.js?v=23h"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Mê cung ăn chấm</title><link rel="stylesheet" href="../shared/lion.css?v=23j"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=23j"></script><script src="../shared/engine.js?v=23j"></script><script src="../shared/lion.js?v=23j"></script><script>(function(){const E=window.E;
 /*@ {"title":"Mê cung ăn chấm","scene":"studio"} */
 const Q=L.quiz();let W=Q.W;
 const MAP=['#############','#.....#.....#','#.###.#.###.#','#...........#','#.#.##.##.#.#','#.#.......#.#','#.###.#.###.#','#.....#.....#','#############'];
@@ -38,36 +38,38 @@ function walls(){let s='';const t=.12;for(let r=0;r<RW;r++)for(let c=0;c<CL;c++)
  return `<svg class="wl" viewBox="0 0 ${CL} ${RW}">${s}</svg>`}
 function fillDots(){dots.forEach(d=>d.el.remove());dots=[];for(let r=0;r<RW;r++)for(let c=0;c<CL;c++)if(open(r,c)){const el=L.el('dt','',mz);el.style.left=(c+.5)*100/CL+'%';el.style.top=(r+.5)*100/RW+'%';dots.push({r,c,el})}}
 function put(el,x,y){el.style.transform=`translate(${(x+.04)*cell}px,${(y+.04)*cell}px)`}
+let goal=null;/* v23 tap-to-go: the child taps a card and the lion finds its own way there (round the clouds) and stops; arrows still step on desktop */
 function setQ(d){me.q=d;if(tip){tip.remove();tip=null}}
 function stepEnt(e,sp,dt,choose){const cx=Math.round(e.x),cy=Math.round(e.y),near=Math.abs(e.x-cx)+Math.abs(e.y-cy)<sp*dt+1e-6;
  if(near){const nd=choose(cx,cy);if(nd){e.x=cx;e.y=cy;e.d=nd}}
  if(e.d[0]||e.d[1]){const nx=Math.round(e.x)+e.d[0],ny=Math.round(e.y)+e.d[1];const ahead=open(ny,nx);if(!ahead&&Math.abs(e.x-Math.round(e.x))+Math.abs(e.y-Math.round(e.y))<sp*dt+1e-6){e.x=Math.round(e.x);e.y=Math.round(e.y);e.d=[0,0]}else{e.x+=e.d[0]*sp*dt;e.y+=e.d[1]*sp*dt}}}
 function loop(t){const dt=Math.min(.04,(t-(last||t))/1000);last=t;
  if(me.dz>0){me.dz-=dt;if(me.dz<=0)mz.querySelector('.me').classList.remove('dz')}
- else stepEnt(me,3.4,dt,(cx,cy)=>{if((me.q[0]||me.q[1])&&open(cy+me.q[1],cx+me.q[0]))return me.q;if(!open(cy+me.d[1],cx+me.d[0]))return[0,0];return null});
+ else stepEnt(me,3.4,dt,(cx,cy)=>{if(!window.__auto&&!goal&&!(me.kb&&performance.now()-me.kb<400))return[0,0];if((me.q[0]||me.q[1])&&open(cy+me.q[1],cx+me.q[0]))return me.q;if(!open(cy+me.d[1],cx+me.d[0]))return[0,0];return null});
  for(const g of ghosts)stepEnt(g,gsp,dt,(cx,cy)=>{if(g.lc===cx+','+cy)return null;g.lc=cx+','+cy;const ds=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>open(cy+d[1],cx+d[0]));let ok=ds.filter(d=>!(d[0]===-g.d[0]&&d[1]===-g.d[1]));if(!ok.length)ok=ds;if(lv>=3&&Math.random()<.55){ok.sort((a,b)=>Math.hypot(cx+a[0]-me.x,cy+a[1]-me.y)-Math.hypot(cx+b[0]-me.x,cy+b[1]-me.y));return ok[0]}return L.pick(ok)});
- if(window.__auto&&target&&me.dz<=0){const st=path(Math.round(me.y),Math.round(me.x),target.r,target.c);if(st)me.q=st}
+ const aim=window.__auto?target:goal;if(aim&&aim.used)goal=null;if(aim&&!aim.used&&me.dz<=0){const st=path(Math.round(me.y),Math.round(me.x),aim.r,aim.c);if(st)me.q=st;else if(Math.round(me.y)===aim.r&&Math.round(me.x)===aim.c)goal=null}
  if(clk&&target&&!failed){const left=Math.max(0,(tEnd-t)/1000);clk.querySelector('i').style.transform=`scaleX(${left/tTot})`;clk.classList.toggle('low',left<5);if(left<=0)fail()}
- put(meEl,me.x,me.y);ghosts.forEach(g=>{put(g.el,g.x,g.y);if(me.dz<=0&&!window.__auto&&Math.hypot(g.x-me.x,g.y-me.y)<.62){me.dz=1.2;meEl.classList.add('dz');L.sfx('boing');L.lion('wow',900);if(target)L.miss(meEl);g.x=g.hx;g.y=g.hy;g.d=[0,0];g.lc=null}});
+ put(meEl,me.x,me.y);ghosts.forEach(g=>{put(g.el,g.x,g.y);if(me.dz<=0&&!window.__auto&&Math.hypot(g.x-me.x,g.y-me.y)<.62){me.dz=1.2;meEl.classList.add('dz');L.sfx('boing');L.lion('wow',900);g.x=g.hx;g.y=g.hy;g.d=[0,0];g.lc=null}});
  const mr=Math.round(me.y),mc=Math.round(me.x);if(Math.abs(me.x-mc)+Math.abs(me.y-mr)<.3){const d=dots.find(d=>d.r===mr&&d.c===mc&&!d.e);if(d){d.e=1;d.el.classList.add('e');if(Math.random()<.5)L.sfx('tap');if(++dotsAte%6===0)L.bonus(2);if(dots.every(d=>d.e)){L.bonus(20,'hết chấm');L.sfx('pop');setTimeout(fillDots,600)}}
   const it=items.find(i=>i.r===mr&&i.c===mc&&!i.used);if(it&&cb)cb(it)}
  window._mz={r:mr,c:mc,x:me.x,y:me.y,tr:target&&target.r,tc:target&&target.c,items:items.filter(i=>!i.used).map(i=>[i.r,i.c])};requestAnimationFrame(loop)}
 let meEl;
-function path(r0,c0,r1,c1){if(r0===r1&&c0===c1)return null;const K=(r,c)=>r*CL+c,prev=new Map([[K(r0,c0),-1]]),qq=[[r0,c0]];
+function path0(r0,c0,r1,c1,bad){if(r0===r1&&c0===c1)return null;const K=(r,c)=>r*CL+c,prev=new Map([[K(r0,c0),-1]]),qq=[[r0,c0]];
  while(qq.length){const [r,c]=qq.shift();if(r===r1&&c===c1){let k=K(r,c);while(prev.get(k)!==K(r0,c0))k=prev.get(k);return [k%CL-c0,Math.floor(k/CL)-r0]}
-  for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const nr=r+dr,nc=c+dc;if(open(nr,nc)&&!prev.has(K(nr,nc))&&!items.some(it=>!it.used&&it!==target&&it.r===nr&&it.c===nc)){prev.set(K(nr,nc),K(r,c));qq.push([nr,nc])}}}return null}
+  for(const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]){const nr=r+dr,nc=c+dc;if(open(nr,nc)&&!prev.has(K(nr,nc))&&!bad.has(K(nr,nc))&&!items.some(it=>!it.used&&!(it.r===r1&&it.c===c1)&&it.r===nr&&it.c===nc)){prev.set(K(nr,nc),K(r,c));qq.push([nr,nc])}}}return null}
+function ghostCells(){const out=new Set();for(const g of ghosts){const r=Math.round(g.y),c=Math.round(g.x);out.add(r*CL+c);if(g.d[0]||g.d[1])out.add((r+g.d[1])*CL+c+g.d[0])}return out}
+function path(r0,c0,r1,c1){return path0(r0,c0,r1,c1,ghostCells())||path0(r0,c0,r1,c1,new Set())}
 function fail(){if(failed||!target)return;failed=true;L.miss(target.el);target.el.classList.add('goal');L.speak(target.w.word);if(clk){clk.remove();clk=null}}
 L.game({title:'Mê cung ăn chấm',scene:'studio',rounds:6,tags:['v Từ vựng','v Nghe'],badge:{t:'Tìm đúng thẻ dưới 8 giây 3 lần',k:'quick',n:3},
- how:'Vuốt hoặc chạm để sư tử chạy trong mê cung và tìm đến thẻ đúng. Ăn nhầm thẻ là mất tim. Từ cấp 2, chạm phải mây nghịch ngợm cũng mất tim, và có đồng hồ đếm ngược.',
+ how:'Chạm vào thẻ, sư tử tự tìm đường trong mê cung và chạy tới đó, tránh mây khi có thể. Ăn nhầm thẻ là mất tim. Từ cấp 2 có mây nghịch ngợm làm sư tử chóng mặt một lúc, và có đồng hồ đếm ngược.',
  setup(){const p=L.el('play');const wr=L.el('wrap','',p);mz=L.el('mz',walls(),wr);dims();addEventListener('resize',dims);fillDots();
   meEl=L.el('me','<i><img src="../img/lion/happy.webp" alt=""></i>',mz);
   [['#21bcc0',...T([1,1])],['#9b7bff',...T([7,11])]].forEach(([c,r,cc])=>{const el=L.el('gh',GH(c),mz);ghosts.push({el,x:cc,y:r,hx:cc,hy:r,d:[0,0]})});
-  addEventListener('keydown',e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();setQ(m)}});
-  let sx=null,sy=null,mv=false;mz.addEventListener('pointerdown',e=>{e.preventDefault();sx=e.clientX;sy=e.clientY;mv=false});
-  mz.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.hypot(dx,dy)>26){setQ(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)]);mv=true;sx=null}});
-  mz.addEventListener('pointerup',e=>{if(sx!=null&&!mv){const r=mz.getBoundingClientRect();const dx=(e.clientX-r.left)/cell-me.x-.5,dy=(e.clientY-r.top)/cell-me.y-.5;setQ(Math.abs(dx)>Math.abs(dy)?[Math.sign(dx),0]:[0,Math.sign(dy)])}sx=null});
-  tip=L.el('tip','Vuốt hoặc chạm để chạy',mz);requestAnimationFrame(loop)},
- async round(i){items.forEach(it=>it.el.remove());const mr=Math.round(me.y),mc=Math.round(me.x);failed=false;if(clk){clk.remove();clk=null}
+  addEventListener('keydown',e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();goal=null;me.kb=performance.now();setQ(m)}});
+  mz.addEventListener('pointerdown',e=>{e.preventDefault();const r=mz.getBoundingClientRect(),cx=Math.floor((e.clientX-r.left)/cell),cy=Math.floor((e.clientY-r.top)/cell);
+   let best=null,bd=9;for(const it of items){if(it.used)continue;const d=Math.max(Math.abs(it.c-cx),Math.abs(it.r-cy));if(d<bd){bd=d;best=it}}if(best&&bd<=1){goal=best;if(tip){tip.remove();tip=null}}});
+  tip=L.el('tip','Chạm vào thẻ, sư tử sẽ chạy tới đó',mz);requestAnimationFrame(loop)},
+ async round(i){items.forEach(it=>it.el.remove());const mr=Math.round(me.y),mc=Math.round(me.x);failed=false;goal=null;if(clk){clk.remove();clk=null}
   const boss=L.boss();lv=boss?3:Math.min(3,L.level||0);gsp=[1.6,2,2.3,2.6][lv];const rush18=!boss&&i>0&&L.chance(.3);if(rush18){gsp*=1.3;L.tag('Ma chạy nhanh: tìm đúng được thêm điểm')}const t018=performance.now();window.__a=()=>{window.__auto=1;return null};/* test hook */
   if(lv>=2&&ghosts.length<3){const [r,cc]=T([5,6]);const el=L.el('gh',GH('#f0442c'),mz);ghosts.push({el,x:cc,y:r,hx:cc,hy:r,d:[0,0]})}
   const nI=boss?5:[3,4,4,5][lv];const tq=again.length&&i%2===1?again.shift():null;
