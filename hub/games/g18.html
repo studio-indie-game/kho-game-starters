@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Mê cung ăn chấm</title><link rel="stylesheet" href="../shared/lion.css?v=24a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=24a"></script><script src="../shared/engine.js?v=24a"></script><script src="../shared/lion.js?v=24a"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Mê cung ăn chấm</title><link rel="stylesheet" href="../shared/lion.css?v=24b"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=24b"></script><script src="../shared/engine.js?v=24b"></script><script src="../shared/lion.js?v=24b"></script><script>(function(){const E=window.E;
 /*@ {"title":"Mê cung ăn chấm","scene":"studio"} */
 const Q=L.quiz();let W=Q.W;
 const MAP=['#############','#.....#.....#','#.###.#.###.#','#...........#','#.#.##.##.#.#','#.#.......#.#','#.###.#.###.#','#.....#.....#','#############'];
@@ -42,7 +42,11 @@ let goal=null;/* v23 tap-to-go: the child taps a card and the lion finds its own
 function setQ(d){me.q=d;if(tip){tip.remove();tip=null}}
 function stepEnt(e,sp,dt,choose){const cx=Math.round(e.x),cy=Math.round(e.y),near=Math.abs(e.x-cx)+Math.abs(e.y-cy)<sp*dt+1e-6;
  if(near){const nd=choose(cx,cy);if(nd){e.x=cx;e.y=cy;e.d=nd}}
- if(e.d[0]||e.d[1]){const nx=Math.round(e.x)+e.d[0],ny=Math.round(e.y)+e.d[1];const ahead=open(ny,nx);if(!ahead&&Math.abs(e.x-Math.round(e.x))+Math.abs(e.y-Math.round(e.y))<sp*dt+1e-6){e.x=Math.round(e.x);e.y=Math.round(e.y);e.d=[0,0]}else{e.x+=e.d[0]*sp*dt;e.y+=e.d[1]*sp*dt}}}
+ if(e.d[0]||e.d[1]){const nx=Math.round(e.x)+e.d[0],ny=Math.round(e.y)+e.d[1];const ahead=open(ny,nx);
+  if(!ahead&&Math.abs(e.x-Math.round(e.x))+Math.abs(e.y-Math.round(e.y))<sp*dt+1e-6){e.x=Math.round(e.x);e.y=Math.round(e.y);e.d=[0,0];
+   /* v24: at a wall ask again in the same frame, so a turn does not cost a frozen frame */
+   const nd=choose(e.x,e.y);if(nd&&(nd[0]||nd[1])&&open(e.y+nd[1],e.x+nd[0])){e.d=nd;e.x+=nd[0]*sp*dt;e.y+=nd[1]*sp*dt}}
+  else{e.x+=e.d[0]*sp*dt;e.y+=e.d[1]*sp*dt}}}
 function loop(t){const dt=Math.min(.04,(t-(last||t))/1000);last=t;
  if(me.dz>0){me.dz-=dt;if(me.dz<=0)mz.querySelector('.me').classList.remove('dz')}
  else stepEnt(me,3.4,dt,(cx,cy)=>{if(!window.__auto&&!goal&&!(me.kb&&performance.now()-me.kb<400))return[0,0];if((me.q[0]||me.q[1])&&open(cy+me.q[1],cx+me.q[0]))return me.q;if(!open(cy+me.d[1],cx+me.d[0]))return[0,0];return null});
