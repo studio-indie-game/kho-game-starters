@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đi chợ nhớ đồ</title><link rel="stylesheet" href="../shared/lion.css?v=27e"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27e"></script><script src="../shared/engine.js?v=27e"></script><script src="../shared/lion.js?v=27e"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đi chợ nhớ đồ</title><link rel="stylesheet" href="../shared/lion.css?v=27f"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27f"></script><script src="../shared/engine.js?v=27f"></script><script src="../shared/lion.js?v=27f"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đi chợ nhớ đồ","scene":"sun-y"} */
 const W=L.pool({need:10});
 const css=`
@@ -78,7 +78,7 @@ L.game({title:'Đi chợ nhớ đồ',scene:'sun-y',rounds:6,tags:['v Từ vựn
     if(done||c.classList.contains('got')||c.classList.contains('wrong'))return;const ok=c._ok;c.classList.add(ok?'got':'wrong');used++;slots.children[used-1].classList.add('on');
     if(ok){good++;L.sfx('pick');L.speak(w.word)}else{L.miss(c)}
     const r=c.getBoundingClientRect();const f=L.el('fly',L.art(w),document.body);Object.assign(f.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
-    const m=L.el('mini'+(ok?'':' x'),L.art(w),basket);m.style.visibility='hidden';await L.flyTo(f,m,420);f.remove();m.style.visibility='';L.sfx('drop');
+    const m=L.el('mini'+(ok?'':' x'),L.art(w),basket);m.style.visibility='hidden';await L.flyTo(f,m,420);f.remove();m.style.visibility='';L.sfx('drop');if(basket.animate)basket.animate([{transform:'scale(1,1)'},{transform:'scale(1.12,.86)',offset:.25},{transform:'scale(.94,1.1)',offset:.55},{transform:'scale(1)'}],{duration:480,easing:'ease-out'});{const[bx,by]=L.center(basket);L.ring(bx,by-L.vmin()*3,ok?'#ffd23f':'#ff6b5a')}
     if(used>=n&&!done){await L.wait(300);finish()}})})})},
  endText(){return 'Giỏ chỉ chứa đúng số món cần mua, chọn sai là mất chỗ và mất tim. Món bị quên sẽ quay lại lần sau.'}
 });

@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đâu rồi nhỉ?</title><link rel="stylesheet" href="../shared/lion.css?v=27e"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27e"></script><script src="../shared/engine.js?v=27e"></script><script src="../shared/lion.js?v=27e"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đâu rồi nhỉ?</title><link rel="stylesheet" href="../shared/lion.css?v=27f"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27f"></script><script src="../shared/engine.js?v=27f"></script><script src="../shared/lion.js?v=27f"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đâu rồi nhỉ?","scene":"sun-y"} */
 /* v21 GDD: design/gdd/g07-dau-roi-nhi.md
    Two kinds of round in one room with a box and a table.
@@ -78,7 +78,7 @@ function dragOne(o,key,sc,redraw,boss){
  window.__a=()=>zs[key];/* test hook */
  const t7=performance.now();return new Promise(res=>{let done=false,drag=null,fly=null;
   const answer=async k=>{if(done)return;done=true;L.lock(true);clear();shelf.remove();
-   placed.push({o,key:k});redraw();const good=k===key;const[x,y,s]=SPOT[k];
+   placed.push({o,key:k});redraw();const good=k===key;{const last=sc.querySelector('svg')&&sc.querySelector('svg').lastElementChild;if(last&&last.animate){last.style.transformBox='fill-box';last.style.transformOrigin='50% 100%';last.animate([{transform:'translateY(-9vmin) scale(.8,1.25)',opacity:0},{transform:'translateY(0) scale(1.2,.8)',opacity:1,offset:.55},{transform:'translateY(-1vmin) scale(.95,1.06)',offset:.8},{transform:'none'}],{duration:520,easing:'ease-out'});const b=last.getBoundingClientRect();setTimeout(()=>{L.ring(b.left+b.width/2,b.bottom,good?'#ffffff':'#ff6b5a')},280)}}const[x,y,s]=SPOT[k];
    const mk=document.createElement('div');mk.className='mark '+(good?'ok':'no');mk.style.left=(x+s+3)/2.3+'%';mk.style.top=(y+4)/1.1+'%';mk.innerHTML=good?E.CHECK:E.CROSS;sc.appendChild(mk);
    if(good){L.sfx('pick');if(performance.now()-t7<4000){L.bonus(8,'nhanh tay');L.tally('snap')}L.speak(say(o,key));await L.wait(900)}
    else{L.miss(mk);L.say(put(o,key),'think',{show:'Bạn đặt '+vi[k.split('|')[0]]+'. Đúng phải là '+vi[p]+' '+(f==='box'?'cái hộp':'cái bàn')+'.',voice:'Oops! Look. '+put(o,key)});

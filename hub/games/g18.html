@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Mê cung ăn chấm</title><link rel="stylesheet" href="../shared/lion.css?v=27e"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27e"></script><script src="../shared/engine.js?v=27e"></script><script src="../shared/lion.js?v=27e"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Mê cung ăn chấm</title><link rel="stylesheet" href="../shared/lion.css?v=27f"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27f"></script><script src="../shared/engine.js?v=27f"></script><script src="../shared/lion.js?v=27f"></script><script>(function(){const E=window.E;
 /*@ {"title":"Mê cung ăn chấm","scene":"studio"} */
 const Q=L.quiz();let W=Q.W;
 const MAP=['#############','#.....#.....#','#.###.#.###.#','#...........#','#.#.##.##.#.#','#.#.......#.#','#.###.#.###.#','#.....#.....#','#############'];
@@ -20,6 +20,9 @@ const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc
 .me i{position:absolute;inset:0;border-radius:50%;background:#ff7a1f;overflow:hidden;box-shadow:0 0 0 .4vmin #ffc531}
 .me i img{position:absolute;width:160%;left:-30%;top:-17%}
 .me.dz i{animation:dz .7s linear infinite}@keyframes dz{to{transform:rotate(360deg)}}
+.me{animation:chomp .5s ease-in-out infinite alternate}@keyframes chomp{to{filter:brightness(1.08)}}
+.me img,.me svg{transform-origin:50% 90%;animation:lean .42s ease-in-out infinite alternate}@keyframes lean{from{transform:rotate(-4deg) scale(1,1)}to{transform:rotate(4deg) scale(1.04,.96)}}
+.gh{filter:drop-shadow(0 .6vmin 0 rgba(42,47,122,.18))}
 .gh svg{width:100%;height:100%;animation:wig 1.5s ease-in-out infinite alternate}@keyframes wig{to{transform:translateY(-4%)}}
 .clk18{position:absolute;left:50%;bottom:1%;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:.6em;background:rgba(42,47,122,.82);color:#fff;font-weight:900;padding:.3em .9em;border-radius:999px;font-size:clamp(13px,2.4vmin,20px);pointer-events:none;white-space:nowrap}
 .clk18 b{display:block;width:clamp(60px,14vmin,140px);height:.6em;border-radius:999px;background:rgba(255,255,255,.25);overflow:hidden}.clk18 b i{display:block;height:100%;background:#ffc531;transform-origin:left}
