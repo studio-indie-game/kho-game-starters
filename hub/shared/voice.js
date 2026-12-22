@@ -55,7 +55,7 @@ function stopClip(){state(false);playId++;if(cur){try{cur.onended=null;cur.stop(
 var RAW={};
 function getRaw(f){return RAW[f]||(RAW[f]=fetch(BASE+f+'.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).catch(function(e){delete RAW[f];throw e}))}
 /* brings the recordings of these texts in ahead, one after another so that they never crowd out the clip being asked for */
-function warm(list){var q=[];list.forEach(function(t){(parts(t)||[]).forEach(function(p){if(!bufs[p[0]]&&!RAW[p[0]]&&q.indexOf(p[0])<0)q.push(p[0])})});q=q.slice(0,40);
+function warm(list){var q=[];list.forEach(function(t){(parts(t)||[]).forEach(function(p){if(!bufs[p[0]]&&!RAW[p[0]]&&q.indexOf(p[0])<0)q.push(p[0])})});q=q.slice(0,12);
  (function next(){var f=q.shift();if(f)(bufs[f]||getRaw(f)).then(next,next)})()}
 function getBuf(f){if(bufs[f])return bufs[f];var c=ac();
  var p=getRaw(f).then(function(a){delete RAW[f];return new Promise(function(ok,no){c.decodeAudioData(a,ok,no)})});

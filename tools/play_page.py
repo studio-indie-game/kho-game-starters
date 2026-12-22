@@ -36,11 +36,15 @@ var GAME_ID=(location.hash.match(/g\\d\\d/)||[''])[0],GAME_PATH='/hub/games/'+GA
 /* the files carried by this page are answered from it; everything else goes to the network */
 (function(){var net=window.fetch;window.fetch=function(u,o){var p=String(u&&u.url||u).split('?')[0].split('/').slice(-2).join('/'),f=GAME_FILES[p];return f?Promise.resolve(f()):net.call(window,u,o)}})();
 /* a page kept by the browser runs before its frame has been laid out: a game measures the screen as it starts, so it waits for one */
-function PLAY(id,css,world,run){if(id!==GAME_ID)return;if(!innerWidth||!innerHeight){setTimeout(PLAY,16,id,css,world,run);return}if(world){STYLE(WORLD_CSS);WORLD()}if(css)STYLE(css);run()}
+function PLAY(id,css,world,run){if(id!==GAME_ID)return;if(!innerWidth||!innerHeight){setTimeout(PLAY,16,id,css,world,run);return}document.getElementById('wait').remove();if(world){STYLE(WORLD_CSS);WORLD()}if(css)STYLE(css);run()}
 function STYLE(t){var s=document.createElement('style');s.textContent=t;document.head.appendChild(s)}
 """
     out = ['<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Trò chơi</title>'
-           f"<style>{css}</style></head><body><canvas id=\"fx\"></canvas>\n",
+           f"<style>{css}</style></head><body><canvas id=\"fx\"></canvas>"
+           # shown while a first download is still coming in; PLAY takes it away
+           "<style>#wait{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;font-weight:900;font-size:clamp(20px,4vmin,30px);color:#2a2f7a}"
+           "#wait i{display:flex;gap:12px}#wait b{width:16px;height:16px;border-radius:50%;background:#ff8a2b;animation:wt .9s ease-in-out infinite alternate}#wait b:nth-child(2){animation-delay:.2s}#wait b:nth-child(3){animation-delay:.4s}"
+           "@keyframes wt{to{transform:translateY(-14px)}}</style><div id=\"wait\">Đang mở trò chơi…<i><b></b><b></b><b></b></i></div>\n",
            js(head), js(f"GAME_FILES['rino/manifest.json']=function(){{return new Response({json.dumps(man)})}};"),
            js(lion("wave") + lion("idle"))]
     out += [js(text(f"shared/{n}.js")) for n in ("voice", "sentences", "engine", "lion")]
