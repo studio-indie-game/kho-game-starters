@@ -100,9 +100,9 @@ def master(k):
     rb = RubberBandStretcher(SR, 1, Option.PROCESS_OFFLINE | Option.ENGINE_FINER | Option.FORMANT_SHIFTED, TEMPO if len(k.split()) > 4 else WORD_TEMPO if len(k.split()) < 3 and not k.startswith('letter ') and LINES[k][1] == WORD else 1.0, 2 ** (SEMITONES / 12))
     x = np.ascontiguousarray(x[None, :]); rb.set_max_process_size(x.shape[1]); rb.study(x, True); rb.process(x, True)
     y = rb.retrieve(rb.available())[0] if rb.available() > 0 else x[0]
-    e = np.array([np.sqrt((y[i:i + 240] ** 2).mean()) for i in range(0, max(len(y) - 240, 1), 240)]); on = np.where(e > max(.004, e.max() * .03))[0]
+    e = np.array([np.sqrt((y[i:i + 240] ** 2).mean()) for i in range(0, max(len(y) - 240, 1), 240)]); on = np.where(e > max(.0015, e.max() * .008))[0]   # low enough to keep a soft first sound (hat, he's, bath)
     if not len(on): return 0
-    y = y[max(0, on[0] * 240 - 720):on[-1] * 240 + 1900].copy(); n = min(240, len(y) // 4); y[:n] *= np.linspace(0, 1, n); m = min(960, len(y) // 4); y[-m:] *= np.linspace(1, 0, m)
+    y = y[max(0, on[0] * 240 - 960):on[-1] * 240 + 1900].copy(); n = min(240, len(y) // 4); y[:n] *= np.linspace(0, 1, n); m = min(960, len(y) // 4); y[-m:] *= np.linspace(1, 0, m)
     y = pauses(y, .3 if re.search(r'[.?!,] ', LINES[k][0]) else .12)
     loud = e[e > e.max() * .2]; y *= 10 ** (-19 / 20) / np.sqrt((loud ** 2).mean())
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af', 'alimiter=limit=0.84:level=false', '-b:a', '48k', os.path.join(OUT, name(k) + '.mp3')],
