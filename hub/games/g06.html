@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đúng hay sai</title><link rel="stylesheet" href="../shared/lion.css?v=39"><link rel="stylesheet" href="../shared/world.css?v=39"><style>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đúng hay sai</title><link rel="stylesheet" href="../shared/lion.css?v=40"><link rel="stylesheet" href="../shared/world.css?v=40"><style>
 .pc{width:var(--pw);pointer-events:none}
 .pc .in6{background:linear-gradient(180deg,#fffdf6,#ffeec9);border-radius:18px;border:4px solid #e2b06a;box-shadow:0 7px 0 #b97f3d,0 14px 18px rgba(30,20,60,.25);display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 12px 12px;box-sizing:border-box}
 .pc .in6 .pp{width:calc(var(--pw)*.42);height:calc(var(--pw)*.34)}.pc .in6 .pp svg,.pc .in6 .pp img{width:100%;height:100%;object-fit:contain}
@@ -8,7 +8,7 @@
 .tf6{position:absolute;z-index:16;bottom:max(16px,env(safe-area-inset-bottom));width:min(38vw,230px);height:clamp(64px,13vmin,96px);border-radius:24px;color:#fff;font-weight:900;font-size:clamp(22px,4.6vmin,36px);display:flex;align-items:center;justify-content:center;gap:.4em;cursor:pointer;touch-action:manipulation;transition:transform .09s,opacity .2s}
 .tf6:active{transform:translateY(6px)}.tf6 svg{width:1.2em;height:1.2em}
 .tf6.y{right:calc(50% - min(40vw,250px));background:#45b84f;box-shadow:0 8px 0 #2b8637}.tf6.n{left:calc(50% - min(40vw,250px));background:#f0573f;box-shadow:0 8px 0 #b93422}
-</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=39"></script><script src="../shared/sentences.js?v=39"></script><script src="../shared/engine.js?v=39"></script><script src="../shared/lion.js?v=39"></script><script src="../shared/world.js?v=39"></script><script>
+</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=40"></script><script src="../shared/sentences.js?v=40"></script><script src="../shared/engine.js?v=40"></script><script src="../shared/lion.js?v=40"></script><script src="../shared/world.js?v=40"></script><script>
 (function(){
 /*@ {"title":"Đúng hay sai","scene":"garden"} */
 /* A toy workshop that posts picture parcels. A true parcel is stamped and flown out by balloon; a false one drops into the shredder. */
@@ -47,7 +47,7 @@ function other(r){const z=rows.filter(x=>x.o!==r.o&&x.s!==r.s&&!x.s.toLowerCase(
 L.game({title:'Đúng hay sai',scene:'garden',rounds:10,gap:10,tags:['g Ngữ pháp','v Đọc hiểu'],badge:{t:'Trả lời đúng trong 4 giây 5 lần',k:'early',n:5},
  how:'Mỗi gói quà có một hình và một câu. Câu đúng với hình thì bấm Đúng: gói quà được đóng dấu và bay đi. Câu sai thì bấm Sai: gói rơi vào máy cắt giấy. Nếu gói chỉ có cái loa, hãy nghe xem Rino có đọc đúng câu trên gói không. Trả lời nhầm hay để gói trôi mất đều mất 1 tim.',
  endText:()=>'Đã gửi đi '+sent+' gói quà đúng!',
- setup(){document.body.classList.add('sent');rows=L.sents();W.open({size,step,lay,back,front});plan=[];for(let k=0;k<4;k++)plan.push(...L.shuffle([1,1,0,0]));for(const[k,t,c]of[['n','Sai',CX],['y','Đúng',CK]]){const b=L.el('tf6 '+k,c+'<span>'+t+'</span>',L.stage);b.style.pointerEvents='auto';btn[k]=b;L.tap(b,()=>st&&!st.end&&st.ready&&st.answer(k==='y'))}
+ setup(){document.body.classList.add('sent');{const all=L.sents(),ok=all.filter(x=>!/n't\b/.test(x.s)&&x.s.toLowerCase().includes(x.o.word.toLowerCase()));rows=ok.length>5?ok:all}/* the picture must decide: no "No, it isn't", and the pictured word is in the sentence */W.open({size,step,lay,back,front});plan=[];for(let k=0;k<4;k++)plan.push(...L.shuffle([1,1,0,0]));for(const[k,t,c]of[['n','Sai',CX],['y','Đúng',CK]]){const b=L.el('tf6 '+k,c+'<span>'+t+'</span>',L.stage);b.style.pointerEvents='auto';btn[k]=b;L.tap(b,()=>st&&!st.end&&st.ready&&st.answer(k==='y'))}
   const f=ok=>st&&!st.end&&st.ready?btn[(st.truth===ok)?'y':'n']:null;window.__a=()=>f(true);window.__bad=()=>f(false)},
  round(i){palTo=clamp(i/9,0,1);const b=again.length&&i%2?again.shift():null,r=b?b.r:rows[(i*7+3)%rows.length]&&L.pickN(rows,1,rows.filter(x=>x===(st&&st.r)))[0],z=other(r),truth=b?b.truth:(!z||!!plan[i%plan.length]),pic=!!r.o.drawn,s={i,r,truth,end:false,ready:false,t0:0};st=s;
   const wrong=z||r,text=pic?(truth?r.s:wrong.s):r.s,voice=pic?text:(truth?r.s:wrong.s);
