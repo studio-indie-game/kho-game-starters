@@ -69,8 +69,8 @@ const L={E,U,$,$$,mk,wait:E.wait,pick:E.pick,shuffle:E.shuffle,STAR};
 /* The rig of Rino, once and after the pictures of the lesson: resolves to the address of rino.json when its scripts are ready.
    The one-file build (play.html) carries the rig itself and gives window.GAME_RIG. */
 L.pic=pic;let rigP=null;L.rig=()=>rigP||(rigP=window.GAME_RIG||(async()=>{if(document.readyState!=='complete')await new Promise(ok=>addEventListener('load',ok,{once:true}));
- const url=new URL('../shared/rino/rino.json?v=47',location.href).href;fetch(url).catch(()=>{});
- await Promise.all(['rino','life'].map(n=>new Promise((ok,no)=>{const q=document.createElement('script');q.async=false;q.src='../shared/rino/'+n+'.js?v=47';q.onload=ok;q.onerror=no;document.head.appendChild(q)})));return url})());
+ const url=new URL('../shared/rino/rino.json?v=48',location.href).href;fetch(url).catch(()=>{});
+ await Promise.all(['rino','life'].map(n=>new Promise((ok,no)=>{const q=document.createElement('script');q.async=false;q.src='../shared/rino/'+n+'.js?v=48';q.onload=ok;q.onerror=no;document.head.appendChild(q)})));return url})());
 L.sfx=(n,a)=>{if(!mute&&E.SFX[n])E.SFX[n](a)};
 L.speak=t=>{const ab=/^([A-Z])([a-z])$/.exec(t);if(ab&&ab[1].toLowerCase()===ab[2]&&E.PRELIT)t='letter '+ab[2];if(!mute)E.speak(t,[])};
 L.art=(o,cls='')=>o.html?o.html.replace('class="art txt"','class="art txt '+cls+'"'):E.art(o.k,cls);
@@ -274,6 +274,7 @@ L.game=function(g){G=g;rounds=g.rounds||8;/* v23 lesson play (unit handed in by 
   sc.querySelectorAll('.bf').forEach((el,i)=>{const w=el.firstElementChild,p=i*2.3;L.calm(el,s=>{el.style.transform=`translate(${(8-8*Math.cos(s*TAU/20+p)).toFixed(2)}vmin,${(-3*L.wave(s,13,p)).toFixed(2)}vmin) rotate(${(5*L.wave(s,8,p)).toFixed(1)}deg)`;if(w)w.style.transform=`scaleX(${(.74+.26*Math.cos(s*TAU/.9+p)).toFixed(3)})`})});
  const top=mk('div','top');top.innerHTML=`<button class="rb" id="back" aria-label="Quay lại">${BACK}</button><div class="title">${g.title}</div><div class="prog" aria-label="Tiến độ"></div><button class="rb" id="snd" aria-label="Bật tắt âm thanh">${SOUND}</button>`;document.body.appendChild(top);prog=$('.prog',top);
  $('#back').onclick=()=>{L.sfx('tap');E.goBack()};
+ E.ready();
  $('#snd').onclick=()=>{mute=!mute;E.ambience&&E.ambience(!mute);try{(window.PetVoice?PetVoice.stop():speechSynthesis.cancel())}catch(e){}$('#snd .w').style.display=mute?'none':'';$('#snd .x').style.display=mute?'':'none'};
  hud=mk('div','hud21','<span class="hs" aria-label="Tim"></span><span class="mx off"></span><span class="pt" aria-label="Điểm">0</span><span class="nx22" aria-label="Huy hiệu tiếp theo"></span>');document.body.appendChild(hud);try{best=+localStorage.getItem('best21_'+GP.split('/').pop())||0}catch(e){}drawHud();drawNext();
  L.stage=mk('div','stage');document.body.appendChild(L.stage);
