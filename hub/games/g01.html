@@ -1,7 +1,7 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Chũi nghe lời</title><link rel="stylesheet" href="../shared/lion.css?v=29"><link rel="stylesheet" href="../shared/world.css?v=29"><style>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Chũi nghe lời</title><link rel="stylesheet" href="../shared/lion.css?v=30"><link rel="stylesheet" href="../shared/world.css?v=30"><style>
 .hole{width:var(--hw);height:var(--hw)}
 .hole canvas{position:absolute;left:0;top:0}
-.well{position:absolute;left:0;right:0;top:-60%;bottom:22%;overflow:hidden;border-radius:0 0 50% 50%/0 0 14% 14%;cursor:pointer}
+.well{position:absolute;left:0;right:0;top:-60%;bottom:22%;overflow:hidden;cursor:pointer}
 .mole{position:absolute;left:50%;bottom:0;width:var(--mw);height:var(--mh);margin-left:calc(var(--mw)/-2);will-change:transform}
 .mole .w-card{position:absolute;left:50%;top:43%;translate:-50% 0;--cs:calc(var(--mw)*.86);z-index:1}
 .mole{--cw:calc(var(--mw)*.86)}.mole .w-card.tx{height:calc(var(--cs)*.8);width:var(--cs);min-width:0}
@@ -10,7 +10,7 @@
 .hole.gold .w-card{outline:5px solid #ffd23f}
 .left{white-space:nowrap;position:absolute;z-index:7;font-weight:900;color:#2a2f7a;background:#fffaf2;border-radius:99px;padding:.2em .8em;font-size:clamp(14px,2.6vmin,20px);box-shadow:0 3px 0 rgba(42,47,122,.15);transform:translate(-50%,0)}
 .left b{color:#ff6a13}
-</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=29"></script><script src="../shared/sentences.js?v=29"></script><script src="../shared/engine.js?v=29"></script><script src="../shared/lion.js?v=29"></script><script src="../shared/world.js?v=29"></script><script>
+</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=30"></script><script src="../shared/sentences.js?v=30"></script><script src="../shared/engine.js?v=30"></script><script src="../shared/lion.js?v=30"></script><script src="../shared/world.js?v=30"></script><script>
 (function(){
 /*@ {"title":"Chũi nghe lời","scene":"garden"} */
 /* A vegetable garden. Moles come out of their holes holding a card; the child bonks the mole with the card Rino asked for. */
@@ -46,7 +46,7 @@ function size(){if(!mallet||!left)return;const{SW,SH,land,TOP}=W,cols=land?3:2,r
 const show=(h,f)=>{h.f=f;for(const k in h.face)h.face[k].style.display=k===f?'':'none'};
 /* ---------- motion ---------- */
 function step(dt){day+=(dayTo-day)*Math.min(1,dt*1.4);for(const h of holes){spring(h.up,h.to,h.to?210:260,h.to?15:26,dt);spring(h.sq,0,300,13,dt);spring(h.tl,0,90,6,dt)}}
-function lay(){for(const h of holes){const u=h.up.x,s=h.sq.x,t=W.time*2.2+h.i*1.7;h.m.style.visibility=u<.02&&!h.to?'hidden':'';h.m.style.transform=`translateY(${((1-u)*103).toFixed(2)}%) rotate(${(h.tl.x+Math.sin(t)*.02*u).toFixed(4)}rad) scale(${(1+s*.5).toFixed(4)},${(1-s+Math.sin(t*1.3)*.012*u).toFixed(4)})`;h.m.style.transformOrigin='50% 100%'}}
+function lay(){for(const h of holes){const u=h.up.x,s=h.sq.x,t=W.time*2.2+h.i*1.7;h.m.style.visibility=u<.02&&!h.to?'hidden':'';{const v=h.up.x>.02?'':'hidden';if(h.m.style.visibility!==v)h.m.style.visibility=v}h.m.style.transform=`translateY(${((1-u)*103).toFixed(2)}%) rotate(${(h.tl.x+Math.sin(t)*.02*u).toFixed(4)}rad) scale(${(1+s*.5).toFixed(4)},${(1-s+Math.sin(t*1.3)*.012*u).toFixed(4)})`;h.m.style.transformOrigin='50% 100%'}}
 /* ---------- the garden ---------- */
 const SKY=[['#54bdf0','#d4f3ff'],['#48b2ee','#c8efff'],['#6aa9ea','#ffe9c0'],['#7d77cf','#ffc29a']];
 function back(g){const{SW,SH,B,land,time}=W,HZ=SH*(land?.3:.27),d=W.clamp(day,0,SKY.length-1.001),a=SKY[Math.floor(d)],b=SKY[Math.floor(d)+1],k=d%1;
