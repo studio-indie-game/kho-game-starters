@@ -262,3 +262,10 @@ body.boss21 .hud21{background:#ffe08a}
 
 /* v23: the sea scene sun showed as a clipped orange square under the top bar */
 .sea .scene .sun{display:none}
+
+/* v28 notices: one at a time, readable on any scene */
+.flash{top:32%;font-size:clamp(30px,7vmin,64px);white-space:nowrap}.flash.long{font-size:clamp(22px,min(5vmin,5vw),44px)}
+.pts21{font-weight:900;line-height:1;font-size:clamp(28px,6vmin,52px);display:flex;flex-direction:column;align-items:center;gap:.12em;color:#fff;text-shadow:0 0 .12em #2a2f7a,0 .06em 0 #2a2f7a,.05em 0 0 #2a2f7a,-.05em 0 0 #2a2f7a,0 -.05em 0 #2a2f7a;z-index:61}
+.pts21 small{font-size:.5em;background:#fffaf2;color:#c2570c;text-shadow:none;border-radius:99px;padding:.2em .7em}
+.pts21.bd,.pts21.rec{font-size:clamp(18px,3.6vmin,30px);color:#fff}
+.tag22{transition:opacity .35s,transform .35s}.tag22.bye{opacity:0;transform:translateX(-50%) scale(.8)}

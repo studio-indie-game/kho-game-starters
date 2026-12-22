@@ -1,91 +1,63 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bắn bong bóng</title><link rel="stylesheet" href="../shared/lion.css?v=27n"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27n"></script><script src="../shared/engine.js?v=27n"></script><script src="../shared/lion.js?v=27n"></script><script>(function(){const E=window.E;
-/*@ {"title":"Bắn bong bóng","scene":"sky"} */
-const Q=L.quiz({skills:['listen','read','pic'],persist:true});const W=Q.W;
-const css=`
-.arena{position:absolute;left:0;right:0;bottom:0;top:max(86px,10vmin);touch-action:none}
-.bb{position:absolute;border-radius:50%;display:grid;place-items:center;transform:translate(-50%,-50%);transition:left .5s,top .5s}
-.bb::after{content:"";position:absolute;left:18%;top:12%;width:22%;height:14%;border-radius:50%;background:rgba(255,255,255,.7);transform:rotate(-30deg)}
-.bb .in{width:72%;height:72%;border-radius:50%;background:#fffaf2;display:grid;place-items:center;overflow:hidden}
-.bb .in .art{width:92%;height:92%}
-.bb .in{animation:bbob 2.6s ease-in-out infinite;animation-delay:var(--d,0s)}
-@keyframes bbob{0%,100%{transform:translateY(-4%) rotate(-3deg)}50%{transform:translateY(4%) rotate(3deg) scale(1.03)}}
-@media (prefers-reduced-motion:reduce){.bb .in{animation:none}}
-.bb.boom{animation:boom .35s ease-out forwards}
-@keyframes boom{to{transform:translate(-50%,-50%) scale(1.5);opacity:0}}
-.bb.wob{animation:wob .4s}
-@keyframes wob{30%{transform:translate(-50%,-50%) scale(1.12,.9)}60%{transform:translate(-50%,-50%) scale(.94,1.06)}}
-.can{position:absolute;left:50%;bottom:0;width:16vmin;height:16vmin;transform:translateX(-50%);pointer-events:none}
-.can .base{position:absolute;left:10%;right:10%;bottom:0;height:46%;border-radius:50% 50% 12% 12%;background:#2a2f7a}
-.can .bar{position:absolute;left:50%;bottom:30%;width:28%;height:70%;margin-left:-14%;border-radius:40% 40% 10% 10%;background:#ff7a1f;transform-origin:50% 100%}
-.can .ball{position:absolute;left:50%;bottom:12%;width:30%;aspect-ratio:1;margin-left:-15%;border-radius:50%;background:#ffc531}
-.shot{position:absolute;width:5vmin;height:5vmin;margin:-2.5vmin 0 0 -2.5vmin;border-radius:50%;background:#ffc531;box-shadow:0 0 0 .8vmin rgba(255,197,49,.35);pointer-events:none}
-svg.aim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.bb.ring{box-shadow:0 0 0 .9vmin #fff,0 0 0 1.8vmin #ffc531;animation:pulse .5s infinite alternate}
-.bb.fall{transition:top .7s cubic-bezier(.5,0,1,.6),opacity .7s;opacity:0}
-.clk8{position:absolute;left:50%;bottom:17.5vmin;transform:translateX(-50%);width:min(34vmin,46vw);height:1.6vmin;border-radius:1vmin;background:rgba(255,255,255,.5);overflow:hidden;display:none}.clk8.on{display:block}.clk8 i{display:block;height:100%;background:#ff7a1f;transform-origin:left}
-.hint{position:absolute;left:50%;bottom:17vmin;transform:translateX(-50%);font-weight:900;color:#fff;font-size:min(3.4vmin,20px);background:rgba(42,47,122,.5);padding:.3em .8em;border-radius:999px;white-space:nowrap}
-`;
-document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
-const COL=['#ff7a1f','#21bcc0','#9b7bff','#ff8fb3'];
-let A,can,aim,bubs=[],R=40,Wd=0,Hd=0,first=true;
-function layout(){Wd=A.clientWidth;Hd=A.clientHeight;R=Math.min(Wd/13,L.vmin()*6.4,Hd/9)}
-function fill(){layout();const cols=Math.max(4,Math.floor((Wd-R)/(2.1*R)));const rows=3;const have=bubs.length;
- const pool=L.shuffle(W);let k=0;
- for(let r=0;r<rows;r++)for(let c=0;c<cols-(r%2);c++){if(bubs.some(b=>b.r===r&&b.c===c))continue;const w=pool[k++%pool.length];const x=(Wd-(cols*2.1*R))/2+R*1.05+c*2.1*R+(r%2?R*1.05:0),y=R*1.1+r*R*1.85;
-  const d=L.el('bb pop',`<div class="in">${L.art(w)}</div>`,A);d._w=w.word;Object.assign(d.style,{left:x+'px',top:y+'px',width:2*R+'px',height:2*R+'px',background:''});const ci=Math.floor(Math.random()*COL.length);d.style.background=COL[ci];d.style.setProperty('--d',(-Math.random()*2.6).toFixed(2)+'s');bubs.push({d,w,x,y,x0:x,r,c,ci})}}
-let shooting=false;
-function angle(px,py){const cx=Wd/2,cy=Hd-L.vmin()*8;let a=Math.atan2(px-cx,cy-py);a=Math.max(-1.25,Math.min(1.25,a));return a}
-function guide(a){const cx=Wd/2,cy=Hd-L.vmin()*8;let x=cx,y=cy,vx=Math.sin(a),vy=-Math.cos(a);const pts=[[x,y]];for(let s=0;s<2;s++){let t=vx>0?(Wd-R*.5-x)/vx:vx<0?(R*.5-x)/vx:1e9;const ty=(R-y)/vy;if(ty<t){pts.push([x+vx*ty,R]);break}x+=vx*t;y+=vy*t;pts.push([x,y]);vx=-vx}
- aim.innerHTML=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-width="${L.vmin()*.9}" stroke-dasharray="${L.vmin()*.2} ${L.vmin()*2.2}" stroke-linecap="round" opacity=".9"/>`;can.querySelector('.bar').style.transform=`rotate(${a}rad)`}
-/* v21: one shot per round. A wrong bubble or the ceiling costs a heart and shows the right bubble; that word comes back.
-   A good shot also pops the touching bubbles of the same colour, and any bubbles left hanging fall (bonus points).
-   Level 1+: more look-alike words on the board. Level 2+: an aiming clock that fires for you when it runs out.
-   Level 3 and the boss: the whole board sways left and right. */
-const again=[];let clk,sway=0,swOn=false;
-function near(b,o){return Math.hypot(b.x0-o.x0,b.y-o.y)<R*2.35}
-const RM8=matchMedia('(prefers-reduced-motion:reduce)').matches;let tc8=0;let swT8=0;function swayLoop(t){if(!swOn||!t)swT8=0;if(!swOn)return;sway+=.016*(t&&swT8?Math.min(2.5,(t-swT8)/16.667):1);if(t)swT8=t;const dx=Math.sin(sway)*R*1.1;bubs.forEach(b=>{b.x=b.x0+dx;b.d.style.left=b.x+'px'});requestAnimationFrame(swayLoop)}
-L.game({title:'Bắn bong bóng',scene:'sky',rounds:8,tags:['v Từ vựng','v Nghe'],badge:{t:'Bắn bật tường trúng bóng đúng 2 lần',k:'bank',n:2},
- how:'Chạm vào bong bóng đúng để bắn trúng nó (bạn lớn có thể kéo ngón tay để ngắm và bắn bật tường). Mỗi lượt chỉ có 1 phát: bắn trượt hay trúng bóng sai là mất 1 tim. Trúng bóng đúng thì các bóng cùng màu dính liền cũng vỡ theo, được thêm điểm. Lên cấp có đồng hồ ngắm và bảng bóng lắc lư.',
- setup(){const p=L.el('play');A=L.el('arena','',p);aim=document.createElementNS('http://www.w3.org/2000/svg','svg');aim.setAttribute('class','aim');A.appendChild(aim);
-  can=L.el('can','<div class="bar"></div><div class="base"></div><div class="ball"></div>',A);clk=L.el('clk8','<i></i>',A);addEventListener('resize',layout)},
- async round(i){if(bubs.length<8)fill();const lv=L.level,boss=L.boss();
-  const want=lv>=3||boss;if(want&&!swOn){swOn=true;swayLoop()}if(!want&&swOn){swOn=false;bubs.forEach(b=>{b.x=b.x0;b.d.style.left=b.x+'px'})}
-  await L.wait(300);const cx=Wd/2,cy=Hd-L.vmin()*8,br=L.vmin()*2.5;
-  const reach=bubs.filter(b=>!bubs.some(o=>o!==b&&(()=>{const dx=b.x0-cx,dy=b.y-cy,l=dx*dx+dy*dy;let q=((o.x0-cx)*dx+(o.y-cy)*dy)/l;q=Math.max(0,Math.min(1,q));return Math.hypot(cx+dx*q-o.x0,cy+dy*q-o.y)<R+br*.85})()));
-  const cand=reach.length?reach:bubs.filter(b=>b.r===Math.max(...bubs.map(x=>x.r)));
-  let tb=null;if(again.length){tb=cand.find(b=>b.w===again[0]);if(!tb){const b=L.pick(cand);b.w=again[0];b.d._w=b.w.word;b.d.querySelector('.in').innerHTML=L.art(b.w);tb=b}again.shift()}
-  if(!tb)tb=L.pick(cand);const t=tb.w;
-  bubs.filter(b=>b!==tb&&b.w===t).forEach(b=>{const o=L.pick(W.filter(x=>x!==t));b.w=o;b.d._w=o.word;b.d.querySelector('.in').innerHTML=L.art(o)});
-  if(lv>=1||boss){const sim=W.filter(x=>x!==t&&x.cat&&x.cat===t.cat);if(sim.length)bubs.filter(b=>b!==tb&&near(b,tb)).slice(0,2+lv).forEach(b=>{const o=L.pick(sim);b.w=o;b.d._w=o.word;b.d.querySelector('.in').innerHTML=L.art(o)})}
-  window._t=t.word;const q=Q.round(i,{t});const gold=!boss&&i>0&&L.chance(.25);bubs.forEach(b=>b.d.classList.remove('gold22'));if(gold){L.tag('Lượt vàng: bắn trúng bóng đúng được thêm điểm');can.classList.add('gold22')}else can.classList.remove('gold22')
-  q.call('Pop','wave');
-  window.__a=()=>tb.d;/* test hook */
-  const hint=first?L.el('hint','Chạm vào bong bóng để bắn. Chỉ 1 phát!',A):null;first=false;
-  return new Promise(res=>{let ang=0,down=false,ended=false,tmo=0,bounced=false;
-   const pos=e=>{const r=A.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-   let p0=null,moved=false;/* v24: a tap on a bubble shoots at that bubble; a drag aims by hand (bank shots) */
-   A.onpointerdown=e=>{if(shooting||ended)return;down=true;moved=false;p0=pos(e);try{A.setPointerCapture(e.pointerId)}catch(_){}ang=angle(...p0)};
-   A.onpointermove=e=>{if(!down||shooting)return;const q=pos(e);if(!moved&&Math.hypot(q[0]-p0[0],q[1]-p0[1])>L.vmin()*2.2)moved=true;if(moved){ang=angle(...q);guide(ang)}};
-   A.onpointerup=e=>{if(!down||shooting||ended)return;down=false;aim.innerHTML='';if(moved){if(hint)hint.remove();fire(ang);return}
-    const q=pos(e);let hb=null,bd=R*1.35;for(const b of bubs){const d=Math.hypot(b.x-q[0],b.y-q[1]);if(d<bd){bd=d;hb=b}}if(!hb)return;if(hint)hint.remove();fire(angle(hb.x,hb.y),hb)};
-   if(lv>=2||boss){const T=(lv>=3||boss?5:6.5)*1000;clk.classList.add('on');const an=clk.firstChild.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:T,easing:'linear',fill:'forwards'});
-     tmo=setTimeout(()=>{if(shooting||ended)return;down=false;aim.innerHTML='';L.flash('Hết giờ ngắm!');fire(ang)},T);clk._an=an}
-   const fire=(a,only)=>{if(ended)return;ended=true;clearTimeout(tmo);clk.classList.remove('on');if(clk._an)clk._an.cancel();shooting=true;L.sfx('whoosh');const cx=Wd/2,cy=Hd-L.vmin()*8;try{can.animate([{translate:'0 0',scale:'1 1'},{translate:'0 '+L.vmin()*1.8+'px',scale:'1.1 .88'},{translate:'0 0',scale:'1 1'}],{duration:260,easing:'ease-out'});const cr=can.getBoundingClientRect();L.ring(cr.left+cr.width/2+Math.sin(a)*cr.height*.6,cr.top+cr.height*.2,'#ffc531')}catch(_){}const s=L.el('shot','',A);let x=cx,y=cy,vx=Math.sin(a),vy=-Math.cos(a),sp=L.vmin()*2.2,br=L.vmin()*2.5;bounced=false;
-    let tl=0;const step=t=>{const f=t&&tl?Math.min(2.5,(t-tl)/16.667):1;if(t)tl=t;const st=sp*f/3;for(let k=0;k<3;k++){x+=vx*st;y+=vy*st;if(x<br){x=br;vx=-vx;bounced=true}if(x>Wd-br){x=Wd-br;vx=-vx;bounced=true}
-      const hitB=only?(Math.hypot(only.x-x,only.y-y)<R+br*.8?only:null):bubs.find(b=>Math.hypot(b.x-x,b.y-y)<R+br*.8);
-      if(hitB||y<br){s.remove();return done(hitB)}}
-     s.style.left=x+'px';s.style.top=y+'px';if(!RM8&&(tc8++&1)){const d=L.el('shot','',A);Object.assign(d.style,{left:x+'px',top:y+'px',opacity:.7,transform:'scale(.7)'});d.animate([{opacity:.7,transform:'scale(.7)'},{opacity:0,transform:'scale(.15)'}],{duration:380,easing:'ease-out'}).onfinish=()=>d.remove()}requestAnimationFrame(step)};step()};
-   const end=ms=>{A.onpointerdown=A.onpointermove=A.onpointerup=null;setTimeout(()=>{shooting=false;res()},ms)};
-   const done=async b=>{if(b&&b.w===t){const grp=[b],st=[b];while(st.length){const c=st.pop();bubs.forEach(o=>{if(!grp.includes(o)&&o.ci===b.ci&&near(o,c)){grp.push(o);st.push(o)}})}
-      const r=b.d.getBoundingClientRect();L.hit([r.left+R,r.top+R]);if(bounced){L.bonus(15,'bật tường');L.tally('bank')}if(gold)L.bonus(20,'lượt vàng');q.speak();
-      grp.forEach((g,k)=>setTimeout(()=>{const gr=g.d.getBoundingClientRect();try{L.ring(gr.left+R,gr.top+R,COL[g.ci]);if(k===0)L.spokes(gr.left+R,gr.top+R,'#fff')}catch(_){}g.d.classList.add('boom');L.sfx('pop');setTimeout(()=>g.d.remove(),400)},k*90));
-      bubs=bubs.filter(x=>!grp.includes(x));
-      const top=Math.min(...bubs.map(x=>x.r));const keep=bubs.filter(x=>x.r===0);const st2=[...keep];while(st2.length){const c=st2.pop();bubs.forEach(o=>{if(!keep.includes(o)&&near(o,c)){keep.push(o);st2.push(o)}})}
-      const fall=bubs.filter(x=>!keep.includes(x));setTimeout(()=>fall.forEach(f=>{f.d.classList.add('fall');f.d.style.top=(Hd+R*2)+'px';setTimeout(()=>f.d.remove(),750)}),grp.length*90+150);bubs=bubs.filter(x=>keep.includes(x));
-      const extra=grp.length-1+fall.length;if(extra>0){L.addScore&&L.addScore(extra*3);setTimeout(()=>L.flash('+'+extra+' bóng!'),300)}
-      end(700+grp.length*90)}
-    else{if(b){b.d.classList.remove('wob');void b.d.offsetWidth;b.d.classList.add('wob')}L.miss(b?b.d:null);again.push(t);tb.d.classList.add('ring');L.say(t.word,'think',{show:'Bóng đúng là: '+t.word,voice:t.word});
-      await L.wait(1500);tb.d.classList.remove('ring');end(200)}};
-  })}
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bắn bong bóng</title><link rel="stylesheet" href="../shared/lion.css?v=28a"><link rel="stylesheet" href="../shared/world.css?v=28a"><style>
+.bb{width:var(--d);height:var(--d);cursor:pointer;display:grid;place-items:center}
+.bb canvas{position:absolute;inset:0}
+.bb .in{position:relative;width:66%;height:66%;display:grid;place-items:center}
+.bb .in .art{width:100%;height:100%}
+.bb .in b{color:#143a6b;font-weight:900;text-align:center;line-height:1.02;font-size:min(calc(var(--d)*.2),calc(var(--d)*1.2/var(--n)))}
+.bb.show{filter:drop-shadow(0 0 16px #fff36b) drop-shadow(0 0 6px #ffd23f)}
+</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=28a"></script><script src="../shared/sentences.js?v=28a"></script><script src="../shared/engine.js?v=28a"></script><script src="../shared/lion.js?v=28a"></script><script src="../shared/world.js?v=28a"></script><script>
+(function(){
+/*@ {"title":"Bắn bong bóng","scene":"sea"} */
+/* Under the sea. Clams breathe out bubbles with pictures; Rino's submarine shoots the bubble the child taps before it floats away. */
+const {mix,ss,hash,sp,spring,lg,rg,rr,ell,poly,sprite,put,place,clamp,EASE}=W,Q=L.quiz(),ask=W.asker(Q);
+let D=120,bs=[],fizz=[],shot=null,round=null,sub={x:sp(),y:sp(),r:sp(),j:sp()},ink=0,fish=[],cx=[];
+const COL=['#ffd6ea','#d9f2ff','#e4ffd9','#fff0c2','#eadcff'];
+const inner=w=>'<div class="in">'+(w.txt||!w.drawn?'<b style="--n:'+Math.max(...w.word.split(' ').map(x=>x.length),4)+'">'+w.word+'</b>':L.art(w))+'</div>';
+function bubble(g,w,c){const r=w/2;g.fillStyle='rgba(255,255,255,.9)';ell(g,r,r,r*.97);g.fill();g.fillStyle=rg(g,r,r,r*.55,r*.97,'#ffffff',c);ell(g,r,r,r*.92);g.fill();g.strokeStyle='rgba(255,255,255,1)';g.lineWidth=r*.05;ell(g,r,r,r*.93);g.stroke();g.fillStyle='rgba(255,255,255,.95)';ell(g,r*.5,r*.4,r*.17,r*.09,-.8);g.fill();ell(g,r*.32,r*.68,r*.05);g.fill()}
+function size(){const{SW,SH,B,land}=W,R=W.rino;D=Math.min(B*.235,SW*.36);document.body.style.setProperty('--d',D+'px');R.h=B*(land?.23:.19);sub.y.x=SH*.95;if(!sub.x.x)sub.x.x=SW/2;W.bubbleTop()}
+const lanes=n=>{const{SW,land}=W;return Array.from({length:n},(_,k)=>SW*(land?mix(.12,.88,n>1?k/(n-1):.5):mix(.22,.78,n>1?k/(n-1):.5)))};
+function step(dt){const q=round;for(const b of bs){b.t+=dt;if(b.st==='up'){b.y-=b.v*dt;b.x=b.x0+Math.sin(b.t*1.1+b.k*2)*D*.12;if(b.y<W.TOP-D*.5){if(!q||q.over||b.w!==q.q.t){b.st='gone'}else{b.st='gone';q.lost()}}}spring(b.s,b.to,130,b.to?9:16,dt);spring(b.sq,0,150,6,dt)}
+ bs=bs.filter(b=>b.st!=='gone'||(W.drop(b.e),false));
+ spring(sub.x,sub.to==null?W.SW/2+Math.sin(W.time*.5)*W.SW*.06:sub.to,sub.to==null?14:90,sub.to==null?6:16,dt);spring(sub.r,clamp(sub.x.v/W.SW*.3,-.24,.24)+Math.sin(W.time*1.3)*.025,90,11,dt);spring(sub.j,0,150,10,dt);
+ if(shot){shot.t+=dt/.3;const u=shot.t,x=mix(shot.x,shot.b.x,u),y=mix(shot.y,shot.b.y,u);shot.px=x;shot.py=y;if(Math.random()<dt*50)W.part({x,y:y+6,vy:-W.B*.05,l:.6,r:W.B*.006,c:'#e9fbff',a:.8});if(u>=1){const s=shot;shot=null;s.hit()}}
+ if(fizz.length<46&&Math.random()<dt*9)fizz.push({x:hash(Math.floor(Math.random()*7))*W.SW,y:W.SH*.95,r:W.B*(.003+.008*Math.random()),k:Math.random()*9});for(const f of fizz){f.y-=W.B*(.09+f.r*.012)*dt;f.x+=Math.sin(W.time*2+f.k)*12*dt}fizz=fizz.filter(f=>f.y>W.SH*.1);
+ if(!fish.length)for(let i=0;i<9;i++)fish.push({x:Math.random()*W.SW,y:hash(i)*.55+.16,z:.5+hash(i+3)*.7,d:i%2?1:-1,c:i%5});for(const f of fish){f.x+=f.d*W.B*.05*f.z*(1+(ink>0?3:0))*dt;if(f.x>W.SW+60)f.x=-60;if(f.x<-60)f.x=W.SW+60}ink=Math.max(0,ink-dt/1.6)}
+function lay(){const R=W.rino;R.x=sub.x.x;R.y=sub.y.x+sub.j.x-R.h*.2+Math.sin(W.time*1.3)*R.h*.02;R.r=sub.r.x;for(const b of bs){const w=Math.sin(b.t*3+b.k)*.018;place(b.e,b.x,b.y,{s:Math.max(0,b.s.x),sx:1+w+b.sq.x*.3,sy:1-w-b.sq.x*.3,r:Math.sin(b.t*.9+b.k)*.05})}}
+/* ---------- the sea ---------- */
+let deep=0,deepTo=0;
+function back(g){const{SW,SH,B,time}=W;deep+=(deepTo-deep)*.008;const c0=W.mixC('#5fd3ee','#2b79c9',deep),c1=W.mixC('#1e86c6','#152f7d',deep);g.fillStyle=lg(g,0,SH,c0,W.mixC('#33aede','#1f4fa8',deep),c1);g.fillRect(0,0,SW,SH);
+ /* light from above */
+ for(let i=0;i<6;i++){const x=SW*(i+.5)/6+Math.sin(time*.25+i*2)*B*.12,w=B*(.07+.07*hash(i));g.fillStyle=lg(g,0,SH*.85,'rgba(255,255,255,'+(.2-.11*deep)+')','rgba(255,255,255,0)');poly(g,x-w*.5,0,x+w*.5,0,x+w*1.6-B*.18,SH*.85,x-w*1.4-B*.18,SH*.85);g.fill()}
+ const far=W.mixC('#3aa3d4','#2358a8',deep),mid=W.mixC('#2787bd','#1c478f',deep);W.ridge(g,SH,SH*.78,B*.2,B*.33,far,far,1);W.ridge(g,SH,SH*.86,B*.15,B*.25,mid,mid,4);
+ for(const f of fish){const s=B*.045*f.z,y=f.y*SH+Math.sin(time*1.2+f.x*.01)*B*.02;g.save();g.translate(f.x,y);g.scale(f.d,1);const c=['#ff9f43','#ffe066','#ff7fa8','#a6f0c6','#c9a7ff'][f.c];g.globalAlpha=.55+.35*f.z;g.fillStyle=c;const tw=Math.sin(time*9+f.y*30)*.35;poly(g,-s*.7,0,-s*1.5,-s*.55+tw*s*.4,-s*1.5,s*.55+tw*s*.4);g.fill();ell(g,0,0,s,s*.6);g.fill();g.fillStyle='rgba(255,255,255,.5)';ell(g,s*.1,-s*.02,s*.12,s*.5);g.fill();g.fillStyle='#17204d';ell(g,s*.55,-s*.12,s*.1);g.fill();g.restore()}g.globalAlpha=1;
+ g.fillStyle='rgba(255,255,255,.6)';for(const f of fizz){ell(g,f.x,f.y,f.r);g.fill()}
+ /* the sandy bed */
+ g.fillStyle=lg(g,SH*.86,SH,W.mixC('#ffe7ad','#a9a4c9',deep*.7),W.mixC('#eec67a','#7d77b0',deep*.7));g.beginPath();g.moveTo(0,SH);for(let x=0;x<=SW+20;x+=20)g.lineTo(x,SH*.91-Math.sin(x/(B*.23))*B*.012-Math.sin(x/(B*.09)+2)*B*.005);g.lineTo(SW,SH);g.fill();
+ for(let i=0;i<13;i++){const x=SW*(i+hash(i)*.8)/13,h=B*(.11+.13*hash(i+5)),y=SH*(.925+.05*hash(i+8));if(i%3===2)coral(g,x,y,h*.62,['#ff7fa8','#ffa04d','#b88bff'][i%4%3],i);else weed(g,x,y,h,i%2?'#2fae7d':'#58c763',i)}
+ /* clams that breathe out the bubbles */
+ for(const x of cx)clam(g,x,SH*.945,B*.075)}
+function weed(g,x,y,h,c,k){g.strokeStyle=c;g.lineCap='round';for(let j=-1;j<2;j++){const hh=h*(1-.25*Math.abs(j)),s=Math.sin(W.time*1.3+k+j)*h*.16;g.lineWidth=h*.085;g.beginPath();g.moveTo(x+j*h*.11,y);g.bezierCurveTo(x+j*h*.2-s*.4,y-hh*.35,x+j*h*.05+s,y-hh*.6,x+j*h*.24+s*1.3,y-hh);g.stroke()}}
+function coral(g,x,y,h,c,k){put(g,sprite('co'+c+Math.round(h),h*1.5,h*1.1,(q,w,z)=>{q.strokeStyle=c;q.lineCap='round';const br=(a,b,l,t,n)=>{const e=a+Math.cos(t)*l,f=b+Math.sin(t)*l;q.lineWidth=h*.05*(n+1);q.beginPath();q.moveTo(a,b);q.lineTo(e,f);q.stroke();if(n>0){br(e,f,l*.72,t-.5,n-1);br(e,f,l*.72,t+.45,n-1)}};br(w/2,z,h*.33,-Math.PI/2,3)}),x,y-h*.5)}
+function clam(g,x,y,r){const o=.22+.1*Math.sin(W.time*2+x);g.fillStyle='#8a4fa8';ell(g,x,y,r,r*.34);g.fill();for(const s of[1,0]){g.save();g.translate(x,y);g.rotate(s?0:-o*.4);g.fillStyle=s?'#d58be0':'#f0b0ee';g.beginPath();if(s)g.ellipse(0,0,r,r*.42,0,0,Math.PI);else g.ellipse(0,-r*.1,r,r*.62,0,Math.PI,W.TAU);g.fill();g.strokeStyle='rgba(120,50,140,.35)';g.lineWidth=r*.05;for(let k=-2;k<3;k++){g.beginPath();g.moveTo(k*r*.12,0);g.lineTo(k*r*.36,s?r*.33:-r*.55);g.stroke()}g.restore()}}
+function front(g){const{SW,SH,B,time}=W,h=W.rino.h;
+ if(shot){g.save();g.translate(shot.px,shot.py);g.rotate(time*9);g.fillStyle='#ffb03a';W.star5(g,B*.036);g.fill();g.fillStyle='#ffe08a';W.star5(g,B*.02);g.fill();g.restore()}
+ g.save();g.translate(sub.x.x,sub.y.x+sub.j.x);g.rotate(sub.r.x);const s=sprite('sub'+Math.round(h),h*1.7,h*.95,(q,w,z)=>{const x=w*.5;q.fillStyle='#e08a1c';rr(q,w*.03,z*.42,w*.1,z*.3,w*.02);q.fill();q.fillStyle=lg(q,z*.2,z*.9,'#ffe066','#f5a623');q.beginPath();q.ellipse(x,z*.6,w*.41,z*.31,0,0,7);q.fill();q.fillStyle='#e8553d';rr(q,x-w*.2,z*.22,w*.4,z*.13,z*.06);q.fill();q.fillStyle='rgba(255,255,255,.45)';ell(q,x-w*.1,z*.43,w*.22,z*.035);q.fill();for(const k of[-.23,0,.23]){q.fillStyle='#fff';ell(q,x+k*w,z*.62,z*.12);q.fill();q.fillStyle='#3d9fd8';ell(q,x+k*w,z*.62,z*.085);q.fill();q.fillStyle='rgba(255,255,255,.7)';ell(q,x+k*w-z*.03,z*.59,z*.025);q.fill()}});g.drawImage(s,-h*.85,-h*.64,h*1.7,h*.95);
+ g.fillStyle='#c9702a';const pw=Math.abs(Math.sin(time*(8+Math.abs(sub.x.v)*.02)))*h*.17+2;ell(g,-h*.86,-h*.1,h*.03,pw);g.fill();g.restore();
+ if(ink>0){for(let i=0;i<9;i++){g.fillStyle='rgba(40,30,90,'+(.5*Math.min(1,ink*2))+')';ell(g,sub.x.x+Math.cos(i*2.3)*B*.14*(1.3-ink*.5),sub.y.x-h*.6+Math.sin(i*1.7)*B*.09-(1-ink)*B*.1,B*(.07+.04*hash(i))*(1.4-ink*.6));g.fill()}}
+ for(let i=0;i<2;i++)weed(g,i?SW*.985:SW*.012,SH*1.01,B*.26,'#1f8f68',i*3)}
+/* ---------- play ---------- */
+function fire(b){const q=round;if(!q||q.over||q.busy||b.st!=='up')return;q.busy=true;sub.to=b.x;const t0=W.time;W.until(()=>{sub.to=b.x;return Math.abs(sub.x.x-b.x)<D*.16||W.time-t0>.45}).then(()=>{L.sfx('whoosh');sub.j.v+=W.B*.35;shot={t:0,x:sub.x.x,y:sub.y.x-W.rino.h*.9,b,hit(){const ok=b.w===q.q.t;if(ok)good(b,q);else bad(b,q)}}})}
+function pop(b){b.st='gone';W.splash(b.x,b.y,D*.4,'#ffffff',18);for(let i=0;i<12;i++){const a=i*.52;W.part({x:b.x+Math.cos(a)*D*.4,y:b.y+Math.sin(a)*D*.4,vx:Math.cos(a)*D*1.4,vy:Math.sin(a)*D*1.4-D*.4,d:2.5,l:.7,r:D*.05,c:COL[i%5]})}L.sfx('pop')}
+function good(b,q){q.over=true;pop(b);const p=W.item('bb',inner(b.w));p.style.pointerEvents='none';const y=b.y;L.hit([b.x,y]);if(q.n===1&&W.time-q.t0<4){L.bonus(10,'bắn nhanh');L.tally('bank')}if(q.gold)L.bonus(20,'ngọc trai');q.q.speak();
+ W.tween(.8,u=>place(p,mix(b.x,sub.x.x,u),mix(y,sub.y.x-W.rino.h*.8,u*u)-Math.sin(u*Math.PI)*W.B*.12,{s:1-u*.6,r:u*3}),'lin').then(()=>{W.drop(p);W.rino.jump();sub.j.v+=W.B*.2;L.sfx('star')});
+ bs.filter(x=>x!==b&&x.st==='up').forEach((x,k)=>W.after(.12*k+.15).then(()=>{if(x.st==='up')pop(x)}));W.after(1).then(()=>q.end())}
+function bad(b,q){q.over=true;b.sq.v=9;ink=1;W.kick(.8);L.miss([b.x,b.y]);const g=bs.find(x=>x.w===q.q.t&&x.st==='up');if(g){g.v=0;g.e.classList.add('show')}bs.forEach(x=>{x.v*=.2});ask.tell(q.q);W.after(1.6).then(()=>q.end())}
+L.game({title:'Bắn bong bóng',scene:'sea',rounds:8,gap:60,tags:['v Từ vựng','v Nghe'],badge:{t:'Bắn đúng trong 4 giây đầu ở 5 lượt',k:'bank',n:5},
+ how:'Trai biển thổi ra những bong bóng có hình. Nghe Rino rồi chạm vào bong bóng đúng, tàu ngầm sẽ bắn vỡ nó. Bắn nhầm, hoặc để bong bóng đúng nổi đi mất 2 lần là mất 1 tim.',
+ setup(){W.open({size,step,lay,back,front});W.rino.fast=1;const f=ok=>{const b=round&&!round.over&&!round.busy&&bs.find(b=>(b.w===round.q.t)===ok&&b.st==='up'&&b.s.x>.8);return b?b.e:null};window.__a=()=>f(true);window.__bad=()=>f(false)},
+ round(i){deepTo=Math.min(1,i*.13);const lv=L.level,boss=L.boss(),q=ask(i,{n:W.land?(lv>=1||boss?5:4):3}),st=round={q,over:false,busy:false,n:0,t0:W.time,gold:!boss&&i>0&&L.chance(.22)};if(st.gold)L.tag('Ngọc trai: bắn đúng được thêm điểm');q.call('Pop','wave');const v=(W.SH*.6)/([11,9.5,8.2,7][lv]*(boss?.85:1));
+  const wave=()=>{st.n++;const xs=lanes(q.opts.length);cx=xs;L.shuffle(q.opts).forEach((w,k)=>{const e=W.item('bb',inner(w));e.prepend(W.toEl(D,D,g=>bubble(g,D,COL[(k+i)%5])));const b={e,w,k,x0:xs[k],x:xs[k],y:W.SH*.72-(k%2)*D*(W.land?.6:.5),v:v*(1+.1*(k%2)),t:k*2,s:sp(0),to:0,sq:sp(),st:'up'};place(e,b.x,b.y,{s:0});L.tap(e,()=>fire(b));bs.push(b);W.after(k*.09).then(()=>{b.to=1;L.sfx('pop')})})};
+  return new Promise(res=>{st.end=()=>{bs.forEach(b=>{if(b.st==='up')pop(b)});sub.to=null;res()};st.lost=()=>{if(st.over)return;if(st.n<2){bs.forEach(b=>{if(b.st==='up')b.st='gone'});q.remind();wave();return}st.over=true;L.flash('Bong bóng bay mất rồi!');L.miss(null);ask.tell(q);W.after(1.6).then(()=>st.end())};wave()})}
 });
-})();</script></body></html>
+})();
+</script></body></html>

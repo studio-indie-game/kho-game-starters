@@ -117,12 +117,18 @@ function cardArt(w){const [a,b]=PALC[hsh(w)%PALC.length];const t=String(w);const
  else{fs=n<=3?36:n<=4?33:n<=5?29:n<=6?26:n<=8?22:Math.max(13,Math.min(18,76/(n*.52)));fit=n*fs*.56>76?` textLength="76" lengthAdjust="spacingAndGlyphs"`:'';txt=esc(t)}
  return `<rect x="8" y="12" width="84" height="76" rx="18" fill="${a}" ${st(4)}/><path d="M14 30q0-12 14-12h44" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/><circle cx="78" cy="76" r="5" fill="${b}" opacity=".5"/><circle cx="22" cy="78" r="3.5" fill="${b}" opacity=".45"/><text x="50" y="${58+fs*.12}" text-anchor="middle" font-family="'Patrick Hand','Baloo 2',cursive" font-weight="400" font-size="${fs}" fill="${OL}"${fit}>${txt}</text>`}
 const LBL={};
+/* pictures of the course words: hub/img/words/<slug>.webp (picked from the question bank and checked by eye, one picture = one word).
+   A word that is not here and has no drawing above is asked by ear only. */
+const PICS=new Set('apple arm armchair art baby bag balcony ball balloon banana baseball basketball bat bathroom beans bed bedroom bee bike bin bird birthday_cake birthday_party board body book bookcase boots bounce box boy bread bring_an_umbrella bucket bug build builder building_bricks burger bus cabinet cake camera candy car carrot catch chair cheese chicken clean clock cloudy cold come_home computer computers cow crab crayon crocodile cube cup dad dance desk dining_room dinosaur dirty do_homework doctor dog doll donkey door dress drink drive duck ear eat eat_breakfast eat_dinner eat_lunch egg elephant eraser eye face farmer fast fish flag flippers floor flower fly_a_kite food foot fox fries frog game garden get_to_school get_up giraffe girl glass gloves go_to_bed goat grandma grandpa grapes guitar hair hand hat head helicopter hippo hockey hold home homework horse hot house insect jam jeans jellyfish jug juice jump kick kitchen kite kiwi lamp leg lemon lemonade library lion lip listen_to_music living_room loud love lunch make_a_cake man mango map marble markers mask math milk mirror mom money monkey mop motorcycle mouth museum music naughty nod paint_a_picture pants paper park pear pen pencil pencil_case plane play_a_game play_soccer playground plum potato present put_on_a_scarf queen quiet rabbit rainbow raining read_a_book reading rhino rice ride_a_bike robot robots rug ruler run sausage scarecrow scary science score_goals sheep ship shirt shoes shower silly sing sing_a_song sink sit skateboard skirt sky sleep slide snack snake snorkel snowing socks sofa spoon stairs store street student sunny swim swimming_pool swing t_shirt table tablet take_a_bath take_photos teacher teddy_bear tennis throw tiger tomato town_center train tray tree truck tv umbrella violin wall water wear_a_coat window windy woman write_a_story yogurt zebra'.split(' '));
+const PICV='28a',picUrl=k=>new URL('../img/words/'+k+'.webp?v='+PICV,location.href).href,PRE={};
+const wordPic=w=>{const k=slug(w);return PICS.has(k)?k:null};
 function regWord(o){if(o.art){const k='x_'+slug(o.word);ART[k]=o.art;LBL[k]=o.word;o.k=k;o.drawn=true;return o}
+ {const pk=!o.image&&wordPic(o.word);if(pk){const k='p_'+pk;if(!ART[k]){const u=picUrl(pk);PRE[pk]=new Image();PRE[pk].src=u;ART[k]=`<image class="wpic" href="${u}" x="2" y="2" width="96" height="96"/>`}LBL[k]=o.word;o.k=k;o.drawn=true;o.pic=picUrl(pk);return o}}
  let k=W2K[String(o.word).toLowerCase()]||(ART[slug(o.word)]&&!o.image?slug(o.word):null);
  if(!k){k=slug(o.word);if(ART[k]&&o.image)k='u_'+k}
  if(!ART[k])ART[k]=o.image?`<rect x="6" y="6" width="88" height="88" rx="18" fill="#fff" ${st(3)}/><image href="${esc(o.image)}" x="10" y="10" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>`:cardArt(o.word);
  LBL[k]=o.word;o.k=k;o.drawn=!!(ART[k]&&!/<text /.test(ART[k]));return o}
-const hasArt=w=>{const k=W2K[String(w).toLowerCase()]||slug(w);return !!ART[k]&&!/<text /.test(ART[k])};
+const hasArt=w=>{if(wordPic(w))return true;const k=W2K[String(w).toLowerCase()]||slug(w);return !!ART[k]&&!/<text /.test(ART[k])};
 const label=k=>LBL[k]||String(k).replace(/_/g,' ');
 /* built-in units (from the LOOK unit framework sheet) */
 const UNITS={
@@ -170,10 +176,23 @@ U.cefr=CEFR;
 /* helpers every game uses */
 const isWord=o=>/^[a-z]+$/i.test(o.word);
 function words(opt={}){let a=U.words.slice();if(opt.single)a=a.filter(isWord);if(opt.min)a=a.filter(o=>o.word.length>=opt.min);if(opt.max)a=a.filter(o=>o.word.length<=opt.max);if(opt.drawn)a=a.filter(o=>o.drawn);return a}
-function sentence(o,i=0){const ps=U.patterns.filter(p=>/\{w\}/.test(p));if(!ps.length)return o.word.charAt(0).toUpperCase()+o.word.slice(1)+'!';let p=ps[i%ps.length];
+function fillSentence(o,i=0){const ps=U.patterns.filter(p=>/\{w\}/.test(p));if(!ps.length)return o.word.charAt(0).toUpperCase()+o.word.slice(1)+'!';let p=ps[i%ps.length];
  /* "Is he {w}?" -> "Is he a boy?": add a / an where English needs it, unless the pattern already has one or the word is plural or a school subject */
  if(/\b(is|it's|that's|this is|he|she|it|got|see|saw|seen|draw|found)\s\{w\}/i.test(p)&&!/\b(a|an|the|my|your|his|her)\s\{w\}/i.test(p)&&!/s$/i.test(o.word)&&!/^[A-Z]/.test(o.word)&&o.cat!=='uncount'&&!new Set(['bread','milk','cheese','water','juice','rice','meat','pasta','soup','tea','coffee','money','paper','homework','music','hair','food','fruit','chocolate','lemonade','sugar','salt']).has(o.word.toLowerCase()))p=p.replace('{w}',(/^[aeiou]/i.test(o.word)?'an ':'a ')+'{w}');
  return p.replace('{w}',o.word).replace(/\b([Aa]) (?=[aeiou])/g,'$1n ')}
+/* the sentences of this lesson: {o: the word object, s: the sentence, p: its pattern}. Hand-written ones (sentences.js) for the patterns of
+   the course; a pattern it does not know is filled the old way; a lesson with no pattern gets a plain sentence that fits the kind of word. */
+let SENTS=null;
+function sents(){if(SENTS)return SENTS;const LS=window.LessonSentences||{BANK:{},plain:()=>null},out=[],seen=new Set(),mine=new Map(U.words.map(o=>[o.word.toLowerCase(),o]));
+ const obj=w=>{const k=w.toLowerCase();if(!mine.has(k))mine.set(k,regWord({word:w,extra:1}));return mine.get(k)};
+ const add=(w,s,p)=>{if(seen.has(s))return;seen.add(s);out.push({o:typeof w==='string'?obj(w):w,s,p})};
+ const real=U.patterns.filter(p=>/\{w\}/.test(p)&&!U.noPattern),un=new Set(U.words.map(o=>o.word.toLowerCase()));
+ real.forEach(p=>{let rows=LS.BANK[p]?LS.BANK[p].concat(LS.BANK[p+'#body']||[]):null;if(!rows){U.words.forEach((o,i)=>{if(U.lf&&!LS.plain(o.word,0))return;add(o,fillSentence(o,U.patterns.indexOf(p)),p)});return}
+  if(LS.BANK[p+'#body']){const r=rows.filter(([w])=>un.has(w.toLowerCase()));if(r.length>=3)rows=r}
+  rows.forEach(([w,s])=>add(w,s,p))});
+ if(out.length<4)U.words.forEach((o,i)=>{const s=LS.plain(o.word,i);if(s)add(o,s,'plain')});
+ return SENTS=out}
+function sentence(o,i=0){const r=sents().filter(x=>x.o.word.toLowerCase()===o.word.toLowerCase());if(r.length)return r[i%r.length].s;const LS=window.LessonSentences;return LS&&LS.plain(o.word,i)||o.word.charAt(0).toUpperCase()+o.word.slice(1)+'!'}
 function audioFor(t){try{const q=String(t).toLowerCase().replace(/[^a-z' ]/g,' ').replace(/\s+/g,' ').trim().replace(/^(the|a|an) /,'');const o=U.words.find(o=>o.audio&&o.word.toLowerCase()===q);return o?o.audio:null}catch(e){return null}}
 let noteShown=false;
 function contentNote(msg){if(noteShown)return;noteShown=true;try{const t=$('.top');if(!t)return;const n=mk('div','unitchip',`<b>${esc(U.custom?U.name:'Từ gốc')}</b>${msg?`<span>${esc(msg)}</span>`:''}`);t.appendChild(n)}catch(e){}}
@@ -431,6 +450,6 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
-window.E={CEFR,BSTAT,bakeAll,wcCol,hasArt,core,U,UNITS,normUnit,words,needs,sentence,label,cardArt,regWord,contentNote,COLORS,NUMW,slug,$,$$,mk,RM,OL,SKIN,st,shine,STAR,SPEAKER,CHECK,CROSS,ART,art,CRIT,critter,A,note,noise,SFX,speak,burst,rain,center,flash,G,setWho,say,say0,react,meter,award,cheer,oops,stagePt,toScreen,draggable,ending,sunG,cloud,kid,bird,init,restart,goBack,fitStage,polish,wait,pick,shuffle,NUM,get muted(){return muted}};
+window.E={CEFR,BSTAT,bakeAll,wcCol,hasArt,core,U,UNITS,normUnit,words,needs,sentence,sents,fillSentence,picUrl,PRE,label,cardArt,regWord,contentNote,COLORS,NUMW,slug,$,$$,mk,RM,OL,SKIN,st,shine,STAR,SPEAKER,CHECK,CROSS,ART,art,CRIT,critter,A,note,noise,SFX,speak,burst,rain,center,flash,G,setWho,say,say0,react,meter,award,cheer,oops,stagePt,toScreen,draggable,ending,sunG,cloud,kid,bird,init,restart,goBack,fitStage,polish,wait,pick,shuffle,NUM,get muted(){return muted}};
 
 }
