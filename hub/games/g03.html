@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Tàu chữ</title><link rel="stylesheet" href="../shared/lion.css?v=27k"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27k"></script><script src="../shared/engine.js?v=27k"></script><script src="../shared/lion.js?v=27k"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Tàu chữ</title><link rel="stylesheet" href="../shared/lion.css?v=27l"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27l"></script><script src="../shared/engine.js?v=27l"></script><script src="../shared/lion.js?v=27l"></script><script>(function(){const E=window.E;
 /*@ {"title":"Tàu chữ","scene":"sky"} */
 let W=L.pool({single:true,max:7,need:5}).filter(o=>o.word.length>=3);if(W.length<4)W=E.words({single:true}).filter(o=>o.word.length>=3&&o.word.length<=8);
 const order=L.shuffle(W);
@@ -53,7 +53,7 @@ const css=`
 .tunnel .hill{position:absolute;inset:0;background:radial-gradient(ellipse at 38% 18%,#9be672,#62cc4c 62%,#48ae3a);border:.55vmin solid #2a2f7a;border-radius:55% 0 0 0/70% 0 0 0}
 .tunnel .mouth{position:absolute;left:12%;bottom:0;width:50%;height:66%;background:linear-gradient(#2c2560,#14103a);border:.55vmin solid #2a2f7a;border-bottom:0;border-radius:50% 50% 0 0/60% 60% 0 0;box-shadow:0 0 0 1.1vmin #c9b78f,0 0 0 1.65vmin #2a2f7a,inset 0 1vmin 1.6vmin rgba(0,0,0,.55)}
 /* the train */
-.eng::before{content:"";position:absolute;left:-9%;bottom:6%;width:14%;height:30%;background:#2a2f7a;clip-path:polygon(0 100%,100% 0,100% 100%)}
+.eng{margin-left:calc(var(--w)*.1)}.eng::before{content:"";position:absolute;left:-13%;bottom:30%;width:16%;height:7%;background:#2a2f7a;border-radius:1vmin}.eng .cow{position:absolute;right:-9%;bottom:6%;width:14%;height:30%;background:#2a2f7a;clip-path:polygon(0 0,100% 100%,0 100%)}
 .eng .boil{box-shadow:inset 0 -.8vmin 0 rgba(0,0,0,.14);background-image:linear-gradient(90deg,transparent 28%,rgba(42,47,122,.35) 28% 33%,transparent 33% 62%,rgba(42,47,122,.35) 62% 67%,transparent 67%)}
 .eng .boil::after{content:"";position:absolute;right:-4%;top:22%;width:30%;aspect-ratio:1;border-radius:50%;background:#ffe36b;border:.4vmin solid #2a2f7a;box-sizing:border-box;box-shadow:0 0 1.4vmin .4vmin rgba(255,227,107,.75)}
 .eng .cab::before{content:"";position:absolute;left:-8%;right:-8%;top:-9%;height:11%;background:#2a2f7a;border-radius:1vmin}
@@ -119,8 +119,9 @@ L.game({title:'Tàu chữ',scene:'sky',rounds:7,tags:['v Từ vựng','v Đánh 
   const w=t.word.toLowerCase(),n=w.length;
   const pw=P.clientWidth;const e=Math.min(L.vmin()*20,pw*.24);const tw=Math.min(L.vmin()*23,pw*.26)*.78;const wg=Math.min(L.vmin()*12.5,(pw*.95-e-tw)/(n*1.1));
   const tr=L.el('train come','',P);tr.style.setProperty('--e',e+'px');tr.style.setProperty('--w',wg+'px');
-  tr.innerHTML=`<div class="eng"><div class="cab"><div class="win">${L.art(t)}</div></div><div class="boil"></div><div class="chim"></div><div class="wh" style="left:6%"></div><div class="wh" style="left:62%"></div></div>`;
+  const ENG=`<div class="eng"><div class="cab"><div class="win">${L.art(t)}</div></div><div class="boil"></div><div class="chim"></div><div class="wh" style="left:6%"></div><div class="wh" style="left:62%"></div><div class="cow"></div></div>`;
   const wag=[...w].map((c,k)=>{const d=L.el('wagon',`<div class="box" style="--c:${COLS[k%COLS.length]}"><div class="slot"></div></div><div class="wh" style="left:8%;width:${wg*.3}px"></div><div class="wh" style="right:8%;width:${wg*.3}px"></div>`,tr);return d.querySelector('.slot')});
+  tr.insertAdjacentHTML('beforeend',ENG);
   tr.style.left=Math.max(0,(pw-tw-(e+n*wg*1.1))/2)+'px';
   await arrive(tr);
   const exp=!boss&&lv<3&&i>0&&L.chance(.3);if(exp){L.tag('Tàu tốc hành: chỉ có hình, đúng được thêm điểm');tr.querySelector('.eng').classList.add('gold22')}
