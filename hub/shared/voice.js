@@ -52,8 +52,13 @@ function out(c){if(!AN){AN=c.createAnalyser();AN.fftSize=1024;BF=new Float32Arra
 function level(){if(!TALK)return 0;if(!cur||!AN)return .35+.3*Math.sin(performance.now()/70);AN.getFloatTimeDomainData(BF);var q=0;for(var i=0;i<1024;i++)q+=BF[i]*BF[i];return Math.min(1,Math.sqrt(q/1024)*5)}
 function state(on){TALK=on;var f=window.PetVoice&&window.PetVoice.onstate;if(f)try{f(on)}catch(e){}}
 function stopClip(){state(false);playId++;if(cur){try{cur.onended=null;cur.stop()}catch(e){}cur=null;}}
+var RAW={};
+function getRaw(f){return RAW[f]||(RAW[f]=fetch(BASE+f+'.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).catch(function(e){delete RAW[f];throw e}))}
+/* brings the recordings of these texts in ahead, one after another so that they never crowd out the clip being asked for */
+function warm(list){var q=[];list.forEach(function(t){(parts(t)||[]).forEach(function(p){if(!bufs[p[0]]&&!RAW[p[0]]&&q.indexOf(p[0])<0)q.push(p[0])})});q=q.slice(0,40);
+ (function next(){var f=q.shift();if(f)(bufs[f]||getRaw(f)).then(next,next)})()}
 function getBuf(f){if(bufs[f])return bufs[f];var c=ac();
- var p=fetch(BASE+f+'.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(a){return new Promise(function(ok,no){c.decodeAudioData(a,ok,no)})});
+ var p=getRaw(f).then(function(a){delete RAW[f];return new Promise(function(ok,no){c.decodeAudioData(a,ok,no)})});
  bufs[f]=p;bufN.push(f);if(bufN.length>60)delete bufs[bufN.shift()];p.catch(function(){delete bufs[f]});return p;}
 /* the recordings that make up a text: one for the whole text, else the longest recorded pieces in order ("find the" + "sofa").
    "sofa|letter s|letter o" names the pieces, with a breath between them. null when any piece has no recording. */
@@ -95,5 +100,5 @@ function tts(t,o){
   return u;
  }catch(e){return null}
 }
-window.PetVoice={speak:speak,level:level,talking:function(){return TALK},pick:pick,key:vkey,has:function(t){return !!parts(t)},stop:function(){stopClip();try{S&&S.cancel()}catch(e){}},get name(){return voice?voice.name+' ('+voice.lang+')':''}};
+window.PetVoice={speak:speak,warm:warm,level:level,talking:function(){return TALK},pick:pick,key:vkey,has:function(t){return !!parts(t)},stop:function(){stopClip();try{S&&S.cancel()}catch(e){}},get name(){return voice?voice.name+' ('+voice.lang+')':''}};
 })();

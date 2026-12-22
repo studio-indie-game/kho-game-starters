@@ -94,8 +94,8 @@ R.fire=n=>{if(R.life)R.life.react(n==='praise'?'good':n==='wave'?'wave':'bad');e
 /* his eyes follow the child's finger (and the mouse), never the answer */
 for(const k of['pointerdown','pointermove'])addEventListener(k,e=>{if(R.life)R.life.look(e.clientX,e.clientY,k==='pointerdown'?1.4:.8)},{passive:true,capture:true});
 R.jump=()=>{R.hop=0};
-function rinoLoad(){const im=new Image();im.src='../img/lion/idle.webp';im.className='w-rino';root.insertBefore(im,cf);R.el=im;R.ar=474/600;if(/[?&]norig/.test(location.search))return;
- const s=document.createElement('script');s.src='../shared/rino/rino.js?v=44';s.onload=async()=>{try{await new Promise((ok,no)=>{const q=document.createElement('script');q.src='../shared/rino/life.js?v=44';q.onload=ok;q.onerror=no;document.head.appendChild(q)});const c=document.createElement('canvas');const z=Math.min(1,Math.max(.25,R.h*W.dpr/1076));[c.width,c.height]=RINO_CANVAS.size(z);const p=await window.RINO.load(new URL('../shared/rino/rino.json?v=44',location.href).href,{canvas:c,resolution:1,autoDensity:false,autoplay:false,width:c.width,height:c.height});p.app.ticker.stop();RINO_CANVAS.fit(p,z);p.step(.016);p.app.render();c.className='w-rino';R.el.replaceWith(c);R.el=c;R.ar=RINO_CANVAS.w;R.hr=RINO_CANVAS.h;R.rig=p;R._w=0;R.life=window.RINO_LIFE(p,{calm:RM});R.life.react('wave')}catch(e){console.warn('rino rig',e)}};document.head.appendChild(s)}
+function rinoLoad(){const im=new Image();im.src=L.pic('idle');im.className='w-rino';root.insertBefore(im,cf);R.el=im;R.ar=474/600;if(/[?&]norig/.test(location.search))return;
+ (async()=>{try{const url=await L.rig();const c=document.createElement('canvas');const z=Math.min(1,Math.max(.25,R.h*W.dpr/1076));[c.width,c.height]=RINO_CANVAS.size(z);const p=await window.RINO.load(url,{canvas:c,resolution:1,autoDensity:false,autoplay:false,width:c.width,height:c.height});p.app.ticker.stop();if(p.app.renderer.name!=='webgl')throw new Error('no WebGL: the still picture stays');RINO_CANVAS.fit(p,z);p.step(.016);p.app.render();c.className='w-rino';R.el.replaceWith(c);R.el=c;R.ar=RINO_CANVAS.w;R.hr=RINO_CANVAS.h;R.rig=p;R._w=0;R.life=window.RINO_LIFE(p,{calm:RM});R.life.react('wave')}catch(e){console.warn('rino rig',e)}})()}
 function rinoDraw(dt){const e=R.el;if(!e)return;const vis=R.on&&R.x>-R.h&&R.x<W.SW+R.h&&R.y>-R.h&&R.y<W.SH+R.h*1.6;if(R._vis!==vis){R._vis=vis;e.style.visibility=vis?'':'hidden'}if(!vis)return;
  if(R.rig&&(frames&1||!Q.slow)){const d=dt+(R._dt||0);R.life.frame(d,R);R.rig.step(d);R.rig.app.render();R._dt=0}else R._dt=(R._dt||0)+dt;
  const h=R.h,w=h*R.ar;if(R._w!==w){R._w=w;e.style.width=w+'px';e.style.height=h*(R.hr||1)+'px'}if(R.z!=null&&R._z!==R.z){R._z=R.z;e.style.zIndex=R.z}
@@ -118,8 +118,12 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;re
  G.lay&&G.lay(dt);root.style.transform=Math.abs(shk.x.x)+Math.abs(shk.y.x)>.05?`translate(${shk.x.x.toFixed(2)}px,${shk.y.x.toFixed(2)}px)`:'';
  if(window.__nodraw)return void rinoDraw(dt);
  gb.setTransform(W.dpr,0,0,W.dpr,0,0);gb.globalAlpha=1;G.back&&G.back(gb);
- gf.setTransform(W.dpr,0,0,W.dpr,0,0);gf.clearRect(0,0,W.SW,W.SH);gf.globalAlpha=1;G.front&&G.front(gf);gf.globalAlpha=1;drawParts(gf);rinoDraw(dt)}
+ /* the front canvas covers the whole screen: wiped only after a frame that drew on it, and out of the page while it stays empty */
+ gf.setTransform(W.dpr,0,0,W.dpr,0,0);if(inked){gf.clearRect(0,0,W.SW,W.SH);inked=false}gf.globalAlpha=1;G.front&&G.front(gf);gf.globalAlpha=1;drawParts(gf);
+ empty=inked?0:empty+1;const off=empty>20;if(off!==cfOff){cfOff=off;cf.style.display=off?'none':''}rinoDraw(dt)}
+let inked=true,empty=0,cfOff=false;
+const inkWatch=g=>{for(const k of['fill','stroke','fillRect','strokeRect','fillText','strokeText','drawImage','putImageData']){const f=g[k];g[k]=function(){inked=true;return f.apply(g,arguments)}}return g};
 W.open=game=>{G=game;document.body.classList.add('w');root=document.createElement('div');root.className='w-root';cb=document.createElement('canvas');cf=document.createElement('canvas');cb.className='w-b';cf.className='w-f';layer=W.layer=document.createElement('div');layer.className='w-layer';root.append(cb,layer,cf);L.stage.appendChild(root);
- const sc=document.querySelector('.scene');if(sc)sc.remove();gb=cb.getContext('2d',{alpha:false});gf=cf.getContext('2d');dims();rinoLoad();addEventListener('resize',dims);last=performance.now();requestAnimationFrame(frame);
- window.__w=()=>({t:W.time,r:[R.x,R.y],i:[...W.items].filter(e=>e._x!=null&&e.isConnected&&e.style.opacity!=='0').map(e=>[e._id,e._x,e._y])})};
+ const sc=document.querySelector('.scene');if(sc)sc.remove();gb=cb.getContext('2d',{alpha:false});gf=inkWatch(cf.getContext('2d'));dims();rinoLoad();addEventListener('resize',()=>{if(innerWidth&&innerHeight)dims()});last=performance.now();requestAnimationFrame(frame);
+ window.__front=()=>empty;window.__w=()=>({t:W.time,r:[R.x,R.y],i:[...W.items].filter(e=>e._x!=null&&e.isConnected&&e.style.opacity!=='0').map(e=>[e._id,e._x,e._y])})};
 })();
