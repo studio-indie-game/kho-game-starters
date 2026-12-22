@@ -69,17 +69,17 @@ const L={E,U,$,$$,mk,wait:E.wait,pick:E.pick,shuffle:E.shuffle,STAR};
 /* The rig of Rino, once and after the pictures of the lesson: resolves to the address of rino.json when its scripts are ready.
    The one-file build (play.html) carries the rig itself and gives window.GAME_RIG. */
 L.pic=pic;let rigP=null;L.rig=()=>rigP||(rigP=window.GAME_RIG||(async()=>{if(document.readyState!=='complete')await new Promise(ok=>addEventListener('load',ok,{once:true}));
- const url=new URL('../shared/rino/rino.json?v=45',location.href).href;fetch(url).catch(()=>{});
- await Promise.all(['rino','life'].map(n=>new Promise((ok,no)=>{const q=document.createElement('script');q.async=false;q.src='../shared/rino/'+n+'.js?v=45';q.onload=ok;q.onerror=no;document.head.appendChild(q)})));return url})());
+ const url=new URL('../shared/rino/rino.json?v=46',location.href).href;fetch(url).catch(()=>{});
+ await Promise.all(['rino','life'].map(n=>new Promise((ok,no)=>{const q=document.createElement('script');q.async=false;q.src='../shared/rino/'+n+'.js?v=46';q.onload=ok;q.onerror=no;document.head.appendChild(q)})));return url})());
 L.sfx=(n,a)=>{if(!mute&&E.SFX[n])E.SFX[n](a)};
-L.speak=t=>{if(!mute)E.speak(t,[])};
+L.speak=t=>{const ab=/^([A-Z])([a-z])$/.exec(t);if(ab&&ab[1].toLowerCase()===ab[2]&&E.PRELIT)t='letter '+ab[2];if(!mute)E.speak(t,[])};
 L.art=(o,cls='')=>o.html?o.html.replace('class="art txt"','class="art txt '+cls+'"'):E.art(o.k,cls);
 L.label=o=>o.word;
 /* word pools: pictures first, lesson words with no drawing fall back to a word tile */
 L.pool=(opt={})=>{let a=E.words(Object.assign({drawn:true},opt));if(a.length<(opt.need||6))a=E.words(opt);return a};
 L.pickN=(a,n,not=[])=>E.shuffle(a.filter(x=>!not.includes(x))).slice(0,n);
 L.cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const UNC=new Set(['bread','milk','cheese','water','juice','rice','meat','pasta','soup','tea','coffee','money','paper','homework','music','hair','food','fruit','chocolate','lemonade','sugar','salt']);E.U.words.forEach(o=>{if(o.cat==='uncount')UNC.add(String(o.word).toLowerCase())});L.unc=w=>UNC.has(String(w).toLowerCase());L.an=w=>L.unc(w)?w:(/^[aeiou]/i.test(w)?'an ':'a ')+w;
+const UNC=new Set(['bread','milk','cheese','water','juice','rice','meat','pasta','soup','tea','coffee','money','paper','homework','music','hair','food','fruit','chocolate','lemonade','sugar','salt','pants','shorts','shoes','socks','jeans','boots','gloves']);E.U.words.forEach(o=>{if(o.cat==='uncount')UNC.add(String(o.word).toLowerCase())});L.unc=w=>UNC.has(String(w).toLowerCase());L.an=w=>L.unc(w)?w:(/^[aeiou]/i.test(w)?'an ':'a ')+w;
 L.sentence=(o,i)=>E.sentence(o,i);L.sents=()=>E.sents();L.hasSent=o=>E.sents().some(x=>x.o.word.toLowerCase()===o.word.toLowerCase());
 /* sentence games: a bag that gives every sentence of the lesson once before any comes back; pictures first when the game needs one */
 L.sentBag=(ok=()=>true)=>{const all=E.sents().filter(ok);let bag=[],last=null;return{all,next(){if(!bag.length){bag=E.shuffle(all.slice());if(bag.length>1&&bag[bag.length-1]===last)bag.unshift(bag.pop())}return last=bag.pop()}}};
@@ -89,7 +89,7 @@ L.isText=o=>o.txt||/<text/.test(L.art(o));
    ?skill= listen | read | pic | spell | gram | mix  (mix rotates the skills a game allows)
    Items are word objects (picture) or text items {word,html,base} drawn as a word tile. */
 const QP=new URLSearchParams(location.search);
-const SKILL={listen:['v Nghe','Nghe sư tử đọc từ rồi chọn hình đúng.'],read:['v Đọc từ','Đọc từ trong bóng nói rồi chọn hình đúng.'],pic:['v Nhìn hình','Nhìn hình trong bóng nói rồi chọn chữ đúng.'],spell:['v Đánh vần','Nhìn hình, nghe từ rồi chọn chữ viết đúng chính tả.'],gram:['g Ngữ pháp','Đọc câu còn thiếu một từ rồi chọn từ đúng để điền vào.']};
+const SKILL={abc:['v Chữ cái','Nghe từ rồi chọn chữ cái đầu của từ.'],listen:['v Nghe','Nghe sư tử đọc từ rồi chọn hình đúng.'],read:['v Đọc từ','Đọc từ trong bóng nói rồi chọn hình đúng.'],pic:['v Nhìn hình','Nhìn hình trong bóng nói rồi chọn chữ đúng.'],spell:['v Đánh vần','Nhìn hình, nghe từ rồi chọn chữ viết đúng chính tả.'],gram:['g Ngữ pháp','Đọc câu còn thiếu một từ rồi chọn từ đúng để điền vào.']};
 L.SKILL=SKILL;
 const TXT=new Map();
 L.txt=(text,base,fresh)=>{if(!fresh&&TXT.has(text))return TXT.get(text);const o={word:text,base:base||null,txt:1,html:`<svg class="art txt" viewBox="0 0 100 100">${E.cardArt(text).replace(/font-family="[^"]*" font-weight="400"/,'font-family="ui-rounded,&quot;SF Pro Rounded&quot;,Nunito,system-ui,sans-serif" font-weight="800"')}</svg>`};if(!fresh)TXT.set(text,o);return o};
@@ -107,34 +107,37 @@ L.gapOf=(o,i,W)=>L.gapS(L.sentence(o,i),o,W);L.gapS=(s,o,W)=>{const own=E.gapFor
  if(cand.length){const[k,w,p]=L.pick(cand);const g=toks.slice();g[k]='___'+p;return{full:s,show:g.join(' '),ok:w,bad:GM[w].slice(0,2)}}
  const others=L.pickN((W||[]).filter(x=>x.word!==o.word),2).map(x=>x.word);const g=s.replace(new RegExp('\\b'+o.word.replace(/[^\w ]/g,'.')+'\\b','i'),'___');return{full:s,show:g===s?'___ ('+s+')':g,ok:o.word,bad:others}};
 L.quiz=(opt={})=>{const base=L.pool(opt.pool);const allow=(opt.skills||['listen','read','pic','spell','gram']).filter(k=>SKILL[k]);
+ const PRE=E.PRELIT,SOUND=Object.entries(PRE&&E.U.sounds||{}).flatMap(([l,ws])=>ws.map(w=>({l,b:base.find(o=>o.word===w)}))).filter(x=>x.b),LET=[...new Set(SOUND.map(x=>x.l))],SAID=PRE?new Map(L.sents().map(x=>[x.o.word.toLowerCase(),x.s])):new Map(),GRP=PRE?new Map(L.sents().map(x=>[x.o.word.toLowerCase(),x.p])):new Map(),grp=o=>GRP.get(o.word.toLowerCase())||'';let sbag=[];
  let want=QP.get('skill')||'mix';if(want!=='mix'&&!allow.includes(want))want='mix';
  let rot=want==='mix'?L.shuffle(opt.mixOnly?allow.filter(k=>opt.mixOnly.includes(k)):allow):[want];
  if(want==='mix'&&rot.length>2){const cf=E.CEFR||'pa1';const fc=E.U.focus;const drop=fc==='grammar'?['spell','read']:fc==='phonics'?['gram']:cf==='pa1'?['gram','spell']:cf==='a2'?['listen']:[];const r2=rot.filter(k=>!drop.includes(k));if(r2.length>=2)rot=r2}if(!rot.length)rot=[allow[0]];
+ if(PRE)rot=SOUND.length?['listen','abc']:['listen'];   /* they hardly read: a heard word or sentence and its picture, a heard word and its letter */
  const persist=!!opt.persist;if(persist&&want==='mix')rot=rot.filter(k=>k==='listen'||k==='read');if(!rot.length)rot=['listen'];
  const Q={skill:want,base,rot};let prev=null,bag=[];
  /* v23 coverage: the target of each round comes from a shuffled bag, so every word of the lesson is asked once before any is asked twice (random picks with replacement left 3 of 9 words unasked in a play) */
  const nextT=()=>{if(!bag.length){bag=L.shuffle(base.slice());if(bag.length>1&&bag[bag.length-1]===prev)bag.unshift(bag.pop())}return bag.pop()};
  Q.kindAt=i=>rot[i%rot.length];
  Q.W=persist&&want==='pic'?base.map(b=>L.txt(b.word,b)):base;
- Q.round=(i,o2={})=>{let sk=Q.kindAt(i);const n=o2.n||3;let b=o2.t?(o2.t.base||o2.t):null;if(!b)b=nextT();prev=b;
+ Q.round=(i,o2={})=>{let sk=Q.kindAt(i);const n=o2.n||3;let b=o2.t?(o2.t.base||o2.t):null,let1=null;if(sk==='abc'){if(b)sk='listen';else{if(!sbag.length)sbag=L.shuffle(SOUND.slice());let1=sbag.pop();b=let1.b}}if(!b)b=nextT();prev=b;
   /* v23d a word with no drawing is only ever asked by ear: showing its text and asking for the same text (read, pic, spell, gram) answers itself. read also needs drawn options. */
-  const dr=base.filter(x=>x.drawn);if(sk==='gram'&&!L.hasSent(b)||sk!=='listen'&&!b.drawn||sk==='read'&&dr.length<Math.max(2,n))sk='listen';
-  const q={skill:sk,base:b,word:b.word};let pool,t;
-  if(sk==='listen'||sk==='read'){pool=sk==='read'?dr:base;t=b}
+  const dr=base.filter(x=>x.drawn);if(sk==='abc');else if(sk==='gram'&&!L.hasSent(b)||sk!=='listen'&&!b.drawn||sk==='read'&&dr.length<Math.max(2,n))sk='listen';
+  const said=sk==='listen'&&SAID.get(b.word.toLowerCase())||b.word,q={skill:sk,base:b,word:b.word,said};let pool,t;
+  if(sk==='abc'){const same=l=>'ckq'.includes(l)&&'ckq'.includes(let1.l),ok=l=>l!==let1.l&&!same(l)&&b.word[0].toLowerCase()!==l,up=l=>l.toUpperCase()+l;let bad=LET.filter(ok);if(bad.length<n-1)bad=bad.concat(L.shuffle([...'abdefhlmnprstv'].filter(l=>ok(l)&&!bad.includes(l))).slice(0,n-1-bad.length));t=L.txt(up(let1.l),b,true);pool=[t,...bad.map(l=>L.txt(up(l),null,true))]}
+  else if(sk==='listen'||sk==='read'){pool=sk==='read'?dr:base;t=b;if(PRE){const g=pool.filter(x=>grp(x)===grp(b));if(g.length>=n)pool=g}}
   else if(sk==='pic'){pool=base.map(x=>L.txt(x.word,x));t=L.txt(b.word,b)}
   else if(sk==='spell'){t=L.txt(b.word,b,true);pool=[t,...L.misspell(b.word,Math.max(2,n-1)).map(m=>L.txt(m,null,true))]}
   else{const g=L.gapOf(b,i,base);q.gap=g;t=L.txt(g.ok,b,true);pool=[t,...g.bad.map(m=>L.txt(m,null,true))]}
   if(o2.t&&persist)t=o2.t;
   q.t=t;q.pool=pool;q.opts=L.shuffle([t,...L.pickN(pool,n-1,[t])]);q.txt=!!t.txt;
   const pic=L.art(b,'pp');
-  q.call=(verb,e,x={})=>{const ph=(verb?verb+' the ':'')+b.word+'!';
+  q.call=(verb,e,x={})=>{if(PRE)return L.say(said,e,{show:'',pic:sk==='abc'?pic:'',voice:said,ask:said});const ph=(verb?verb+' the ':'')+b.word+'!';
    if(sk==='listen')L.say(ph,e,{show:'',voice:x.voice||ph});
    else if(sk==='read')L.say(ph,e,{show:b.word,voice:false,ask:b.word});
    else if(sk==='pic')L.say(ph,e,{show:'',pic,voice:false,ask:'-'});
    else if(sk==='spell')L.say(ph,e,{show:'',pic,voice:b.word,ask:b.word});
    else L.say(q.gap.show,e,{show:q.gap.show,pic,voice:false,ask:'-'})};
-  q.speak=()=>L.speak(sk==='gram'?q.gap.full:b.word);
-  q.remind=()=>{if(sk==='listen'||sk==='spell')L.speak(b.word)};
+  q.speak=()=>L.speak(sk==='gram'?q.gap.full:said);
+  q.remind=()=>{if(sk==='abc'||sk==='listen'||sk==='spell')L.speak(said)};
   q.isT=w=>w===t;return q};
  Q.chips=()=>{return['v '+(E.U.titleVi||(E.U.id==='starters'?'Tổng hợp':E.U.title)||'Tổng hợp')].concat(want==='mix'?['v Trộn kỹ năng']:[SKILL[want][0]])};
  Q.hint=()=>want==='mix'?'Mỗi lượt một kỹ năng: '+rot.map(k=>SKILL[k][0].slice(2).toLowerCase()).join(', ')+'.':SKILL[want][1];
@@ -156,7 +159,7 @@ const PRAISE=['Great!','Super!','Yes!','Well done!','Brilliant!','You got it!'];
 let rounds=0,done=0,clean=0,slip=false,G=null;
 /* v21 rules for every game: one heart lost per wrong answer, three hearts, points that are hard to earn (streaks, speed, harder levels, boss round), difficulty that climbs with skill */
 let hearts=3,score=0,missRun=0,roundIx=0,roundT0=0,hud=null,overRes=null,isOver=false,best=0;
-L.cefr=E.CEFR||'pa1';L.level=L.cefr==='pa1'?0:1;L.MAXLV=3;
+L.cefr=E.CEFR||'pa1';L.level=L.cefr==='pa1'?0:1;L.MAXLV=E.PRELIT?1:3;
 L.boss=()=>roundIx===rounds-1;
 L.score=()=>score;L.hearts=()=>hearts;L.addScore=(n,at)=>{if(isOver||!(n>0))return;score+=n;floatPts(at||[innerWidth/2,innerHeight*.3],'+'+n);drawHud(true);chase()};
 const HEART='<svg viewBox="0 0 24 22"><path d="M12 21C5 15.5 1 12 1 7.2 1 3.8 3.6 1.3 6.8 1.3c2.1 0 3.9 1.1 5.2 2.9 1.3-1.8 3.1-2.9 5.2-2.9 3.2 0 5.8 2.5 5.8 5.9C23 12 19 15.5 12 21z"/></svg>';
@@ -280,7 +283,7 @@ L.game=function(g){G=g;rounds=g.rounds||8;/* v23 lesson play (unit handed in by 
  flashEl=mk('div','flash');document.body.appendChild(flashEl);comboEl=mk('div','combo off',STAR+'<span></span>');document.body.appendChild(comboEl);watchStage();
  if(g.setup)g.setup(L);
  start();};
-function start(){L.rig().catch(()=>{}).then(()=>E.wait(600)).then(()=>PetVoice.warm(E.words().map(o=>o.word)));const ov=mk('div','ov',`<div class="panel"><div class="rays"></div><img class="lionbig" width="474" height="600" src="${pic('wave')}" alt=""><h1>${G.title}</h1><div class="chips">${(L.Q?L.Q.chips():['v '+(E.U.titleVi||E.U.title||'Tổng hợp')].concat(G.tags||[])).map(t=>`<span class="chip ${t[0]}">${t.slice(2)}</span>`).join('')}<span class="chip v ai">Giọng đọc AI</span></div><p>${G.how}${L.Q?'<br><b class="skl">'+L.Q.hint()+'</b>':''}</p>${startCard()}<div class="row"><button class="btn">Chơi nào</button></div></div>`);document.body.appendChild(ov);
+function start(){L.rig().catch(()=>{}).then(()=>E.wait(600)).then(()=>PetVoice.warm(E.PRELIT?L.sents().map(x=>x.s).concat(E.words().map(o=>o.word)):E.words().map(o=>o.word)));const ov=mk('div','ov',`<div class="panel"><div class="rays"></div><img class="lionbig" width="474" height="600" src="${pic('wave')}" alt=""><h1>${G.title}</h1><div class="chips">${(L.Q?L.Q.chips():['v '+(E.U.titleVi||E.U.title||'Tổng hợp')].concat(G.tags||[])).map(t=>`<span class="chip ${t[0]}">${t.slice(2)}</span>`).join('')}<span class="chip v ai">Giọng đọc AI</span></div><p>${G.how}${L.Q?'<br><b class="skl">'+L.Q.hint()+'</b>':''}</p>${startCard()}<div class="row"><button class="btn">Chơi nào</button></div></div>`);document.body.appendChild(ov);
  $('.btn',ov).onclick=async()=>{E.A&&E.A();E.ambience&&E.ambience(true);L.sfx('pop');ov.remove();await run()}}
 async function run(){done=[];setTimeout(()=>['cheer','think'].forEach(e=>{new Image().src=pic(e)}),8000);rpReset();setProg();const overP=new Promise(r=>{overRes=r});const boonAt=rounds>=5&&!/[?&]noboon/.test(location.search)?Math.floor(rounds/2)-1:-1;
  for(let i=0;i<rounds;i++){roundIx=i;slip=false;busy=false;inRound=true;
