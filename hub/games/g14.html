@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đua xe sư tử</title><link rel="stylesheet" href="../shared/lion.css?v=27g"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27g"></script><script src="../shared/engine.js?v=27g"></script><script src="../shared/lion.js?v=27g"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đua xe sư tử</title><link rel="stylesheet" href="../shared/lion.css?v=27h"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27h"></script><script src="../shared/engine.js?v=27h"></script><script src="../shared/lion.js?v=27h"></script><script>(function(){const E=window.E;
 /*@ {"title":"Đua xe sư tử","scene":"sky"} */
 const Q=L.quiz();let W=Q.W;
 const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}@media (max-width:560px){body .bub{top:calc(max(1.6vmin,env(safe-area-inset-top)) + 88px)}}@media (min-width:561px) and (max-width:1000px) and (orientation:portrait){body .bub{top:calc(max(1.6vmin,env(safe-area-inset-top)) + 7.2vmin + clamp(40px,6.6vmin,56px))}}
@@ -41,6 +41,7 @@ function draw(){const c=cx;c.clearRect(0,0,Wd,Hd);
   quad(m-a2*1.08,m+a2*1.08,y2,m-a1*1.08,m+a1*1.08,y1,even?'#f0442c':'#fffaf2');
   quad(m-a2,m+a2,y2,m-a1,m+a1,y1,even?'#6c70a8':'#666aa2');
   if(even)for(const s of[-1,1]){const w2=a2*.03,w1=a1*.03,x2=m+s*a2/3,x1=m+s*a1/3;quad(x2-w2,x2+w2,y2,x1-w1,x1+w1,y1,'#fffaf2')}}
+ if(boostT>0||v>vT*1.15){const a=Math.min(1,Math.max(boostT,0)/1.2+.15),m=Wd/2;c.strokeStyle='rgba(255,255,255,'+(.55*a)+')';c.lineWidth=Math.max(2,Wd*.004);c.lineCap='round';const ph2=(dist*1.7)%1;for(let k=0;k<14;k++){const sd=(k*.6180339)%1,f=(sd+ph2)%1,sgn=k%2?1:-1,x0=m+sgn*Wd*(.12+.4*sd)*(.3+f),y0=hy+(Hd-hy)*(.05+.9*f*f),len=Hd*.07*f*f+2;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+sgn*len*.5,y0+len);c.stroke()}}
  if(finish){const z=finish.z;if(z>-1.5){const y2=Y(z+.5),y1=Y(z),a=RW(z),m=Wd/2,n=8;for(let i=0;i<n;i++)for(let j=0;j<2;j++){c.fillStyle=(i+j)%2?'#2a2f7a':'#fffaf2';const t0=i/n,t1=(i+1)/n,ya=y2+(y1-y2)*j/2,yb=y2+(y1-y2)*(j+1)/2;c.fillRect(m-a+2*a*t0,ya,2*a/n+1,yb-ya+1)}}}}
 function quad(l2,r2,y2,l1,r1,y1,col){const c=cx;c.fillStyle=col;c.beginPath();c.moveTo(l2,y2);c.lineTo(r2,y2);c.lineTo(r1,y1);c.lineTo(l1,y1);c.closePath();c.fill()}
 function place(el,x,z,base){const s=S(z);el.style.transform=`translate(${x-base*s/2}px,${Y(z)-el.offsetHeight}px) scale(${1})`;el.style.zIndex=Math.round(100-z*5)}
@@ -52,7 +53,7 @@ function tick(t){const dt=Math.min(.05,(t-(last||t))/1000);last=t;
  signs=signs.filter(s=>{if(s.z<-.35){s.el.remove();return false}return true});
  const vr=vT*(1.02+.03*L.level);for(const r of rivals){r.z+=(vr-v)*dt*.9;if(r.x==null)r.x=r.l;if(Math.abs(r.z-.12)<.9&&r.l===lane){const fr=[-1,0,1].filter(l=>l!==lane&&!rivals.some(o=>o!==r&&o.l===l&&Math.abs(o.z-r.z)<.9));if(fr.length)r.l=fr.sort((a,b)=>Math.abs(a-r.l)-Math.abs(b-r.l))[0]}r.x+=(r.l-r.x)*Math.min(1,dt*5);const vis=r.z>-.3&&r.z<14;r.el.style.display=vis?'':'none';if(vis){const k=Math.min(Wd*.2,Hd*.3)*Math.min(1.35,S(r.z)/S(.12));r.el.style.width=k+'px';r.el.style.transform=`translate(${LX(r.x,r.z)-k/2}px,${Y(r.z)-k*.62}px)`;r.el.style.zIndex=Math.round(100-r.z*5)}}
  if(finish)finish.z-=v*dt;
- const k=Math.min(Wd*.2,Hd*.3),kxp=LX(lx,.12)-k/2,bob=Math.sin(t/170)*(v>.5?1:0);kart.style.transform=`translate(${kxp}px,${Hd-k*.62-L.vmin()*1.6+bob}px) rotate(${(lane-lx)*-10}deg)`;kart.classList.toggle('boost',boostT>0);
+ const k=Math.min(Wd*.2,Hd*.3),kxp=LX(lx,.12)-k/2,bob=Math.sin(t/170)*(v>.5?1:0);kart.style.transform=`translate(${kxp}px,${Hd-k*.62-L.vmin()*1.6+bob}px) rotate(${(lane-lx)*-10}deg)`;kart.classList.toggle('boost',boostT>0);A.style.transform=boostT>0?`translate(${(Math.sin(t/37)*.9).toFixed(2)}px,${(Math.cos(t/29)*.9).toFixed(2)}px)`:'';
  const rk=1+rivals.filter(r=>r.z>.12).length;if(rankEl._r!==rk){rankEl._r=rk;rankEl.innerHTML='Hạng <b>'+rk+'</b>/4'}
  draw();requestAnimationFrame(tick)}
 function steer(d){const n=Math.max(-1,Math.min(1,lane+d));if(n!==lane){lane=n;L.sfx('tap')}if(hint){hint.remove();hint=null}}
@@ -79,7 +80,7 @@ L.game({title:'Đua xe sư tử',scene:'sky',rounds:8,gap:200,tags:['v Từ vự
   if(good.l===lane){run++;L.hit(good.el);if(run>=3)L.bonus(4*Math.min(run,5),'nitro');if(fast)L.bonus(20,'đường dốc');boostT=1.1+.35*Math.min(run,4);L.sfx('whoosh');if(run>=3)L.flash('Nitro ×'+Math.min(run,4)+'!')}
   else{run=0;L.miss(kart);slowT=.8+.35*lv;kart.animate([{rotate:'0deg'},{rotate:'340deg'},{rotate:'360deg'}],{duration:700,easing:'ease-out'});if(!again.includes(t))again.push(t);L.flash('Sai làn, xe bị trượt!')}
   q.speak();
-  if(i===7){finish={z:5};await L.wait(Math.max(600,(5/(vT*1.6))*1000));const rk=1+rivals.filter(r=>r.z>.12).length;if(rk===1){L.tally('win');L.bonus(30,'hạng nhất')}else if(rk===2)L.bonus(10,'hạng nhì');L.say('You finished! Rank '+rk+'!','cheer',{show:'Về đích!'})}
+  if(i===7){finish={z:5};await L.wait(Math.max(600,(5/(vT*1.6))*1000));const rk=1+rivals.filter(r=>r.z>.12).length;if(rk===1){L.tally('win');L.bonus(30,'hạng nhất')}else if(rk===2)L.bonus(10,'hạng nhì');L.say('You finished! Rank '+rk+'!','cheer',{show:'Về đích!'});if(rk<=2){const r0=A.getBoundingClientRect();for(let f=0;f<5;f++)setTimeout(()=>{const x=r0.left+r0.width*(.2+.6*Math.random()),y=r0.top+r0.height*(.15+.3*Math.random());L.ring(x,y,['#ffc531','#ff7a1f','#21bcc0','#9b7bff','#ff8fb3'][f],1);L.spokes(x,y,'#fff');L.sfx('star')},f*220)}}
   await L.wait(700)},
  endText(){const n=1+rivals.filter(r=>r.z>.12).length;return 'Sư tử về đích hạng '+n+'. Bạn chọn đúng ngay lần đầu '+document.querySelectorAll('.prog b.ok').length+'/8 làn.'}
 });
