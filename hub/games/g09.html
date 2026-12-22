@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Chém hình</title><link rel="stylesheet" href="../shared/lion.css?v=31"><link rel="stylesheet" href="../shared/world.css?v=31"><style>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Chém hình</title><link rel="stylesheet" href="../shared/lion.css?v=33"><link rel="stylesheet" href="../shared/world.css?v=33"><style>
 .fr{cursor:pointer;width:var(--d);height:var(--d)}
 .fr canvas{position:absolute;inset:0}
 .fr .in{position:absolute;inset:17%;display:grid;place-items:center;--cs:calc(var(--d)*.62)}
@@ -7,7 +7,7 @@
 .fr.half{pointer-events:none}
 .fr.a{clip-path:polygon(-20% -20%,58% -20%,42% 120%,-20% 120%)}.fr.b{clip-path:polygon(58% -20%,120% -20%,120% 120%,42% 120%)}
 .fr.show{filter:drop-shadow(0 0 14px #fff36b) drop-shadow(0 0 6px #ffd23f)}
-</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=31"></script><script src="../shared/sentences.js?v=31"></script><script src="../shared/engine.js?v=31"></script><script src="../shared/lion.js?v=31"></script><script src="../shared/world.js?v=31"></script><script>
+</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=33"></script><script src="../shared/sentences.js?v=33"></script><script src="../shared/engine.js?v=33"></script><script src="../shared/lion.js?v=33"></script><script src="../shared/world.js?v=33"></script><script>
 (function(){
 /*@ {"title":"Chém hình","scene":"night"} */
 /* A bamboo grove at dusk. Melons with pictures leap up; the child slices the one Rino asks for (a swipe or a tap). */
@@ -48,7 +48,7 @@ function hit(x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,l=dx*dx+dy*dy||1;let best=null
 L.game({title:'Chém hình',scene:'night',rounds:8,gap:60,tags:['v Từ vựng','v Nghe'],badge:{t:'Chém đúng ngay đợt tung đầu tiên ở 5 lượt',k:'first',n:5},
  how:'Dưa có hình bay lên. Nghe Rino rồi vuốt hoặc chạm để chém đúng quả đó. Chém nhầm, chém trúng bom, hay để quả đúng rơi hết 3 lần đều mất 1 tim.',
  setup(){W.open({size,step,lay,back,front});pointers();window.__a=()=>{const f=round&&!round.over&&fr.find(f=>f.w===round.q.t&&!f.cut&&f.y<W.SH*.85);return f?f.e:null};window.__bad=()=>{const f=round&&!round.over&&fr.find(f=>f.w!==round.q.t&&!f.cut&&f.y<W.SH*.85);return f?f.e:null}},
- round(i){palTo=Math.min(2.999,i*.42);const q=ask(i),lv=L.level,boss=L.boss(),max=boss?2:3,gold=!boss&&i>0&&L.chance(.22),st=round={q,over:false,n:0};if(gold)L.tag('Lượt vàng: chém đúng được thêm điểm');q.call('Slice','wave');
+ round(i){palTo=Math.min(2.999,i*.42);const q=ask(i),lv=L.level,boss=L.boss(),max=boss?2:3,gold=!boss&&i>0&&L.chance(.22),st=round={q,over:false,n:0};if(gold)L.tag('Lượt vàng: chém đúng được thêm điểm');q.call('Find','wave');
   return new Promise(res=>{const wave=async()=>{if(st.over)return;const{SW,land}=W;st.n++;const n=Math.min(q.pool.length,land?(lv>=2||boss?4:3):3);const sim=q.pool.filter(x=>x!==q.t&&x.cat&&x.cat===q.t.cat),o=L.pickN(lv&&sim.length>=n-1?sim:q.pool,n-1,[q.t]),ws=L.shuffle([q.t,...o]);if(lv>=2||boss)ws.splice(1+Math.floor(Math.random()*ws.length),0,null);
      const x0=land?SW*.27:SW*.2,x1=land?SW*.9:SW*.8;const xs=L.shuffle(ws.map((_,k)=>mix(x0,x1,ws.length>1?k/(ws.length-1):.5)));for(let k=0;k<ws.length&&!st.over;k++){toss(ws[k],xs[k],!ws[k]);await W.after(ws.length>4?.2:.26)}};
    const clear=()=>{for(const f of fr){f.cut=true}};

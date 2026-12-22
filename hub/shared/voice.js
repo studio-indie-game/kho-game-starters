@@ -39,7 +39,8 @@ function settings(t,rate){
 }
 /* ---- recorded lion voice (voice/manifest.json made by tools/voice/make_voice.py) ---- */
 function vkey(t){return String(t).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();}
-var BASE=/\/hub\/games\//.test(location.pathname)?'../../voice/':'voice/';
+/* the 20 games speak with Rino's own recordings (tools/voice/make_rino.py); the house keeps its older set */
+var BASE=/\/hub\/games\//.test(location.pathname)?'../../voice/rino/':'voice/';
 var MAN=null,AC=null,cur=null,bufs={},bufN=[],playId=0;
 try{fetch(BASE+'manifest.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.files)MAN=j.files;}).catch(function(){});}catch(e){}
 function ac(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();}if(AC.state==='suspended')AC.resume();return AC;}
@@ -50,10 +51,20 @@ function stopClip(){state(false);playId++;if(cur){try{cur.onended=null;cur.stop(
 function getBuf(f){if(bufs[f])return bufs[f];var c=ac();
  var p=fetch(BASE+f+'.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(a){return new Promise(function(ok,no){c.decodeAudioData(a,ok,no)})});
  bufs[f]=p;bufN.push(f);if(bufN.length>60)delete bufs[bufN.shift()];p.catch(function(){delete bufs[f]});return p;}
+/* the recordings that make up a text: one for the whole text, else the longest recorded pieces in order ("find the" + "sofa").
+   "sofa|letter s|letter o" names the pieces, with a breath between them. null when any piece has no recording. */
+function parts(t){
+ if(!MAN)return null;var out=[];
+ var ok=String(t).split('|').every(function(seg,n){var k=vkey(seg);if(!k)return true;if(MAN[k]){out.push([MAN[k],n?.12:0]);return true}
+  var w=k.split(' ');for(var i=0;i<w.length;){var m=0;for(var j=w.length;j>i;j--){if(MAN[w.slice(i,j).join(' ')]){m=j;break}}if(!m)return false;out.push([MAN[w.slice(i,m).join(' ')],i?0:n?.12:0]);i=m}return true});
+ return ok&&out.length?out:null;}
 function playClip(t,o){
- if(!MAN)return false;var f=MAN[vkey(t)];if(!f)return false;if(!AC&&navigator.userActivation&&!navigator.userActivation.hasBeenActive)return false;var c=ac();if(!c)return false;
+ var ps=parts(t);if(!ps)return false;if(!AC&&navigator.userActivation&&!navigator.userActivation.hasBeenActive)return false;var c=ac();if(!c)return false;
  var id=++playId;
- getBuf(f).then(function(b){if(id!==playId)return;var s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.onended=function(){if(cur===s)cur=null;state(false);o.onend&&o.onend()};cur=s;state(true);s.start();})
+ Promise.all(ps.map(function(p){return getBuf(p[0])})).then(function(bs){if(id!==playId)return;var at=c.currentTime+.01,src=[];
+   bs.forEach(function(b,n){var s=c.createBufferSource();s.buffer=b;s.connect(c.destination);if(n)at+=ps[n][1]-(ps[n][1]?0:.05);s.start(at);at+=b.duration;src.push(s)});
+   var last=src[src.length-1];cur={stop:function(){last.onended=null;src.forEach(function(s){try{s.stop()}catch(e){}})}};var me=cur;state(true);
+   last.onended=function(){if(cur===me)cur=null;state(false);o.onend&&o.onend()};})
   .catch(function(){if(id===playId)tts(t,o)});
  return true;}
 function speak(t,o){
@@ -69,7 +80,7 @@ function tts(t,o){
  try{
   S.cancel();
   if(!voice)pick();
-  var u=new SpeechSynthesisUtterance(String(t));
+  if(window.__tts)window.__tts.push(String(t));var u=new SpeechSynthesisUtterance(String(t).replace(/\|letter /g,', ').replace(/^letter /,''));
   var st=settings(t,o.rate);
   u.lang=voice?voice.lang:'en-US';if(voice)u.voice=voice;
   u.pitch=st.pitch;u.rate=st.rate;u.volume=1;
@@ -80,5 +91,5 @@ function tts(t,o){
   return u;
  }catch(e){return null}
 }
-window.PetVoice={speak:speak,pick:pick,key:vkey,has:function(t){return !!(MAN&&MAN[vkey(t)])},stop:function(){stopClip();try{S&&S.cancel()}catch(e){}},get name(){return voice?voice.name+' ('+voice.lang+')':''}};
+window.PetVoice={speak:speak,pick:pick,key:vkey,has:function(t){return !!parts(t)},stop:function(){stopClip();try{S&&S.cancel()}catch(e){}},get name(){return voice?voice.name+' ('+voice.lang+')':''}};
 })();

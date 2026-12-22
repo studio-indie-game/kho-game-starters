@@ -1,11 +1,11 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Rắn săn chữ</title><link rel="stylesheet" href="../shared/lion.css?v=31"><link rel="stylesheet" href="../shared/world.css?v=31"><style>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Rắn săn chữ</title><link rel="stylesheet" href="../shared/lion.css?v=33"><link rel="stylesheet" href="../shared/world.css?v=33"><style>
 .ap{width:var(--as);height:var(--as);cursor:pointer;display:grid;place-items:center}
 .ap::before{content:"";position:absolute;inset:-14%}
 .ap canvas{position:absolute;inset:0}.ap b{position:relative;font-weight:900;color:#fff;font-size:calc(var(--as)*.56);line-height:1;padding-top:.16em;text-shadow:0 0 .1em rgba(90,10,10,.8),0 .05em 0 rgba(90,10,10,.6)}
 .ap.go{filter:drop-shadow(0 0 8px #fff36b) drop-shadow(0 0 3px #ffd23f)}.ap.tip{animation:ap16 .6s ease-in-out infinite alternate}@keyframes ap16{to{filter:drop-shadow(0 0 14px #fff36b) brightness(1.15)}}
 .sl16{position:absolute;z-index:14;left:50%;transform:translateX(-50%);display:flex;gap:.13em;font-size:var(--sf);background:rgba(255,250,240,.94);border-radius:.45em;padding:.16em .3em;box-shadow:0 4px 0 rgba(42,47,122,.18);width:max-content;max-width:95vw;pointer-events:none}
 .sl16 i{font-style:normal;font-weight:900;min-width:.82em;height:1.16em;line-height:1.16em;text-align:center;color:#c9b99a;border-bottom:.1em solid #e2d3b4}.sl16 i.sp{min-width:.3em;border:0}.sl16 i.on{color:#2a2f7a;border-color:#5cc84a}.sl16 i.now{border-color:#ff7a1f}
-</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=31"></script><script src="../shared/sentences.js?v=31"></script><script src="../shared/engine.js?v=31"></script><script src="../shared/lion.js?v=31"></script><script src="../shared/world.js?v=31"></script><script>
+</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=33"></script><script src="../shared/sentences.js?v=33"></script><script src="../shared/engine.js?v=33"></script><script src="../shared/lion.js?v=33"></script><script src="../shared/world.js?v=33"></script><script>
 (function(){
 /*@ {"title":"Rắn săn chữ","scene":"garden"} */
 /* Rino rides a friendly snake inside a fenced orchard. Tap the next letter of the word: the snake glides there by itself and grows with every letter. */
@@ -57,7 +57,7 @@ L.game({title:'Rắn săn chữ',scene:'garden',rounds:5,maxRounds:6,gap:10,tags
   const ls=[...o.word.toLowerCase()].filter(c=>/[a-z]/.test(c)),cap=W.land?11:10,keep=ls.slice(0,cap-2);s.rest=ls.slice(cap-2);const ex=L.shuffle([...'aeiounrstlm'].filter(c=>!ls.includes(c))).slice(0,Math.min(cap-keep.length,2+L.level));L.shuffle([...keep,...ex]).forEach(drop);
   L.say(o.word,'wave',{show:'',pic:o.drawn?L.art(o,'pp'):'',voice:o.word,ask:o.word});
   return new Promise(res=>{s.eat=async a=>{a.e.classList.remove('go');const c=s.w[s.n];if(a.ch===c.toLowerCase()){a.off=1;a.s.x=.5;L.sfx('pop');gulp.push({d:AS*.3});body.push(c);lenTo+=AS*.62;W.stars(a.x,a.y,AS*.5,7);s.n++;nx(s);slots();ap.forEach(b=>b.e.classList.remove('tip'));if(s.rest.length)drop(s.rest.shift());
-     if(s.n>=s.w.length){s.end=true;done++;ap.forEach(b=>b.off=1);body.forEach((_,k)=>gulp.push({d:-AS*k*.5}));if(!s.miss){L.bonus(10,'không sai chữ nào');L.tally('star')}L.hit([W.SW/2,W.SH*.5]);L.speak(s.w);W.confetti(40);W.rino.jump();W.rino.fire('praise');await W.after(1.1);res()}else L.speak(c)}
+     if(s.n>=s.w.length){s.end=true;done++;ap.forEach(b=>b.off=1);body.forEach((_,k)=>gulp.push({d:-AS*k*.5}));if(!s.miss){L.bonus(10,'không sai chữ nào');L.tally('star')}L.hit([W.SW/2,W.SH*.5]);L.speak(s.w);W.confetti(40);W.rino.jump();W.rino.fire('praise');await W.after(1.1);res()}else L.speak('letter '+c)}
     else{yuck=.9;W.kick(.5);L.miss([a.x,a.y],{soft:s.miss>0});s.miss++;if(!again.includes(o))again.push(o);a.off=1;W.dust(a.x,a.y,AS*.3,'#b7e08a',12);L.speak(s.w);await W.after(.9);const nw=free();if(!ls.slice(0).includes(a.ch)){}else drop(a.ch);const r=ap.find(b=>!b.off&&b.ch===s.w[s.n].toLowerCase());if(r)r.e.classList.add('tip')}}})}
 });
 })();
