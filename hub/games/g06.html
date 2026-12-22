@@ -49,8 +49,8 @@ const KIN=[/\b(boy|girl|man|woman|student|teacher|classmate|friend|baby|mom|dad|
  /\b(cold|snowing|windy|raining|cloudy|hot|sunny|rainbow|coat|scarf|umbrella)\b/,/\b(house|houses|park|playground|garden|street|town|store|library|swimming pool|beach|water|swing)\b/,/\b(reading|read|book|english|homework|science|math)\b/,
  /\b(living room|dining room|bedroom|kitchen|bathroom|sofa|bed|shower|cabinet|table|tv|lamp|chair|armchair|desk|rug|mirror|bookcase|balcony|window|door|wall|stairs)\b/],
  kin=(a,b)=>KIN.some(k=>k.test(a.toLowerCase())&&k.test(b.toLowerCase()));
-/* "A bird can fly" is true whatever the picture shows, so it is never used as the wrong sentence; "The cat is in front of the car" is not asked at all: the picture shows the car alone */
-const FACT=/^(An? |Can an? |Does an? |You )/,PLACE=/^(The \w+ is (next|under|on|in|behind|between) |Where's the duck|There are houses next)/;
+/* "A bird can fly" is true whatever the picture shows, so it is never used as the wrong sentence; "The cat is in front of the car" and "Is the lion sleeping?" are not asked: the picture shows the car alone, the lion awake */
+const FACT=/^(An? |Can an? |Does an? |You )/,PLACE=/^(The \w+ is (next|under|on|in|behind|between) |Where's the duck|There are houses next|Is the \w+ (eating|sleeping|running))/;
 function other(r){const y=rows.filter(x=>!FACT.test(x.s)),z=(y.length>4?y:rows).filter(x=>x.o.word!==r.o.word&&x.s!==r.s&&(E.PRELIT||!kin(r.o.word,x.s))&&(E.PRELIT||!x.s.toLowerCase().includes(r.o.word.toLowerCase()))),p=z.filter(x=>x.p===r.p);return L.pick(p.length?p:z)}
 L.game({title:'Đúng hay sai',scene:'garden',rounds:10,gap:10,tags:['g Ngữ pháp','v Đọc hiểu'],badge:{t:'Trả lời đúng trong 4 giây 5 lần',k:'early',n:5},
  how:'Mỗi gói quà có một hình và một câu. Câu đúng với hình thì bấm Đúng: gói quà được đóng dấu và bay đi. Câu sai thì bấm Sai: gói rơi vào máy cắt giấy. Nếu gói chỉ có cái loa, hãy nghe xem Rino có đọc đúng câu trên gói không. Trả lời nhầm hay để gói trôi mất đều mất 1 tim.',

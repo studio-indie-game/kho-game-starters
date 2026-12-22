@@ -139,6 +139,7 @@ const HEXC={red:'#f0442c',blue:'#3f7fe0',green:'#4fbf45',yellow:'#ffd331',pink:'
 const WEAR={hat:c=>`<path d="M22 62q2-38 28-38t28 38z" fill="${c}"/><path d="M6 66q6-10 44-10t44 10q-4 12-44 12T6 66z" fill="${c}"/><path d="M23 56q27 9 54 0" fill="none"/>`,
  shirt:c=>`<path d="M32 16L8 32l10 20 11-6v40h42V46l11 6 10-20-24-16q-6 9-18 9t-18-9z" fill="${c}"/>`,
  dress:c=>`<path d="M35 10q3 12 15 12t15-12l8 6-8 24 22 44q-37 12-74 0l22-44-8-24z" fill="${c}"/><path d="M35 40h30" fill="none"/>`,
+ socks:c=>`<path d="M12 14h24v40l20 14q8 8 0 15t-16 3L18 72q-6-4-6-12z" fill="${c}"/><path d="M12 25h24" fill="none"/><path d="M50 8h24v40l18 14q8 8 0 15t-16 3L56 62q-6-4-6-10z" fill="${c}"/><path d="M50 19h24" fill="none"/>`,
  skirt:c=>`<path d="M28 18h44v11H28z" fill="${c}"/><path d="M28 29h44l18 52q-40 11-80 0z" fill="${c}"/><path d="M40 31l-7 52M50 31v54M60 31l7 52" fill="none"/>`};
 function scene(w){const im=(k,x,y,z)=>`<image class="wpic" href="${picUrl(k)}" x="${x}" y="${y}" width="${z}" height="${z}"/>`,O='stroke="#4b3a2e" stroke-width="3" stroke-linejoin="round"',t=String(w).toLowerCase(),[a,b]=t.split(' ');
  const one=n=>n&&(wordPic(n)||wordPic(n.replace(/s$/,''))),digit=(n,x,y,z)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="'Baloo 2',ui-rounded,system-ui,sans-serif" font-weight="800" font-size="${z}" fill="#4b3a2e">${n}</text>`;
