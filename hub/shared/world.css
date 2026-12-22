@@ -23,3 +23,4 @@ body.w.sent .bub .pp{width:3.5em;height:3.5em}
 .tile{background:linear-gradient(180deg,#fffdf7,#ffeecb);color:#2a2f7a;font-weight:900;border-radius:.45em;padding:.38em .7em;box-shadow:0 .16em 0 #d9b57c,0 .3em .5em rgba(42,47,122,.2);white-space:nowrap;cursor:pointer;line-height:1.1}
 .tray{position:absolute;left:0;right:0;z-index:12;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:12px;padding:0 3vw}
 .tray .tile{font-size:clamp(20px,4.6vmin,36px);touch-action:manipulation}.tray .tile.used{visibility:hidden}.tray .tile.hint{outline:4px solid #6bdc6a;animation:tileh .7s ease-in-out infinite alternate}@keyframes tileh{to{transform:translateY(-8%)}}
+@media (orientation:portrait){body.w.w-bt .bub{width:max-content}}

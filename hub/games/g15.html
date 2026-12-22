@@ -1,114 +1,55 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đua thuyền ngữ pháp</title><link rel="stylesheet" href="../shared/lion.css?v=28a"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=28a"></script><script src="../shared/sentences.js?v=28a"></script><script src="../shared/engine.js?v=28a"></script><script src="../shared/lion.js?v=28a"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Đua thuyền ngữ pháp</title><link rel="stylesheet" href="../shared/lion.css?v=29"><link rel="stylesheet" href="../shared/world.css?v=29"><style>
+.by{cursor:pointer;width:var(--cw2);height:calc(var(--cw2)*.95)}
+.by canvas{position:absolute;inset:0}
+.by b{position:absolute;left:50%;top:22%;translate:-50% -50%;font-weight:900;color:#2a2f7a;white-space:nowrap;font-size:min(calc(var(--cw2)*.2),calc(var(--cw2)*1.25/var(--n)))}
+.by.ok{filter:drop-shadow(0 0 12px #baff8a)}.by.show{filter:drop-shadow(0 0 14px #fff36b) drop-shadow(0 0 4px #ffd23f)}
+</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=29"></script><script src="../shared/sentences.js?v=29"></script><script src="../shared/engine.js?v=29"></script><script src="../shared/lion.js?v=29"></script><script src="../shared/world.js?v=29"></script><script>
+(function(){
 /*@ {"title":"Đua thuyền ngữ pháp","scene":"sea"} */
-/* v21 GDD: design/gdd/g15-dua-thuyen.md
-   Steer the lion's boat between three lanes. Each lane has a buoy gate with a word; pass the gate whose word fills the gap.
-   The boat goes through exactly one gate, so every gate is one answer. Tap Chèo nhanh to reach the gate sooner (time bonus).
-   A wrong gate costs a heart and slows the boat; two rival boats keep racing. Level makes gates come faster. */
-const W=L.pool();
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const css=`.host{display:none}body .bub{left:50%;right:auto;bottom:auto;top:calc(max(1.6vmin,env(safe-area-inset-top)) + clamp(58px,11vmin,86px));transform:translateX(-50%);max-width:min(80vw,560px);border-radius:22px;transform-origin:50% 0;font-size:clamp(16px,2.9vmin,26px)}body .bub.off{transform:translateX(-50%) scale(.4)}body .play{left:2vmin;right:2vmin;top:1vmin;bottom:2vmin}@media (max-width:560px){body .bub{top:calc(max(1.6vmin,env(safe-area-inset-top)) + 88px)}}@media (min-width:561px) and (max-width:1000px) and (orientation:portrait){body .bub{top:calc(max(1.6vmin,env(safe-area-inset-top)) + 7.2vmin + clamp(40px,6.6vmin,56px))}}
-body .bub{display:none!important}
-.race{position:absolute;inset:0;display:flex;flex-direction:column;gap:1.4vmin;padding-top:calc(clamp(40px,8vmin,64px) + .6vmin)}
-.bar{position:relative;height:min(7vmin,42px);margin:0 2vmin;border-radius:999px;background:#fffaf2;box-shadow:0 .6vmin 0 rgba(42,47,122,.18);flex:none}
-.bar .ln{position:absolute;left:20%;right:9%;top:50%;height:.6vmin;background:repeating-linear-gradient(90deg,#c9cde8 0 1.6vmin,transparent 1.6vmin 2.8vmin)}
-.bar .flag{position:absolute;right:2.4%;top:16%;height:68%;aspect-ratio:1;border-radius:.8vmin;background:conic-gradient(#2a2f7a 25%,#fff 0 50%,#2a2f7a 0 75%,#fff 0) 0 0/50% 50%}
-.bar .mk{position:absolute;top:50%;width:min(6vmin,36px);height:min(6vmin,36px);margin:calc(min(6vmin,36px) / -2) 0 0 calc(min(6vmin,36px) / -2);border-radius:50%;display:grid;place-items:center;transition:left .9s cubic-bezier(.3,.9,.3,1);box-shadow:0 0 0 .5vmin #fff}
-.bar .mk{overflow:hidden}.bar .mk img{width:110%;margin-top:30%}
-.bar .mk.me{z-index:3;background:#ff7a1f}.bar .mk.r1{background:#21bcc0}.bar .mk.r2{background:#9b7bff}
-.bar .rk{position:absolute;left:1.4vmin;top:50%;transform:translateY(-50%);font-weight:900;font-size:min(3.4vmin,19px);color:#2a2f7a;z-index:4;background:#fffaf2;padding:0 .3em;border-radius:999px}
-.bar .rk b{color:#ff6a13}
-.qrow{display:flex;align-items:center;gap:2vmin;background:#fffaf2;border-radius:2.6vmin;padding:1.2vmin 2vmin 1.2vmin 1.2vmin;box-shadow:0 .8vmin 0 rgba(42,47,122,.2);margin:0 2vmin;flex:none}
-.qrow .pic{width:min(13vmin,15vw);aspect-ratio:1;flex:none;box-shadow:none;background:#fff3dc}
-.sent{font-weight:900;font-size:clamp(18px,4vmin,34px);color:#2a2f7a;line-height:1.25}
-.gap{display:inline-block;min-width:2.4em;border-bottom:.18em solid #ff7a1f;text-align:center;color:#ff7a1f}
-.gap.ok{color:#3a9a2c;border-color:#5cc84a}.gap.no{color:#e03a22;border-color:#f0442c}
-.river{position:relative;flex:1;min-height:0;margin:0 1vmin 1vmin;border-radius:3vmin;overflow:hidden;background:#3fb6e0;touch-action:none;--lw:33.333%}
-.river::before{content:"";position:absolute;left:0;right:0;top:-20vmin;bottom:-20vmin;background:radial-gradient(ellipse 4vmin 1.2vmin,rgba(255,255,255,.4) 60%,transparent 62%) 0 0/16vmin 20vmin,radial-gradient(ellipse 3vmin 1vmin,rgba(255,255,255,.28) 60%,transparent 62%) 8vmin 10vmin/16vmin 20vmin;animation:water var(--wt,2s) linear infinite}
-.river.rm::before{animation:none}
-@keyframes water{to{transform:translateY(20vmin)}}
-.bank{position:absolute;top:0;bottom:0;width:3.4vmin;background:#69c35a;z-index:1}.bank.l{left:0;box-shadow:inset -1vmin 0 0 #4ea83f}.bank.r{right:0;box-shadow:inset 1vmin 0 0 #4ea83f}
-.lanel{position:absolute;top:0;bottom:0;width:.5vmin;background:rgba(255,255,255,.25)}
-.gates{position:absolute;left:3.4vmin;right:3.4vmin;top:0;height:min(13vmin,84px);display:flex;z-index:2;will-change:transform}
-.gate{flex:1;position:relative;display:flex;align-items:center;justify-content:center}
-.gate .w{position:relative;z-index:1;background:#fffaf2;color:#2a2f7a;font-weight:900;font-size:clamp(16px,4vmin,30px);border-radius:1.6vmin;padding:.15em .5em;box-shadow:0 .6vmin 0 rgba(42,47,122,.3);white-space:nowrap}
-.gate::before,.gate::after{content:"";position:absolute;top:50%;width:4vmin;height:4vmin;margin-top:-2vmin;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 18%,#f0442c 20%);box-shadow:0 .5vmin 0 rgba(0,0,0,.18)}
-.gate::before{left:4%}.gate::after{right:4%}
-.gate .rope{position:absolute;left:8%;right:8%;top:50%;height:.5vmin;background:repeating-linear-gradient(90deg,#fff 0 1.2vmin,#f0442c 1.2vmin 2.4vmin)}
-.gate.ok .w{background:#5cc84a;color:#fff}.gate.no .w{background:#f0442c;color:#fff}
-.gate.fade{opacity:.35}
-.me15{position:absolute;bottom:6%;width:calc((100% - 6.8vmin) / 3);left:3.4vmin;display:flex;justify-content:center;z-index:3;transition:transform .22s cubic-bezier(.3,1.2,.5,1);pointer-events:none}
-.me15 .bt{position:relative;width:min(22vmin,130px)}
-.me15 svg{width:100%;display:block}
-.me15 img{position:absolute;left:24%;top:26%;width:52%}
-.me15.wob .bt{animation:wob .5s ease-in-out 2}
-@keyframes wob{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
-.wake{position:absolute;left:50%;bottom:-18%;width:40%;height:30%;margin-left:-20%;border-radius:50%;background:radial-gradient(rgba(255,255,255,.7),transparent 65%)}
-.me15 .bt{animation:bobb 1.7s ease-in-out infinite}
-@keyframes bobb{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-1.1vmin) rotate(2deg)}}
-.me15.wob .bt{animation:wob .5s ease-in-out 2}
-.wake{width:150%;height:90%;margin-left:-75%;bottom:-62%;background:none}
-.wake::before,.wake::after{content:"";position:absolute;top:0;width:46%;height:100%;border-radius:50%;border:.8vmin solid rgba(255,255,255,.75);border-color:rgba(255,255,255,.75) transparent transparent transparent;animation:vwake 1.3s ease-out infinite}
-.wake::before{left:2%;transform-origin:100% 0;transform:rotate(-34deg)}.wake::after{right:2%;transform-origin:0 0;transform:rotate(34deg);animation-delay:-.65s}
-@keyframes vwake{0%{opacity:.9;scale:.6 .6}100%{opacity:0;scale:1.5 1.7}}
-.gate::before,.gate::after{animation:buoy 1.9s ease-in-out infinite}.gate::after{animation-delay:-.9s}
-@keyframes buoy{0%,100%{transform:translateY(-.5vmin) rotate(-6deg)}50%{transform:translateY(.7vmin) rotate(6deg)}}
-.river::after{content:"";position:absolute;inset:-20vmin 0;background:radial-gradient(circle 1.1vmin at 20% 30%,rgba(255,255,255,.55) 40%,transparent 45%) 0 0/23vmin 31vmin,radial-gradient(circle .8vmin at 60% 70%,rgba(255,255,255,.4) 40%,transparent 45%) 5vmin 9vmin/19vmin 27vmin;animation:water calc(var(--wt,2s)*.62) linear infinite;pointer-events:none}
-.splash{position:fixed;width:1.8vmin;height:1.8vmin;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#bfeaff);pointer-events:none;z-index:60}
-.rowbtn{position:absolute;right:4.6vmin;bottom:3vmin;z-index:4;font:inherit;font-weight:900;font-size:clamp(15px,3.4vmin,24px);color:#fff;background:#ff7a1f;border-radius:999px;padding:.5em 1em;box-shadow:0 .8vmin 0 #c9520c}
-.rowbtn:active{transform:translateY(.6vmin)}
-.rowbtn.off{opacity:.4}
-.tapl{position:absolute;top:0;bottom:0;z-index:2}
-`;
-document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
-const BOAT='<svg viewBox="0 0 80 120"><path d="M40 4C58 22 66 46 66 74v30q0 12-12 12H26q-12 0-12-12V74C14 46 22 22 40 4z" fill="#ff7a1f" stroke="#2a2f7a" stroke-width="4"/><path d="M40 16C52 32 56 52 56 74v26q0 6-6 6H30q-6 0-6-6V74c0-22 4-42 16-58z" fill="#ffd29c"/><rect x="4" y="70" width="72" height="6" rx="3" fill="#8a5a2b"/></svg>';
-const RULES={"a":["an","am"],"an":["a","and"],"It's":["It","Is"],"is":["are","am"],"Is":["Are","Am"],"I've":["I","I'm"],"got":["get","gets"],"This":["These","Those"],"this":["these","those"],"my":["me","I"],"your":["you","you're"],"like":["likes","liking"],"Do":["Does","Are"],"do":["does","am"],"Who's":["Who","Whose"],"What's":["What","What are"],"He's":["He","His"],"She's":["She","Her"],"isn't":["aren't","not"],"don't":["doesn't","not"],"I'm":["I","I is"],"are":["is","am"]};
-function makeGap(o,i){const s=L.sentence(o,i);const toks=s.split(' ');const cand=[];toks.forEach((t,k)=>{const m=t.match(/^([A-Za-z']+)([?.!,]*)$/);if(m&&RULES[m[1]]&&m[1].toLowerCase()!==o.word)cand.push([k,m[1],m[2]])});
- if(!cand.length||i%4===3){const k=toks.findIndex(t=>t.replace(/[?.!,]/g,'')===o.word.split(' ')[0]);if(k>=0&&!o.word.includes(' ')){const p=toks[k].match(/[?.!,]*$/)[0];return{toks,k,ans:o.word,punc:p,opts:L.shuffle([o.word,...L.pickN(W,2,[o]).map(x=>x.word)]),s,vocab:true}}}
- if(!cand.length&&L.unc(o.word)){const ws=L.pickN(W,2,[o]).map(x=>x.word);return{toks:['It\'s',o.word+'.'],k:1,ans:o.word,punc:'.',opts:L.shuffle([o.word,...ws]),s:"It's "+o.word+'.',vocab:true}}
- if(!cand.length)return{toks:['It\'s',L.an(o.word).split(' ')[0],o.word+'.'],k:1,ans:L.an(o.word).split(' ')[0],punc:'',opts:L.shuffle(['a','an','am']),s:"It's "+L.an(o.word)+'.'};
- const[k,w,p]=L.pick(cand);return{toks,k,ans:w,punc:p,opts:L.shuffle([w,...RULES[w]]),s}}
-const _hit=L.hit;L.hit=(el,w)=>{_hit(el,w);const b=document.querySelector('.me15 .bt');if(!b)return;b.animate([{translate:'0 0',scale:'1'},{translate:'0 -3.4vmin',scale:'1.1 1.12',offset:.35},{translate:'0 .6vmin',scale:'1.02 .96',offset:.72},{translate:'0 0',scale:'1'}],{duration:650,easing:'ease-out'});const r=b.getBoundingClientRect();for(let k=0;k<14;k++){const d=document.createElement('i');d.className='splash';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height*.7)+'px';document.body.appendChild(d);const a=(Math.random()-.5)*Math.PI*1.1,v=L.vmin()*(6+Math.random()*7);d.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.sin(a)*v}px,${-Math.cos(a)*v*1.2}px) scale(.5)`,opacity:.9,offset:.55},{transform:`translate(${Math.sin(a)*v*1.2}px,${-Math.cos(a)*v*.2}px) scale(.3)`,opacity:0}],{duration:760,easing:'ease-out'}).onfinish=()=>d.remove()}};
-let F,riv,gatesEl,me,bar,mk={},lane=1,pos={me:0,r1:0,r2:0},again=[];
-function rank(){return 1+['r1','r2'].filter(k=>pos[k]>pos.me+.001).length}
-function showBar(){const x=p=>`calc(20% + ${Math.min(1,p)} * 71%)`;mk.me.style.left=x(pos.me);mk.r1.style.left=x(pos.r1);mk.r2.style.left=x(pos.r2);bar.querySelector('.rk').innerHTML='Hạng <b>'+rank()+'</b>'}
-function steer(k){lane=Math.max(0,Math.min(2,k));me.style.transform=`translateX(${lane*100}%)`}
-const TIME=[7,5.8,4.8,4];
-L.game({title:'Đua thuyền ngữ pháp',scene:'sea',rounds:8,tags:['g Ngữ pháp','v Đọc hiểu'],badge:{t:'Bấm Chèo nhanh mà vẫn qua đúng cổng 4 lần',k:'row',n:4},
- how:'Lái thuyền sang trái phải để đi qua cổng phao có từ đúng điền vào câu. Thuyền đi qua cổng nào là chọn từ đó, sai mất 1 tim và thuyền bị chậm lại. Chạm Chèo nhanh để tới cổng sớm hơn và được thêm điểm.',
- setup(){F=L.el('race');
-  F.innerHTML=`<div class="bar"><div class="ln"></div><div class="flag"></div><span class="rk"></span><i class="mk r1"></i><i class="mk r2"></i><i class="mk me"><img src="../img/lion/happy.webp" alt=""></i></div>
-  <div class="qrow"><div class="pic"></div><div class="sent"></div></div>
-  <div class="river${RM?' rm':''}"><i class="bank l"></i><i class="bank r"></i><i class="lanel" style="left:calc(3.4vmin + (100% - 6.8vmin) / 3)"></i><i class="lanel" style="left:calc(3.4vmin + (100% - 6.8vmin) * 2 / 3)"></i>
-   <div class="gates"></div><div class="me15"><div class="bt"><div class="wake"></div>${BOAT}<img src="../img/lion/happy.webp" alt=""></div></div><button class="rowbtn">Chèo nhanh</button></div>`;
-  bar=F.querySelector('.bar');['me','r1','r2'].forEach(k=>mk[k]=bar.querySelector('.mk.'+k));riv=F.querySelector('.river');gatesEl=F.querySelector('.gates');me=F.querySelector('.me15');
-  for(let k=0;k<3;k++){const t=document.createElement('div');t.className='tapl';t.style.left=`calc(3.4vmin + (100% - 6.8vmin) * ${k} / 3)`;t.style.width='calc((100% - 6.8vmin) / 3)';riv.appendChild(t);t.addEventListener('pointerdown',e=>{e.preventDefault();steer(k)})}
-  let sx=null;riv.addEventListener('pointerdown',e=>{sx=e.clientX});riv.addEventListener('pointerup',e=>{if(sx!=null&&Math.abs(e.clientX-sx)>L.vmin()*8)steer(lane+(e.clientX>sx?1:-1));sx=null});
-  addEventListener('keydown',e=>{if(e.key==='ArrowLeft')steer(lane-1);if(e.key==='ArrowRight')steer(lane+1)});
-  steer(1);showBar()},
- async round(i){
-  const boss=L.boss(),lv=L.level;let job=again.findIndex(a=>a.at<=i);job=job>=0?again.splice(job,1)[0]:null;
-  const o=job?job.o:L.pick(W.filter(w=>w!==window._prev));window._prev=o;const g=job?job.g:makeGap(o,i);
-  F.querySelector('.qrow .pic').innerHTML=L.art(o);const st=F.querySelector('.sent');st.innerHTML=g.toks.map((t,k)=>k===g.k?'<span class="gap">?</span>'+g.punc:t).join(' ');
-  L.say(g.toks.map((t,k)=>k===g.k?'blank'+g.punc:t).join(' '),null,{show:'',voice:boss?'Last gate! Choose the right word!':'Choose the right word!'});
-  const opts=L.shuffle(g.opts.slice(0,3));gatesEl.innerHTML=opts.map(w=>`<div class="gate"><i class="rope"></i><span class="w">${w}</span></div>`).join('');
-  const wave=!boss&&i>0&&L.chance(.3);if(wave)L.tag('Sóng lớn: cổng trôi nhanh hơn, đúng được thêm điểm');const T=TIME[Math.min(3,lv)]*(boss?.85:1)*(wave?.8:1)*1000;riv.style.setProperty('--wt',(T/3500).toFixed(2)+'s');
-  const rb=F.querySelector('.rowbtn');rb.classList.remove('off');
-  const H=riv.clientHeight,gh=gatesEl.offsetHeight,yEnd=me.offsetTop+me.offsetHeight*.25-gh/2;
-  window.__a=()=>riv.querySelectorAll('.tapl')[opts.indexOf(g.ans)];/* test hook */
-  return new Promise(res=>{let y=-gh,last=performance.now(),fast=1,done=false;
-   rb.onpointerdown=e=>{e.preventDefault();e.stopPropagation();if(done)return;fast=3.2;rb.classList.add('off');L.sfx('splash')};
-   const tick=t=>{if(done)return;const dt=Math.min(50,t-last);last=t;if(!window.__pause)y+=(yEnd+gh)*dt/T*fast;gatesEl.style.transform=`translateY(${y}px)`;
-    if(y>=yEnd){pass();return}requestAnimationFrame(tick)};requestAnimationFrame(tick);
-   const pass=async()=>{done=true;L.lock(true);const w=opts[lane],ok=w===g.ans,gs=[...gatesEl.children];
-    gs.forEach((x,k)=>{if(k!==lane)x.classList.add('fade')});gs[lane].classList.add(ok?'ok':'no');
-    const gp=st.querySelector('.gap');gp.textContent=ok?w:g.ans;gp.classList.add(ok?'ok':'no');
-    if(ok){L.hit(gs[lane]);if(fast>1){L.bonus(10,'chèo nhanh');L.tally('row')}if(wave)L.bonus(20,'sóng lớn');pos.me+=.125+(fast>1?.02:0);L.sfx('splash')}
-    else{L.miss(gs[lane]);me.classList.add('wob');setTimeout(()=>me.classList.remove('wob'),1000);pos.me+=.03;again.push({o,g,at:i+2});const right=gs[opts.indexOf(g.ans)];if(right){right.classList.remove('fade');right.classList.add('ok')}}
-    pos.r1+=.1+Math.random()*.03;pos.r2+=.095+Math.random()*.035;showBar();if(boss&&rank()===1)L.bonus(30,'về nhất');
-    L.say(g.s,ok?'cheer':'think',{show:'',keep:false});
-    let an=null;if(!RM){an=gatesEl.animate([{transform:`translateY(${y}px)`},{transform:`translateY(${H}px)`}],{duration:700,easing:'ease-in',fill:'forwards'});await an.finished}
-    await L.wait(ok?Math.max(900,g.s.length*55):Math.max(1800,g.s.length*80));gatesEl.innerHTML='';if(an)an.cancel();gatesEl.style.transform='translateY(-200%)';L.lock(false);res()}})},
- endText(){const r=rank();return 'Thuyền sư tử về '+(r===1?'nhất, giành cúp!':'hạng '+r+'. Đi đúng cổng liên tiếp để vượt lên nhé.')}
+/* A sailing race in a warm bay. Three rows of waves, a flag with a word on each: steer to the word that completes the sentence. */
+const {mix,ss,hash,sp,spring,lg,rg,rr,ell,poly,sprite,put,place,clamp}=W,NR=3;
+let cam=0,vel=0,CW=170,row=sp(1),rowTo=1,ry=sp(),buoys=[],riv=[],st=null,bar,bag,tilt=sp(),gust=0,N=8,rk=3,pal=0,palTo=0,again=[],isle=null,sink=sp();
+const RY=k=>W.SH*mix(W.land?.52:.5,W.land?.93:.9,k/(NR-1)),RS=k=>mix(.82,1.1,k/(NR-1)),X0=()=>W.SW*(W.land?.24:.24);
+function size(){const{SW,SH,B,land}=W;CW=Math.min(B*.32,SW*(land?.24:.44));document.body.style.setProperty('--cw2',CW+'px');W.rino.h=B*(land?.21:.17);W.bubbleTop();document.body.style.setProperty('--sy',(land?SH*.185:W.TOP+SH*.115)+'px');buoys.forEach(dress)}
+function dress(b){b.e.querySelectorAll('canvas').forEach(x=>x.remove());b.e.prepend(W.toEl(CW,CW*.95,(g,w,h)=>{g.strokeStyle='#8a5a33';g.lineWidth=w*.035;g.beginPath();g.moveTo(w*.5,h*.04);g.lineTo(w*.5,h*.82);g.stroke();g.fillStyle='#e0533f';ell(g,w*.5,h*.84,w*.2,h*.12);g.fill();g.fillStyle='#fff';g.fillRect(w*.31,h*.8,w*.38,h*.05);g.fillStyle=lg(g,0,h*.45,'#fffdf6','#ffeac2');rr(g,w*.02,h*.03,w*.96,h*.38,w*.07);g.fill();g.strokeStyle=['#ff8a3d','#21bcc0','#9b7bff'][b.k];g.lineWidth=w*.025;g.stroke()}))}
+const wave=(x,k)=>Math.sin(x/(W.B*.2)+W.time*1.6+k)*W.B*.009+Math.sin(x/(W.B*.09)-W.time*1.1+k*2)*W.B*.004;
+function step(dt){const base=W.B*[.42,.48,.54,.6][L.level];gust=Math.max(0,gust-dt);let to=base;const w=st&&!st.end&&st.pick==null;if(w){const d=buoys.find(b=>b.st===st);if(d)to=base*clamp((d.x-cam-W.SW*(W.land?.74:.74))/(W.SW*.16),0,1.9)}vel+=(to*(1+(gust>0?1.5:0))*(st&&st.slip?.15:1)-vel)*Math.min(1,dt*2.4);cam+=vel*dt;pal+=(palTo-pal)*Math.min(1,dt*.4);
+ spring(row,rowTo,30,9.5,dt);spring(tilt,clamp(row.v*.09,-.2,.2)+(gust>0?-.06:0),50,7,dt);spring(sink,0,30,6,dt);for(const b of buoys)spring(b.r,0,60,4,dt);buoys=buoys.filter(b=>b.x-cam>-CW||(W.drop(b.e),false));for(const r of riv)spring(r.d,r.to,5,4,dt);
+ if(st&&!st.end&&st.pick!=null){const b=buoys.find(b=>b.st===st);if(b&&cam+X0()+CW*.2>b.x)st.pass()}
+ if(Math.random()<dt*(gust>0?60:16))W.part({x:X0()-W.rino.h*.5,y:RY(row.x)-2,vx:-vel*.5-W.B*.1*Math.random(),vy:-W.B*(gust>0?.25:.09)*Math.random(),g:W.B*.7,l:.5,r:W.B*.007,c:'#fff',a:.85});
+ const n=1+riv.filter(r=>r.d.x>.04).length;rk=n}
+function lay(){const R=W.rino,k=row.x,s=RS(k);R.x=X0()+Math.sin(tilt.x)*R.h*.3;R.y=RY(k)+wave(cam+X0(),k)-R.h*.2*s+sink.x*W.B*.05;R.r=tilt.x+Math.sin(W.time*1.6)*.035;for(const b of buoys){const s2=RS(b.k);place(b.e,b.x-cam,RY(b.k)-CW*.38*s2+wave(b.x,b.k),{s:s2*b.s,r:Math.sin(W.time*1.5+b.k)*.05+b.r.x});b.e.style.zIndex=1+b.k}R.z=null}
+const SK=[['#46b6ee','#dcf6ff'],['#5fb0ea','#ffeccb'],['#ff9a78','#ffdca6'],['#6656bd','#ffa99d']];
+const each=(f,cell,fn)=>{const X=cam*f;for(let i=Math.floor(X/cell)-1;i<=Math.ceil((X+W.SW)/cell)+1;i++)fn(i,i*cell-X)};
+function sea(g,y0,y1,c0,c1,k,par){const{SW,B}=W;g.fillStyle=lg(g,y0,y1,c0,c1);g.beginPath();g.moveTo(0,y1+4);for(let x=0;x<=SW+16;x+=16)g.lineTo(x,y0+wave(x+cam*par,k));g.lineTo(SW+16,y1+4);g.fill();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=B*.0055;g.beginPath();for(let x=0;x<=SW+16;x+=16)g.lineTo(x,y0+wave(x+cam*par,k)+1);g.stroke();g.lineCap='round';g.strokeStyle='rgba(255,255,255,.3)';each(par,B*.33,(i,x)=>{const y=y0+(y1-y0)*(.3+.5*hash(i+k*9));g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+B*.035,y-B*.012,x+B*.07,y);g.stroke()})}
+function back(g){const{SW,SH,B,time}=W,d=clamp(pal,0,2.999),a=SK[Math.floor(d)],b=SK[Math.floor(d)+1],k=d%1,HZ=SH*(W.land?.4:.38),m=c=>W.mixC(c,'#6a4a8e',clamp(d-1.4,0,1.5)*.22);W.sky(g,W.mixC(a[0],b[0],k),W.mixC(a[1],b[1],k),HZ+B*.04,{sun:[.7,mix(.14,.36,d/3),.075]});W.clouds(g,5,.05,.26,{x:cam*.3});
+ /* islands on the horizon: palms, a lighthouse, a castle */
+ each(.12,B*.85,(i,x)=>{const c=sprite('il'+(i&3),B*.62,B*.36,(q,w,h)=>{q.fillStyle=lg(q,h*.5,h,'#8ccf6c','#5da84e');q.beginPath();q.moveTo(0,h);q.quadraticCurveTo(w*.2,h*(.45+.1*(i&1)),w*.45,h*.62);q.quadraticCurveTo(w*.7,h*.4,w,h);q.fill();q.fillStyle='#f6dfa6';q.beginPath();q.ellipse(w*.5,h,w*.52,h*.1,0,0,7);q.fill();if((i&3)===1){q.fillStyle='#fff';poly(q,w*.7,h*.72,w*.72,h*.2,w*.8,h*.2,w*.82,h*.72);q.fill();q.fillStyle='#e8553d';for(const y of[.3,.5])q.fillRect(w*.712,h*y,w*.097,h*.09);poly(q,w*.7,h*.2,w*.76,h*.04,w*.82,h*.2);q.fill()}else for(const[px,ph]of[[.3,.5],[.42,.6],[.72,.55]]){palm(q,w*px,h*.72,h*ph)}});g.drawImage(c,x,HZ-B*.33,B*.62,B*.36)});
+ sea(g,HZ,RY(0)-B*.05,m('#7fd9ef'),m('#58c4e6'),0,.35);each(.3,B*1.4,(i,x)=>{sail(g,x+B*.3,HZ+B*.05,B*.07,['#fff','#ffd9e2','#fff2c4'][i%3&3]||'#fff',i)});
+ gulls(g);sea(g,RY(0)-B*.055,RY(1)-B*.05,m('#5fcbe8'),m('#3fb2dd'),1,.8);boats(g,0);
+ if(isle)land(g);sea(g,RY(1)-B*.055,RY(2)-B*.06,m('#49bbe2'),m('#2f9fd2'),2,.95);boats(g,1);sea(g,RY(2)-B*.065,SH,m('#36a9da'),m('#1f7fbe'),3,1.05);boats(g,2);hull(g,0)}
+function palm(q,x,y,h){q.strokeStyle='#a5713f';q.lineWidth=h*.08;q.beginPath();q.moveTo(x,y);q.quadraticCurveTo(x+h*.08,y-h*.5,x+h*.2,y-h);q.stroke();q.strokeStyle='#3f9a4a';q.lineWidth=h*.09;q.lineCap='round';for(const a of[-2.9,-2.3,-1.4,-.7,-.1]){q.beginPath();q.moveTo(x+h*.2,y-h);q.quadraticCurveTo(x+h*.2+Math.cos(a)*h*.28,y-h+Math.sin(a)*h*.3-h*.05,x+h*.2+Math.cos(a)*h*.45,y-h+Math.sin(a)*h*.2+h*.14);q.stroke()}}
+function sail(g,x,y,s,c,i){const r=Math.sin(W.time+i)*.06;g.save();g.translate(x,y+wave(x,i));g.rotate(r);g.fillStyle=c;poly(g,0,-s*1.5,0,-s*.15,s*.8,-s*.15);g.fill();g.fillStyle='rgba(255,255,255,.7)';poly(g,-s*.08,-s*1.2,-s*.08,-s*.15,-s*.55,-s*.15);g.fill();g.fillStyle='#b5673a';poly(g,-s*.7,-s*.1,s*.85,-s*.1,s*.55,s*.2,-s*.5,s*.2);g.fill();g.restore()}
+function gulls(g){for(let i=0;i<4;i++){const x=((W.time*W.B*.05*(1+i*.2)+i*W.SW*.33-cam*.2)%(W.SW*1.3)+W.SW*1.3)%(W.SW*1.3)-W.SW*.15,y=W.SH*(.26+.03*i)+Math.sin(W.time+i)*8,s=W.B*.022,f=Math.sin(W.time*5+i*2)*s*.5;g.strokeStyle='#fff';g.lineWidth=s*.24;g.lineCap='round';g.beginPath();g.moveTo(x-s,y-f);g.quadraticCurveTo(x-s*.4,y-s*.4,x,y);g.quadraticCurveTo(x+s*.4,y-s*.4,x+s,y-f);g.stroke()}}
+/* boat hull: stern part behind Rino is the sail, front part covers his legs */
+function boat(h,c,front){return sprite('bt'+c[0]+front+Math.round(h),h*2,h*2.1,(q,w,z)=>{const x=w/2;if(!front){q.strokeStyle='#8a5a33';q.lineWidth=h*.05;q.beginPath();q.moveTo(x-h*.34,z*.86);q.lineTo(x-h*.34,z*.03);q.stroke();q.fillStyle=lg(q,0,z*.7,'#fff',c[2]);q.beginPath();q.moveTo(x-h*.3,z*.04);q.quadraticCurveTo(x+h*.75,z*.34,x+h*.66,z*.66);q.quadraticCurveTo(x+h*.1,z*.6,x-h*.3,z*.66);q.fill();q.fillStyle=c[0];q.beginPath();q.moveTo(x-h*.3,z*.3);q.quadraticCurveTo(x+h*.25,z*.33,x+h*.62,z*.44);q.lineTo(x+h*.67,z*.54);q.quadraticCurveTo(x+h*.2,z*.42,x-h*.3,z*.42);q.fill();q.fillStyle='#ff6b5a';poly(q,x-h*.34,z*.03,x-h*.7,z*.07,x-h*.34,z*.11);q.fill()}else{q.fillStyle=lg(q,z*.78,z,c[0],c[1]);q.beginPath();q.moveTo(x-h*.82,z*.77);q.quadraticCurveTo(x,z*.84,x+h*.92,z*.74);q.quadraticCurveTo(x+h*.72,z*.95,x+h*.42,z*.97);q.lineTo(x-h*.5,z*.97);q.quadraticCurveTo(x-h*.78,z*.93,x-h*.82,z*.77);q.fill();q.strokeStyle='#fffaf0';q.lineWidth=h*.045;q.beginPath();q.moveTo(x-h*.8,z*.795);q.quadraticCurveTo(x,z*.862,x+h*.88,z*.765);q.stroke();q.fillStyle='#fffaf0';for(const k of[-.3,.05,.4]){ell(q,x+k*h,z*.895,h*.06);q.fill()}}})}
+function hull(g,f){const h=W.rino.h,k=row.x,x=X0(),y=RY(k)+wave(cam+x,k)+sink.x*W.B*.05;g.save();g.translate(x,y);g.rotate(tilt.x+Math.sin(W.time*1.6)*.035);const c=boat(h,['#ff7a3d','#c94a26','#ffe9c9'],f);g.drawImage(c,-h,-h*1.95,h*2,h*2.1);g.restore()}
+const RC=[['#4aa3f0','#2a6fc0','#dff0ff'],['#8a63d2','#5f3fa8','#eadfff']];
+function boats(g,k){for(const r of riv){if(r.row!==k)continue;const x=X0()+r.d.x*W.SW*.2,h=W.rino.h*.86*RS(k);if(x<-h*2||x>W.SW+h*2)continue;const y=RY(k)-W.B*.02+wave(cam+x,k);g.save();g.translate(x,y);g.rotate(Math.sin(W.time*1.4+r.k*3)*.05);g.drawImage(boat(h,RC[r.k],0),-h,-h*1.95,h*2,h*2.1);const c=W.critter(r.k?2:0,W.rino.h*.7);g.drawImage(c,-h*.36,-h*.92,h*.72,h*.72);g.drawImage(boat(h,RC[r.k],1),-h,-h*1.95,h*2,h*2.1);g.restore()}}
+function land(g){const x=isle.x-cam,{B,SH}=W;g.fillStyle='#f6dfa6';ell(g,x+B*.6,RY(1),B*.75,B*.12);g.fill();g.save();palm(g,x+B*.5,RY(1)-B*.04,B*.4);palm(g,x+B*.85,RY(1)-B*.03,B*.34);g.restore();g.strokeStyle='#8a5a33';g.lineWidth=B*.014;g.beginPath();g.moveTo(x,RY(1));g.lineTo(x,RY(1)-B*.5);g.stroke();for(let r=0;r<4;r++)for(let c=0;c<5;c++){g.fillStyle=(r+c)%2?'#23264a':'#fff';g.fillRect(x+c*B*.045,RY(1)-B*.5+r*B*.04+Math.sin(W.time*4+c)*B*.008,B*.046,B*.041)}}
+function front(g){hull(g,1);const k=row.x,h=W.rino.h,x=X0(),y=RY(k)+wave(cam+x,k);g.strokeStyle='rgba(255,255,255,.85)';g.lineCap='round';g.lineWidth=W.B*.007;for(let i=0;i<3;i++){g.beginPath();g.moveTo(x-h*(.9+i*.34),y+h*(.02+i*.05));g.quadraticCurveTo(x-h*(.7+i*.34),y-h*.04+i*3,x-h*(.45+i*.34),y+h*(.05+i*.05));g.stroke()}g.fillStyle='rgba(255,255,255,.75)';ell(g,x+h*.55,y+h*.03,h*(.2+.03*Math.sin(W.time*8)),h*.05);g.fill();
+ if(gust>0){g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=W.B*.005;for(let i=0;i<9;i++){const X=W.SW-((hash(i)+W.time*1.6)%1)*W.SW*1.3,Y=W.SH*(.2+.6*hash(i+4));g.beginPath();g.moveTo(X,Y);g.lineTo(X+W.B*.22,Y);g.stroke()}}}
+/* ---------- play ---------- */
+function choose(k){if(!st||st.end||st.pick!=null)return;st.pick=k;rowTo=k;L.sfx('whoosh')}
+L.game({title:'Đua thuyền ngữ pháp',scene:'sea',rounds:8,maxRounds:10,gap:20,tags:['g Ngữ pháp','v Đọc hiểu'],badge:{t:'Chọn đúng trong 4 giây ở 4 lượt',k:'row',n:4},
+ how:'Đọc câu còn thiếu một từ. Ba lá cờ trên biển ghi ba từ: chạm vào từ đúng để Rino lái thuyền tới đó. Đúng thì có gió đẩy vượt lên. Sai thì thuyền chao, chậm lại và mất 1 tim.',
+ endText:()=>rk===1?'Thuyền của Rino về nhất!':'Thuyền của Rino về thứ '+rk+' trong 3 thuyền.',
+ setup(){document.body.classList.add('sent');bag=L.sentBag();W.open({size,step,lay,back,front});bar=W.sbar();bar.show(false);N=Math.max(8,Math.min(10,L.U.words.length));riv=[{k:0,row:0,d:sp(.75),to:.75},{k:1,row:2,d:sp(1.5),to:1.5}];const f=ok=>{const b=st&&!st.end&&st.pick==null&&buoys.find(b=>b.st===st&&(b.w===st.g.ok)===ok&&b.x-cam<W.SW*.95);return b?b.e:null};window.__a=()=>f(true);window.__bad=()=>f(false)},
+ round(i){palTo=Math.min(2.999,i*.4);const r=again.length&&i%2?again.shift():bag.next(),g=L.gapS(r.s,r.o,L.U.words),opts=L.shuffle([g.ok,...g.bad.slice(0,2)]),tok=g.show.split(' '),h=tok.findIndex(t=>t.includes('___')),full=tok.map((t,k)=>k===h?t.replace('___',g.ok):t),on=tok.map((_,k)=>k).filter(k=>k!==h),s=st={i,r,g,pick:null,end:false,t0:W.time};bar.show(true);bar.set(full,on,h);L.say(r.s,'wave',{show:'',pic:r.o.drawn?L.art(r.o,'pp'):'',voice:false,ask:'-'});
+  if(!r.o.drawn)L.hush();const rows=opts.length===2?[0,2]:[0,1,2];opts.forEach((w,j)=>{const e=W.item('by','<b style="--n:'+Math.max(4,w.length)+'">'+w+'</b>');const b={e,w,k:rows[j],x:cam+W.SW*(W.land?1.1:1.2)+(j%2)*CW*(W.land?.35:.1),s:1,r:sp(),st:s};dress(b);L.tap(e,()=>choose(b.k));buoys.push(b)});
+  return new Promise(res=>{s.pass=async()=>{s.end=true;const b=buoys.find(b=>b.st===s&&b.k===s.pick),ok=b.w===g.ok,x=b.x-cam,y=RY(b.k)-CW*.5;b.r.v+=ok?4:7;W.splash(X0()+W.rino.h*.5,RY(b.k),W.B*.06,'#fff',14);bar.set(full,true);L.speak(r.s);const g0=2.1/(N*.7);
+    if(ok){b.e.classList.add('ok');gust=1;bar.cheer();L.hit([x,y]);if(W.time-s.t0<4.5){L.bonus(10,'lái nhanh');L.tally('row')}riv.forEach(r=>{r.to-=g0});await W.after(1.05)}else{s.slip=true;sink.v+=9;tilt.v+=5;W.kick(.7);W.splash(X0(),RY(b.k),W.B*.12,'#dff6ff',26);L.sfx('splash');L.miss([x,y]);if(!again.includes(r))again.push(r);const c=buoys.find(z=>z.st===s&&z.w===g.ok);c.e.classList.add('show');riv.forEach(r=>{r.to+=.3});await W.after(1.9)}
+    if(L.boss()){bar.show(false);rowTo=1;isle={x:cam+W.SW*1.1};st=null;await W.until(()=>isle.x-cam<X0()+W.B*.1);W.confetti(80);L.sfx('fanfare');L.flash(rk===1?'Về nhất!':'Về thứ '+rk+'!');await W.after(1.3)}res()}})}
 });
-
-})();</script></body></html>
+})();
+</script></body></html>

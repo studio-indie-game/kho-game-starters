@@ -1,8 +1,8 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bay qua cổng</title><link rel="stylesheet" href="../shared/lion.css?v=28a"><link rel="stylesheet" href="../shared/world.css?v=28a"><style>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bay qua cổng</title><link rel="stylesheet" href="../shared/lion.css?v=29"><link rel="stylesheet" href="../shared/world.css?v=29"><style>
 .ring{cursor:pointer}
 .ring::before{content:"";position:absolute;left:50%;top:50%;width:200%;height:190%;translate:-50% -50%;border-radius:50%}
 .ring .w-card{position:relative}
-</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=28a"></script><script src="../shared/sentences.js?v=28a"></script><script src="../shared/engine.js?v=28a"></script><script src="../shared/lion.js?v=28a"></script><script src="../shared/world.js?v=28a"></script><script>
+</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=29"></script><script src="../shared/sentences.js?v=29"></script><script src="../shared/engine.js?v=29"></script><script src="../shared/lion.js?v=29"></script><script src="../shared/world.js?v=29"></script><script>
 (function(){
 /*@ {"title":"Bay qua cổng","scene":"sky"} */
 /* Rino flies over the land under a balloon, always forward. Cloud rings come: the child taps the ring to fly through. */
@@ -51,7 +51,7 @@ function choose(k){if(!cur||cur.done||cur.x-cam<fx.x)return;if(lane!==k){L.sfx('
 L.game({title:'Bay qua cổng',scene:'sky',rounds:8,gap:0,tags:['v Từ vựng','v Nghe'],badge:{t:'Chọn đúng cổng trước khi Rino phải chờ, 4 lần',k:'center',n:4},
  how:'Rino bay bằng khinh khí cầu. Nghe câu hỏi rồi chạm vào vòng mây có đáp án đúng để Rino bay xuyên qua. Bay nhầm vòng là mất 1 tim.',
  setup(){W.open({size,step,lay,back,front});vel=0;W.rino.z=4;size();addEventListener('keydown',e=>{if(e.key==='ArrowUp')choose(0);if(e.key==='ArrowDown')choose(1)});
-  window.__a=()=>cur&&!cur.done&&lane==null&&cur.x-cam<W.SW*.92?cur.el[cur.ok]:null},
+  window.__a=()=>cur&&!cur.done&&lane==null&&cur.x-cam<W.SW*.92?cur.el[cur.ok]:null;window.__bad=()=>cur&&!cur.done&&lane==null&&cur.x-cam<W.SW*.92?cur.el[(cur.ok+1)%cur.el.length]:null},
  async round(i){palTo=Math.min(4,i*.5);lane=null;const tq=again.length&&i%2===1?again.shift():null,q=Q.round(i,tq?{n:2,t:tq}:{n:2}),t=q.t,ok=L.chance(.5)?0:1,o=q.opts.find(x=>x!==t)||t,gold=!L.boss()&&i>0&&L.chance(.25);
   const r={i,x:cam+W.SW*(i?1.12:1.2),t,ok,gold,z:[1,1],open:[0,0],fade:[1,1],pick:null,hover:0,done:false,glow:0};r.el=[0,1].map(k=>{const e=W.item('ring',W.card(k===ok?t:o));L.tap(e,()=>choose(k));return e});if(gold)L.tag('Cổng vàng: bay đúng được thêm điểm');
   ring.push(r);cur=r;for(const k of[0,1])W.after(.05+k*.12).then(()=>W.tween(.5,u=>{r.open[k]=u},'back'));q.call('Fly through','wave');let rep=0;
