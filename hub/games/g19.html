@@ -1,11 +1,11 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bắn gà vũ trụ</title><link rel="stylesheet" href="../shared/lion.css?v=48"><link rel="stylesheet" href="../shared/world.css?v=48"><style>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Bắn gà vũ trụ</title><link rel="stylesheet" href="../shared/lion.css?v=49"><link rel="stylesheet" href="../shared/world.css?v=49"><style>
 .ck{width:var(--d);height:calc(var(--d)*1.5);cursor:pointer}
 .ck canvas{position:absolute;left:-15%;top:0}
 .ck .w-card{position:absolute;left:50%;top:50%;translate:-50% 0;--cs:calc(var(--d)*.72);--cw:calc(var(--d)*1.15)}
 .ck .w-card.tx{height:calc(var(--cs)*.66);top:56%}
 .ck.gold .w-card{outline:4px solid #ffd23f}
 .ck.show .w-card{outline:6px solid #6bdc6a}
-</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=48"></script><script src="../shared/sentences.js?v=48"></script><script src="../shared/engine.js?v=48"></script><script src="../shared/lion.js?v=48"></script><script src="../shared/world.js?v=48"></script><script>
+</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=49"></script><script src="../shared/sentences.js?v=49"></script><script src="../shared/engine.js?v=49"></script><script src="../shared/lion.js?v=49"></script><script src="../shared/world.js?v=49"></script><script>
 (function(){
 /*@ {"title":"Bắn gà vũ trụ","scene":"night"} */
 /* Space hens fly in with stolen pictures. Rino's rocket slides under the hen the child taps and catches it in a bubble. */
@@ -59,7 +59,7 @@ function good(c,q){q.over=true;c.st='got';c.t=0;W.stars(c.x.x,c.y.x,D*.3,9);W.ch
  if(mum){mum.hp--;mum.h.v+=9;W.kick(.8)}W.after(.35).then(()=>{ck.forEach(x=>{if(x!==c)x.st='away'});spdTo=3});W.after(mum?.7:.95).then(()=>{spdTo=1;rk.to=null;q.res(true)})}
 function bad(c,q){q.over=true;c.st='dodge';c.dx=c.x.x+(c.x.x>W.SW/2?-1:1)*D*.4;eggs.push({t:0,x:c.x.x,y:c.y.x+D*.4,hit(){W.splash(rk.x.x,rk.y-W.rino.h*.5,W.rino.h*.2,'#ffd23f',14);rk.j.v+=W.B*.7;W.kick(.9);L.miss([rk.x.x,rk.y-W.rino.h*.7]);reveal(q)}})}
 function reveal(q){const g=ck.find(x=>x.w===q.q.t);if(g)g.e.classList.add('show');ask.tell(q.q);W.after(1.6).then(()=>{ck.forEach(x=>{x.st='away'});rk.to=null;q.res(false)})}
-function wave(i,j,T){const q=ask(i+j,{n:Math.min(4,3+(L.level>=1?1:0))});const st=round={i,q,over:false,busy:false,t:0,T,gold:!mum&&i>0&&L.chance(.22)};if(st.gold)L.tag('Sao băng: bắn đúng được thêm điểm');q.call('Find','wave');spawn(q.opts,st,st.gold);
+function wave(i,j,T){const q=ask(i+j,{n:Math.min(4,3+(L.level>=1?1:0))});const st=round={i,q,over:false,busy:false,t:0,T,gold:!mum&&i>0&&L.chance(.22)};if(st.gold)L.tag('Sao băng: bắn đúng được thêm điểm');q.call('wave');spawn(q.opts,st,st.gold);
  return new Promise(res=>{st.res=res;(async()=>{await W.until(()=>st.over||st.t>=T);if(st.over||st.busy)return;st.over=true;L.flash('Gà bay tới nơi rồi!');L.miss([rk.x.x,rk.y-W.rino.h*.7]);W.kick(.8);reveal(st)})()})}
 L.game({title:'Bắn gà vũ trụ',scene:'night',rounds:7,gap:60,tags:['v Từ vựng','v Nghe'],badge:{t:'Bắn trúng trong 3 giây ở 6 lượt',k:'snap',n:6},
  how:'Đàn gà vũ trụ lấy mất hình rồi! Nghe Rino, chạm vào chú gà ôm hình đúng để tên lửa bay tới bắt. Bắn nhầm hoặc để đàn gà bay xuống tới nơi là mất 1 tim. Lượt cuối gặp gà mẹ.',

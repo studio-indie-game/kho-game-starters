@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Chũi nghe lời</title><link rel="stylesheet" href="../shared/lion.css?v=48"><link rel="stylesheet" href="../shared/world.css?v=48"><style>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Chũi nghe lời</title><link rel="stylesheet" href="../shared/lion.css?v=49"><link rel="stylesheet" href="../shared/world.css?v=49"><style>
 .hole{width:var(--hw);height:var(--hw)}
 .hole canvas{position:absolute;left:0;top:0}
 .well{position:absolute;left:0;right:0;top:-60%;bottom:22%;overflow:hidden;cursor:pointer}
@@ -10,7 +10,7 @@
 .hole.gold .w-card{outline:5px solid #ffd23f}
 .left{white-space:nowrap;position:absolute;z-index:7;font-weight:900;color:#2a2f7a;background:#fffaf2;border-radius:99px;padding:.2em .8em;font-size:clamp(14px,2.6vmin,20px);box-shadow:0 3px 0 rgba(42,47,122,.15);transform:translate(-50%,0)}
 .left b{color:#ff6a13}
-</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=48"></script><script src="../shared/sentences.js?v=48"></script><script src="../shared/engine.js?v=48"></script><script src="../shared/lion.js?v=48"></script><script src="../shared/world.js?v=48"></script><script>
+</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=49"></script><script src="../shared/sentences.js?v=49"></script><script src="../shared/engine.js?v=49"></script><script src="../shared/lion.js?v=49"></script><script src="../shared/world.js?v=49"></script><script>
 (function(){
 /*@ {"title":"Chũi nghe lời","scene":"garden"} */
 /* A vegetable garden. Moles come out of their holes holding a card; the child bonks the mole with the card Rino asked for. */
@@ -78,7 +78,7 @@ L.game({title:'Chũi nghe lời',scene:'garden',rounds:8,gap:60,tags:['v Từ v�
   mallet=W.item('mallet');mallet.style.cssText+=';z-index:9;pointer-events:none';left=L.el('left','',W.layer);size();window.__a=()=>{const h=holes.find(h=>h.to&&h.up.x>.7&&round&&!round.over&&h.w===round.t);return h&&h.m};window.__bad=()=>{const h=holes.find(h=>h.to&&h.up.x>.7&&round&&!round.over&&h.w!==round.t);return h&&h.m}},
  round(i){dayTo=Math.min(2.99,i*.42);const q=Q.round(i),lv=L.level,boss=L.boss();const st=round={q,t:q.t,over:false,shown:0,gold:!boss&&i>0&&L.chance(.25)},max=boss?3:TIMES[lv],stay=STAY[lv]*(boss?.85:1);
   if(st.gold)L.tag('Lượt vàng: đập đúng được thêm điểm');holes.forEach(h=>h.el.classList.toggle('gold',st.gold));
-  const say=()=>{const n=Math.max(0,max-st.shown+1);left.innerHTML=n===1?'<b>Lần cuối!</b>':'Còn <b>'+n+'</b> lần'};left.innerHTML='&nbsp;';q.call('Find','wave');
+  const say=()=>{const n=Math.max(0,max-st.shown+1);left.innerHTML=n===1?'<b>Lần cuối!</b>':'Còn <b>'+n+'</b> lần'};left.innerHTML='&nbsp;';q.call('wave');
   return new Promise(res=>{st.end=()=>{st.over=true;holes.forEach(duck);W.after(.2).then(res)};
    const decoys=n=>{const used=holes.filter(h=>h.to).map(h=>h.w);let p=(lv>=1?like(q.t,q.pool):q.pool.filter(x=>x!==q.t)).filter(x=>!used.includes(x));if(p.length<n)p=q.pool.filter(x=>x!==q.t&&!used.includes(x));return L.shuffle(p).slice(0,n)};
    const free=()=>L.shuffle(holes.filter(h=>!h.to&&h.up.x<.05&&h!==st.last));

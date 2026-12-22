@@ -69,8 +69,8 @@ const L={E,U,$,$$,mk,wait:E.wait,pick:E.pick,shuffle:E.shuffle,STAR};
 /* The rig of Rino, once and after the pictures of the lesson: resolves to the address of rino.json when its scripts are ready.
    The one-file build (play.html) carries the rig itself and gives window.GAME_RIG. */
 L.pic=pic;let rigP=null;L.rig=()=>rigP||(rigP=window.GAME_RIG||(async()=>{if(document.readyState!=='complete')await new Promise(ok=>addEventListener('load',ok,{once:true}));
- const url=new URL('../shared/rino/rino.json?v=48',location.href).href;fetch(url).catch(()=>{});
- await Promise.all(['rino','life'].map(n=>new Promise((ok,no)=>{const q=document.createElement('script');q.async=false;q.src='../shared/rino/'+n+'.js?v=48';q.onload=ok;q.onerror=no;document.head.appendChild(q)})));return url})());
+ const url=new URL('../shared/rino/rino.json?v=49',location.href).href;fetch(url).catch(()=>{});
+ await Promise.all(['rino','life'].map(n=>new Promise((ok,no)=>{const q=document.createElement('script');q.async=false;q.src='../shared/rino/'+n+'.js?v=49';q.onload=ok;q.onerror=no;document.head.appendChild(q)})));return url})());
 L.sfx=(n,a)=>{if(!mute&&E.SFX[n])E.SFX[n](a)};
 L.speak=t=>{const ab=/^([A-Z])([a-z])$/.exec(t);if(ab&&ab[1].toLowerCase()===ab[2]&&E.PRELIT)t='letter '+ab[2];if(!mute)E.speak(t,[])};
 L.art=(o,cls='')=>o.html?o.html.replace('class="art txt"','class="art txt '+cls+'"'):E.art(o.k,cls);
@@ -79,11 +79,18 @@ L.label=o=>o.word;
 L.pool=(opt={})=>{let a=E.words(Object.assign({drawn:true},opt));if(a.length<(opt.need||6))a=E.words(opt);return a};
 L.pickN=(a,n,not=[])=>E.shuffle(a.filter(x=>!not.includes(x))).slice(0,n);
 L.cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const UNC=new Set(['bread','milk','cheese','water','juice','rice','meat','pasta','soup','tea','coffee','money','paper','homework','music','hair','food','fruit','chocolate','lemonade','sugar','salt','pants','shorts','shoes','socks','jeans','boots','gloves']);E.U.words.forEach(o=>{if(o.cat==='uncount')UNC.add(String(o.word).toLowerCase())});L.unc=w=>UNC.has(String(w).toLowerCase());L.an=w=>L.unc(w)?w:(/^[aeiou]/i.test(w)?'an ':'a ')+w;
+const UNC=new Set(['bread','milk','cheese','water','juice','rice','meat','pasta','soup','tea','coffee','money','paper','homework','music','hair','food','fruit','chocolate','lemonade','sugar','salt','pants','shorts','shoes','socks','jeans','boots','gloves','lunch','sand']);E.U.words.forEach(o=>{if(o.cat==='uncount')UNC.add(String(o.word).toLowerCase())});L.unc=w=>UNC.has(String(w).toLowerCase());L.an=w=>L.unc(w)?w:(/^[aeiou]/i.test(w)?'an ':'a ')+w;
 L.sentence=(o,i)=>E.sentence(o,i);L.sents=()=>E.sents();L.hasSent=o=>E.sents().some(x=>x.o.word.toLowerCase()===o.word.toLowerCase());
 /* sentence games: a bag that gives every sentence of the lesson once before any comes back; pictures first when the game needs one */
 L.sentBag=(ok=()=>true)=>{const all=E.sents().filter(ok);let bag=[],last=null;return{all,next(){if(!bag.length){bag=E.shuffle(all.slice());if(bag.length>1&&bag[bag.length-1]===last)bag.unshift(bag.pop())}return last=bag.pop()}}};
 L.isText=o=>o.txt||/<text/.test(L.art(o));
+
+/* two pictures a child who knows both words could still not tell apart (a woman and a teacher, a party and a birthday) are kept out of one
+   question while the lesson has other words. Pairs that ARE the lesson (hot / cold, hello / goodbye, dress / skirt) are not listed. */
+const NEAR=`birthday,birthday party,birthday cake|cake,birthday cake,make a cake,eat|festival,birthday party,dance|bug,insect|fun,slide,playground,play|playground,park,swing|park,garden|street,town center,store|home,house,come home,model,building bricks|outside,park,garden|homework,do homework,schoolwork,write a story,smart|team,play soccer,soccer player,kick,score goals|class,teacher,student|boy,student,child,friend,classmate,me,brother|girl,student,child,friend,classmate,sister|friend,classmate,gang,they,team|boy,girl,face,head,hair|man,dad,uncle,grown-up|woman,mom,aunt,grown-up,teacher|man,woman,cousin|baby,young,child|boat,ship,yacht|sun,sunny,hot,bright|raining,raindrop,rain|umbrella,bring an umbrella,raining|cold,put on a scarf,wear a coat,snowing|eat,lunch,eat lunch,eat breakfast,eat dinner,food|drink,juice,lemonade,thirsty|glass,water,milk|read a book,reading,book,library,story|English,book,reading|sing,sing a song,famous,music,talent|talent,violin,music|music,listen to music|bed,bedroom,sleep,go to bed|cute,sleep|bath,bathroom,take a bath,shower|sink,bathroom|living room,sofa,TV|TV,cartoon,scary|kitchen,dining room,table,eat dinner|table,desk|sofa,armchair,chair|happy,enjoy,great,fantastic,funny,face,love|hurt,sad,terrible|arm,hand|hand,clean,dirty|foot,leg|lip,mouth|body,skeleton|kind,help,friend|silly,funny,naughty|art,paint a picture,paint,draw|gym,PE,basketball,bounce,catch,throw|baseball,bat,hit|ball,beach ball,basketball|hockey,skateboard|shoes,boots|beach,sand,ocean,sandcastle|swim,swimming pool,ocean|bike,ride a bike|car,drive,taxi driver|bus,trip,get to school|flower,rose,grow|farmer,grow,garden|builder,build,building bricks|big,huge|small,tiny,little|young,little|elephant,huge,big|pet,dog,rabbit,owner|crocodile,alligator|hat,sun hat|shirt,T-shirt|computer,computers,tablet,work|robot,robots|chicken,bird|balloon,hold,they|get,put|lemon,lemonade|jet,plane|take photos,camera|this,that|these,those|come home,get to school,go through|clean,mop|climb,play,playground|math,science|smart,schoolwork|yes,nod`.split('|').map(g=>new Set(g.toLowerCase().split(',')));
+L.near=(a,b)=>{const x=a.word.toLowerCase(),y=b.word.toLowerCase();return x!==y&&NEAR.some(g=>g.has(x)&&g.has(y))};
+/* `list` without what is near `t` (or near anything in the array `t`); all of it when that would leave fewer than `need` */
+L.far=(list,t,need=2)=>{const ts=[].concat(t),z=list.filter(x=>ts.includes(x)||!ts.some(k=>L.near(k,x)));return z.filter(x=>!ts.includes(x)).length>=need?z:list};
 
 /* ---------- question bank: one game, many skills and topics ----------
    ?skill= listen | read | pic | spell | gram | mix  (mix rotates the skills a game allows)
@@ -123,14 +130,14 @@ L.quiz=(opt={})=>{const base=L.pool(opt.pool);const allow=(opt.skills||['listen'
   const dr=base.filter(x=>x.drawn);if(sk==='abc');else if(sk==='gram'&&!L.hasSent(b)||sk!=='listen'&&!b.drawn||sk==='read'&&dr.length<Math.max(2,n))sk='listen';
   const said=sk==='listen'&&SAID.get(b.word.toLowerCase())||b.word,q={skill:sk,base:b,word:b.word,said};let pool,t;
   if(sk==='abc'){const same=l=>'ckq'.includes(l)&&'ckq'.includes(let1.l),ok=l=>l!==let1.l&&!same(l)&&b.word[0].toLowerCase()!==l,up=l=>l.toUpperCase()+l;let bad=LET.filter(ok);if(bad.length<n-1)bad=bad.concat(L.shuffle([...'abdefhlmnprstv'].filter(l=>ok(l)&&!bad.includes(l))).slice(0,n-1-bad.length));t=L.txt(up(let1.l),b,true);pool=[t,...bad.map(l=>L.txt(up(l),null,true))]}
-  else if(sk==='listen'||sk==='read'){pool=sk==='read'?dr:base;t=b;if(PRE){const g=pool.filter(x=>grp(x)===grp(b));if(g.length>=n)pool=g}}
-  else if(sk==='pic'){pool=base.map(x=>L.txt(x.word,x));t=L.txt(b.word,b)}
+  else if((sk==='listen'||sk==='read')&&(b.drawn||PRE||persist)){pool=sk==='read'||!PRE&&dr.length>=n?dr:base;t=b;if(PRE){const g=pool.filter(x=>grp(x)===grp(b));if(g.length>=n)pool=g}pool=L.far(pool,b,n-1)}
+  else if(sk==='pic'||sk==='listen'){pool=L.far(base,b,n-1).map(x=>L.txt(x.word,x));t=L.txt(b.word,b)}   /* a heard word with no drawing: every answer is a written word, so the only written one does not give itself away */
   else if(sk==='spell'){t=L.txt(b.word,b,true);pool=[t,...L.misspell(b.word,Math.max(2,n-1)).map(m=>L.txt(m,null,true))]}
   else{const g=L.gapOf(b,i,base);q.gap=g;t=L.txt(g.ok,b,true);pool=[t,...g.bad.map(m=>L.txt(m,null,true))]}
   if(o2.t&&persist)t=o2.t;
   q.t=t;q.pool=pool;q.opts=L.shuffle([t,...L.pickN(pool,n-1,[t])]);q.txt=!!t.txt;
-  const pic=L.art(b,'pp');
-  q.call=(verb,e,x={})=>{if(PRE)return L.say(said,e,{show:'',pic:sk==='abc'?pic:'',voice:said,ask:said});const ph=(verb?verb+' the ':'')+b.word+'!';
+  const pic=L.art(q.gap&&(L.sents().find(x=>x.s===q.gap.full)||{}).o||b,'pp');
+  q.call=(e,x={})=>{if(PRE)return L.say(said,e,{show:'',pic:sk==='abc'?pic:'',voice:said,ask:said});const ph=b.word;   /* the word alone: "Find the raining!" is not English */
    if(sk==='listen')L.say(ph,e,{show:'',voice:x.voice||ph});
    else if(sk==='read')L.say(ph,e,{show:b.word,voice:false,ask:b.word});
    else if(sk==='pic')L.say(ph,e,{show:'',pic,voice:false,ask:'-'});

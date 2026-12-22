@@ -1,9 +1,9 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Sút phạt đền</title><link rel="stylesheet" href="../shared/lion.css?v=48"><link rel="stylesheet" href="../shared/world.css?v=48"><style>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Sút phạt đền</title><link rel="stylesheet" href="../shared/lion.css?v=49"><link rel="stylesheet" href="../shared/world.css?v=49"><style>
 .an21{cursor:pointer}
 .an21 .w-card{--cw:calc(var(--cs)*1.0)}
 .an21 .w-card.tx{width:var(--cs);height:calc(var(--cs)*.62)}
 .an21.ok .w-card{background:#d9ffd6;outline:6px solid #5cc84a}.an21.no .w-card{background:#ffe0dc;outline:6px solid #ff6b5a}.an21.show .w-card{outline:6px solid #ffd23f}
-</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=48"></script><script src="../shared/sentences.js?v=48"></script><script src="../shared/engine.js?v=48"></script><script src="../shared/lion.js?v=48"></script><script src="../shared/world.js?v=48"></script><script>
+</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=49"></script><script src="../shared/sentences.js?v=49"></script><script src="../shared/engine.js?v=49"></script><script src="../shared/lion.js?v=49"></script><script src="../shared/world.js?v=49"></script><script>
 (function(){
 /*@ {"title":"Sút phạt đền","scene":"garden"} */
 /* Penalties in a full stadium, afternoon to floodlights. Answers hang in the goal; the penguin guesses wrong only when the child is right. */
@@ -12,7 +12,7 @@ let G={},CS=120,ball={x:0,y:0,s:1,r:0,on:true},kp={x:sp(),y:sp(),r:sp(),to:0,hol
 function size(){const{SW,SH,B,land,TOP}=W;G.w=Math.min(SW*(land?.62:.96),B*1.45);G.h=land?SH*.4:SH*.27;G.t=land?SH*.2:TOP+SH*.13;G.x=SW/2-G.w/2;G.b=G.t+G.h;CS=Math.min(G.w*.29,G.h*(land?.6:.62));document.body.style.setProperty('--cs',CS+'px');G.bx=SW*.5;G.by=SH*(land?.86:.76);W.rino.h=B*(land?.3:.25);W.bubbleTop();if(!run)home()}
 function home(){ball.x=G.bx;ball.y=G.by;ball.s=1;W.rino.x=G.bx-W.rino.h*.72;W.rino.y=G.by+W.rino.h*.1;W.rino.r=0}
 const col=k=>[G.x+G.w*(k+.5)/3,G.t+G.h*.36];
-function step(dt){pal+=(palTo-pal)*Math.min(1,dt*.4);cheer=Math.max(0,cheer-dt);sad=Math.max(0,sad-dt);spring(bulge.a,0,90,7,dt);if(!run){kp.to=Math.sin(W.time*(1.1+.35*L.level))*G.w*.13}spring(kp.x,kp.to,run?90:30,run?13:9,dt);spring(kp.y,kp.up||0,90,12,dt);spring(kp.r,kp.rt||0,80,10,dt);for(const a of an){spring(a.y,a.off?-G.h*1.6:0,70,a.off?16:7.5,dt);spring(a.q,0,120,5,dt)}an=an.filter(a=>!(a.off&&a.y.x<-G.h*1.4)||(W.drop(a.e),false))}
+function step(dt){pal+=(palTo-pal)*Math.min(1,dt*.4);cheer=Math.max(0,cheer-dt);sad=Math.max(0,sad-dt);spring(bulge.a,0,90,7,dt);if(!run){kp.to=Math.sin(W.time*(1.1+.35*L.level))*G.w*.13}spring(kp.x,kp.to,run?90:30,run?13:9,dt);spring(kp.y,kp.up||(run?0:-G.h*.24),90,12,dt);spring(kp.r,kp.rt||0,80,10,dt);for(const a of an){spring(a.y,a.off?-G.h*1.6:0,70,a.off?16:7.5,dt);spring(a.q,0,120,5,dt)}an=an.filter(a=>!(a.off&&a.y.x<-G.h*1.4)||(W.drop(a.e),false))}
 function lay(){for(const a of an){const[x,y]=col(a.k);place(a.e,x,y+a.y.x,{r:Math.sin(W.time*1.3+a.k)*.025+a.q.x*.05,s:1})}if(!run){W.rino.y=G.by+W.rino.h*.1}}
 /* ---------- the stadium ---------- */
 function back(g){const{SW,SH,B,time,land}=W,n=clamp(pal,0,1);const top=G.t-B*.02,m=c=>W.mixC(c,'#1c2358',n*.45);W.sky(g,W.mixC('#58b6f0','#161b52',n),W.mixC('#dff5ff','#5b4a9c',n),G.t,{stars:n>.5?(n-.5)*2:0});W.clouds(g,4,.03,.14,{a:.9*(1-n)});
@@ -30,7 +30,7 @@ function back(g){const{SW,SH,B,time,land}=W,n=clamp(pal,0,1);const top=G.t-B*.02
  /* score board on the grass side boards */
  const bw=B*.36,bh=B*.085,bx=land?SW*.02+bw/2:SW/2,by=land?SH*.93:SH*.93;g.fillStyle='#1b1f4d';rr(g,bx-bw/2,by-bh/2,bw,bh,B*.02);g.fill();g.fillStyle='#ffe45c';g.font='900 '+B*.05+'px ui-rounded,Nunito,system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(sc[0]+' : '+sc[1],bx,by+1);g.font='900 '+B*.028+'px ui-rounded,Nunito,system-ui,sans-serif';g.fillStyle='#fff';g.fillText('Rino',bx-bw*.33,by);g.fillText('Cụt',bx+bw*.34,by)}
 /* the keeper: a whole penguin */
-function keeper(g){const h=Math.min(G.h*.5,CS*1.05),x=G.x+G.w/2+kp.x.x,y=G.b+W.B*.02-kp.y.x,t=W.time,b=run?0:Math.abs(Math.sin(t*3.2))*h*.05;g.fillStyle='rgba(10,30,20,.25)';ell(g,x,G.b+W.B*.025,h*.3*(1-clamp(kp.y.x/G.h,0,.6)),h*.06);g.fill();g.save();g.translate(x,y-h*.42-b);g.rotate(kp.r.x);g.translate(0,h*.42);for(const s of[-1,1]){g.fillStyle='#ffa22e';ell(g,s*h*.14,-h*.03,h*.12,h*.05);g.fill()}g.fillStyle='#33406e';ell(g,0,-h*.34,h*.28,h*.34);g.fill();g.fillStyle='#fff';ell(g,0,-h*.3,h*.2,h*.26);g.fill();
+function keeper(g){const h=Math.min(G.h*.5,CS*1.05),x=G.x+G.w/2+kp.x.x,y=G.b+W.B*.02-kp.y.x,t=W.time,b=run?0:Math.abs(Math.sin(t*3.2))*h*.05;g.fillStyle='rgba(10,30,20,.25)';ell(g,x,G.b+W.B*.025+Math.max(0,-kp.y.x),h*.3*(1-clamp(kp.y.x/G.h,0,.6)),h*.06);g.fill();g.save();g.translate(x,y-h*.42-b);g.rotate(kp.r.x);g.translate(0,h*.42);for(const s of[-1,1]){g.fillStyle='#ffa22e';ell(g,s*h*.14,-h*.03,h*.12,h*.05);g.fill()}g.fillStyle='#33406e';ell(g,0,-h*.34,h*.28,h*.34);g.fill();g.fillStyle='#fff';ell(g,0,-h*.3,h*.2,h*.26);g.fill();
  const up=kp.hold||run&&kp.up?1:0;for(const s of[-1,1]){g.save();g.translate(s*h*.24,-h*.46);g.rotate(s*(up?-2.5:-.55-Math.sin(t*3.2)*.18));g.fillStyle='#33406e';ell(g,0,h*.15,h*.075,h*.19);g.fill();g.fillStyle='#ff7a3d';ell(g,0,h*.33,h*.095,h*.095);g.fill();g.restore()}
  g.drawImage(W.critter(0,h*.66),-h*.33,-h*1.05,h*.66,h*.66);if(kp.hold)drawBall(g,0,-h*1.2,h*.17,0);g.restore()}
 function drawBall(g,x,y,r,a){g.save();g.translate(x,y);g.rotate(a);g.fillStyle=rg(g,-r*.3,-r*.3,r*.1,r*1.1,'#fff','#cfd6ea');ell(g,0,0,r);g.fill();g.save();ell(g,0,0,r);g.clip();g.fillStyle='#2f3562';for(let i=0;i<6;i++){const q=i*W.TAU/5,R=i===5?0:r*.86;g.save();g.translate(Math.cos(q)*R,Math.sin(q)*R);g.rotate(q);g.beginPath();for(let k=0;k<5;k++)g.lineTo(Math.cos(k*W.TAU/5)*r*.32,Math.sin(k*W.TAU/5)*r*.32);g.fill();g.restore()}g.restore();g.restore()}
@@ -48,7 +48,7 @@ L.game({title:'Sút phạt đền',scene:'garden',rounds:8,gap:10,tags:['v Từ 
  how:'Ba tấm thẻ treo trong khung thành. Nghe câu hỏi rồi chạm vào thẻ đúng để Rino sút vào đó. Sút đúng thì chim cánh cụt bay nhầm hướng và thành bàn thắng. Sút nhầm thì bị bắt bóng và mất 1 tim.',
  endText:()=>'Rino ghi '+sc[0]+' bàn, chim cánh cụt bắt được '+sc[1]+' quả.',
  setup(){W.open({size,step,lay,back,front});const f=ok=>{const a=st&&!st.end&&an.find(a=>a.st===st&&(a.w===st.q.t)===ok&&a.y.x>-W.B*.05);return a?a.e.querySelector('.w-card'):null};window.__a=()=>f(true);window.__bad=()=>f(false)},
- round(i){palTo=clamp(i/8,0,1);const q=ask(i,{n:3}),s={i,q,end:false,t0:W.time};st=s;q.call('Kick to','wave');q.opts.forEach((w,k)=>{const e=W.item('an21',W.card(w)),a={e,w,k,y:sp(-G.h*1.1),q:sp(),st:s};L.tap(e,()=>kick(a));an.push(a)});return new Promise(res=>{s.res=res})}
+ round(i){palTo=clamp(i/8,0,1);const q=ask(i,{n:3}),s={i,q,end:false,t0:W.time};st=s;q.call('wave');q.opts.forEach((w,k)=>{const e=W.item('an21',W.card(w)),a={e,w,k,y:sp(-G.h*1.1),q:sp(),st:s};L.tap(e,()=>kick(a));an.push(a)});return new Promise(res=>{s.res=res})}
 });
 })();
 </script></body></html>

@@ -1,11 +1,11 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Mê cung ăn chấm</title><link rel="stylesheet" href="../shared/lion.css?v=48"><link rel="stylesheet" href="../shared/world.css?v=48"><style>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Mê cung ăn chấm</title><link rel="stylesheet" href="../shared/lion.css?v=49"><link rel="stylesheet" href="../shared/world.css?v=49"><style>
 .mc{cursor:pointer}
 .mc .w-card{--cw:calc(var(--cs)*1.2)}
 .mc .w-card.tx{width:calc(var(--cs)*1.2);height:calc(var(--cs)*.72)}
 .mc.go .w-card{outline:4px solid #ffd23f}.mc.ok .w-card{background:#d9ffd6;outline:5px solid #5cc84a}.mc.no .w-card{background:#ffe0dc;outline:5px solid #ff6b5a}
 .lamp18{position:absolute;z-index:14;display:flex;align-items:center;gap:.4em;background:rgba(18,28,70,.78);color:#fff3b0;font-weight:900;border-radius:999px;padding:.3em .8em;font-size:clamp(14px,2.7vmin,22px);white-space:nowrap;transform:translateX(-50%);pointer-events:none}
 .lamp18.full{background:#ffd23f;color:#4a2c00}
-</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=48"></script><script src="../shared/sentences.js?v=48"></script><script src="../shared/engine.js?v=48"></script><script src="../shared/lion.js?v=48"></script><script src="../shared/world.js?v=48"></script><script>
+</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=49"></script><script src="../shared/sentences.js?v=49"></script><script src="../shared/engine.js?v=49"></script><script src="../shared/lion.js?v=49"></script><script src="../shared/world.js?v=49"></script><script>
 (function(){
 /*@ {"title":"Mê cung ăn chấm","scene":"studio"} */
 /* A hedge maze at night. Fireflies fill Rino's lantern; a full lantern keeps one rain cloud away. Tap a card and Rino finds his own way. */
@@ -55,7 +55,7 @@ L.game({title:'Mê cung ăn chấm',scene:'studio',rounds:8,gap:20,tags:['v Từ
   addEventListener('keydown',e=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!d)return;const x=Math.round(me.x)+d[0],y=Math.round(me.y)+d[1];if(open(y,x))go(x,y,cards.find(c=>!c.dead&&c.x===x&&c.y===y))});
   const f=ok=>{if(!st||st.end||path.length||wet>0)return null;const c=cards.find(c=>!c.dead&&c.s.x>.8&&(c.w===st.q.t)===ok);return c?c.e:null};window.__a=()=>f(true);window.__bad=()=>f(false)},
  round(i){palTo=clamp(i/8,0,1);const q=ask(i,{n:L.level?4:3}),s={i,q,end:false,t0:W.time};st=s;const pos=L.shuffle(SP.map(([r,c])=>tall?[r,c]:[c,r]).filter(([x,y])=>Math.hypot(x-me.x,y-me.y)>2.3));const use=[];for(const p of pos)if(use.length<q.opts.length&&use.every(u=>Math.abs(u[0]-p[0])*C>CS*1.25||Math.abs(u[1]-p[1])*C>CS*1.1))use.push(p);for(const p of pos)if(use.length<q.opts.length&&!use.includes(p))use.push(p);
-  q.opts.forEach((w,k)=>{const e=W.item('mc',W.card(w)),c={e,w,x:use[k][0],y:use[k][1],s:sp(0)};L.tap(e,()=>go(c.x,c.y,c));cards.push(c)});fill(false);if((L.level>=2||L.boss())&&clouds.length<2)clouds.push({x:1,y:1,dx:0,dy:0,k:4,off:1});q.call('Find','wave');
+  q.opts.forEach((w,k)=>{const e=W.item('mc',W.card(w)),c={e,w,x:use[k][0],y:use[k][1],s:sp(0)};L.tap(e,()=>go(c.x,c.y,c));cards.push(c)});fill(false);if((L.level>=2||L.boss())&&clouds.length<2)clouds.push({x:1,y:1,dx:0,dy:0,k:4,off:1});q.call('wave');
   return new Promise(res=>{s.hit=async c=>{s.end=true;const ok=c.w===q.t,x=px(c.x),y=py(c.y);if(ok){c.e.classList.add('ok');if(W.time-s.t0<5){L.bonus(10,'tìm nhanh');L.tally('quick')}L.hit([x,y]);q.speak();W.stars(x,y,C*.7,14);W.rino.jump();for(let k=0;k<14;k++){const a=k/14*W.TAU;W.part({x,y,vx:Math.cos(a)*C*3,vy:Math.sin(a)*C*3,d:2,l:.9,r:C*.1,r1:1,c:'#fff3a0'})}await W.after(.7)}else{c.e.classList.add('no');W.kick(.6);L.miss([x,y]);ask.tell(q);const r=cards.find(k=>k.w===q.t);if(r)r.e.classList.add('ok');await W.after(1.6)}cards.forEach(k=>k.dead=1);res()}})}
 });
 })();

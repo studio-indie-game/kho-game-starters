@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Sư tử qua suối</title><link rel="stylesheet" href="../shared/lion.css?v=48"><link rel="stylesheet" href="../shared/world.css?v=48"><style>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Sư tử qua suối</title><link rel="stylesheet" href="../shared/lion.css?v=49"><link rel="stylesheet" href="../shared/world.css?v=49"><style>
 .pad{width:var(--d);height:var(--d);cursor:pointer}
 .pad canvas{position:absolute;left:0;bottom:0}
 .pad .w-card{position:absolute;left:50%;bottom:26%;translate:-50% 0;--cs:calc(var(--d)*.7);--cw:calc(var(--d)*1.02);transform-origin:50% 100%;transition:opacity .25s}
@@ -6,7 +6,7 @@
 .pad:not(.on) .w-card{opacity:.4}.pad:not(.on){pointer-events:none}
 .pad.gone .w-card{opacity:0}
 .pad.show{filter:drop-shadow(0 0 14px #fff36b) drop-shadow(0 0 5px #ffd23f)}
-</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=48"></script><script src="../shared/sentences.js?v=48"></script><script src="../shared/engine.js?v=48"></script><script src="../shared/lion.js?v=48"></script><script src="../shared/world.js?v=48"></script><script>
+</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=49"></script><script src="../shared/sentences.js?v=49"></script><script src="../shared/engine.js?v=49"></script><script src="../shared/lion.js?v=49"></script><script src="../shared/world.js?v=49"></script><script>
 (function(){
 /*@ {"title":"Sư tử qua suối","scene":"sea"} */
 /* One long walk: stream after stream. Each lane of lily pads asks a new word; the far bank of a stream is the near bank of the next. */
@@ -52,7 +52,7 @@ async function go(p){const s=st;if(!s||s.busy||p.l!==s.l||p.r!==s.r)return;s.bus
  if(p.w===s.q.t){RP.on=p;p.e.classList.add('gone');L.hit([p.x,sy(ty)-D*.7]);if(W.time-s.t0<3){s.fast=(s.fast||0)+1}s.q.speak();p.r.p.filter(x=>x.l===p.l&&x!==p).forEach(x=>{x.e.classList.remove('on');x.to=.72});await W.after(.55);next()}
  else{p.sink=.001;RP.on=null;W.splash(p.x,sy(ty),D*.4,'#dff6ff',22);L.sfx('splash');W.kick(.6);W.tween(.25,u=>{RP.sw=u});L.miss([p.x,sy(ty)-D*.5]);const ok=p.r.p.find(x=>x.l===p.l&&x.w===s.q.t);ok.e.classList.add('show');ask.tell(s.q);await W.after(1.25);W.tween(.2,u=>{RP.sw=1-u});await jump(()=>ok.x,ty,.55);ok.dy.v+=W.B*.5;RP.on=ok;ok.e.classList.remove('show');ok.e.classList.add('gone');await W.after(.3);next()}}
 function next(){const s=st;s.l++;if(s.l>=NL){finish(s);return}open(s)}
-function open(s){const q=s.q=s.qs[s.l];s.t0=W.time;s.r.p.forEach(p=>p.e.classList.toggle('on',p.l===s.l));q.call('Jump to','wave');s.busy=false}
+function open(s){const q=s.q=s.qs[s.l];s.t0=W.time;s.r.p.forEach(p=>p.e.classList.toggle('on',p.l===s.l));q.call('wave');s.busy=false}
 async function finish(s){const ty=-(s.r.k+1)*LEN+BK*.42;await jump(W.SW/2,ty,.6,.9);s.reached=s.r.k+1;W.dust(RP.x,sy(ty),D*.2,'#e9d6a8');W.confetti(50);W.rino.fire('praise');L.sfx('fanfare');if(s.fast>=2){L.bonus(10,'qua nhanh');L.tally('dash')}camTo=-(s.r.k+1)*LEN;await W.after(.9);s.res()}
 let qn=0;
 L.game({title:'Sư tử qua suối',scene:'sea',rounds:5,maxRounds:5,gap:60,tags:['v Từ vựng','v Nghe'],badge:{t:'Qua suối thật nhanh ở 3 lượt',k:'dash',n:3},
