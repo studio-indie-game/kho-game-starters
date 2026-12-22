@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Tàu chữ</title><link rel="stylesheet" href="../shared/lion.css?v=27l"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27l"></script><script src="../shared/engine.js?v=27l"></script><script src="../shared/lion.js?v=27l"></script><script>(function(){const E=window.E;
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Tàu chữ</title><link rel="stylesheet" href="../shared/lion.css?v=27m"></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=27m"></script><script src="../shared/engine.js?v=27m"></script><script src="../shared/lion.js?v=27m"></script><script>(function(){const E=window.E;
 /*@ {"title":"Tàu chữ","scene":"sky"} */
 let W=L.pool({single:true,max:7,need:5}).filter(o=>o.word.length>=3);if(W.length<4)W=E.words({single:true}).filter(o=>o.word.length>=3&&o.word.length<=8);
 const order=L.shuffle(W);
@@ -68,9 +68,9 @@ const css=`
 .wagon.rip{animation:rip var(--rd,.5s) cubic-bezier(.3,1.5,.5,1)}@keyframes rip{0%{transform:translateX(var(--rs,0))}100%{transform:none}}
 .streak{position:absolute;height:.45vmin;border-radius:1vmin;background:rgba(255,255,255,.9);pointer-events:none;animation:stk .5s linear forwards}
 @keyframes stk{from{transform:translateX(0);opacity:.9}to{transform:translateX(-46vmin);opacity:0}}
-.train{transition:transform 1.7s cubic-bezier(.1,.8,.2,1.04)}
+.train{transition:transform 2.2s cubic-bezier(.215,.61,.355,1)}
 .train.away{transform:translate(135vw,-100%);transition:transform 2.3s cubic-bezier(.62,0,.86,.5)}
-.train.come{transform:translate(-135vw,-100%);transition:none}
+.train.come{transform:translate(calc(-1*var(--cd,135vw)),-100%);transition:none}
 .run .eng{animation:chug .22s ease-in-out infinite alternate}@keyframes chug{to{transform:translateY(-.4vmin) rotate(-.25deg)}}
 .bump{animation:bump .35s ease-out}@keyframes bump{30%{transform:translate(1vmin,-100%)}65%{transform:translate(-.3vmin,-100%)}}
 `;
@@ -99,8 +99,8 @@ function streaks(tr){if(speed<.45)return;const r=tr.getBoundingClientRect(),pr=P
 function chuff(tr){let on=true;(async()=>{while(on){smoke(tr);await L.wait(Math.max(110,330-speed*210));if(!tr.isConnected)break}})();return()=>{on=false}}
 function lever(on,pose){tower.classList.toggle('go',on);const w=tower.querySelector('.win');w.classList.remove('up');void w.offsetWidth;w.classList.toggle('up',on);w.querySelector('img').src='../img/lion/'+pose+'.webp'}
 function ripple(tr,sign,ms){[...tr.querySelectorAll('.wagon')].forEach((g,k)=>{g.style.setProperty('--rs',sign*L.vmin()*1.5+'px');g.style.setProperty('--rd',ms+'ms');g.classList.remove('rip');void g.offsetWidth;setTimeout(()=>g.classList.add('rip'),k*70)})}
-async function arrive(tr){layers();wheels(tr);P.classList.add('run');lever(false,'wave');L.sfx('whoosh');setSpeed(1);const stop=chuff(tr);const t0=performance.now();const sv=setInterval(()=>{if(performance.now()-t0<900)streaks(tr)},180);
- void tr.offsetWidth;tr.classList.remove('come');ramp(0,1500);await L.wait(1450);clearInterval(sv);stop();P.classList.remove('run');lever(false,'idle');ripple(tr,1,620);tr.classList.add('bump');L.sfx('pick');setTimeout(()=>tr.classList.remove('bump'),380);smoke(tr,true);await L.wait(420)}
+async function arrive(tr){layers();wheels(tr);P.classList.add('run');lever(false,'wave');L.sfx('whoosh');setSpeed(1);const stop=chuff(tr);const t0=performance.now();const sv=setInterval(()=>{if(performance.now()-t0<1300)streaks(tr)},180);
+ tr.style.setProperty('--cd',(tr.offsetLeft+tr.offsetWidth+L.vmin()*3)+'px');void tr.offsetWidth;tr.classList.remove('come');ramp(0,2200);await L.wait(2000);clearInterval(sv);stop();P.classList.remove('run');lever(false,'idle');ripple(tr,1,620);tr.classList.add('bump');L.sfx('pick');setTimeout(()=>tr.classList.remove('bump'),380);smoke(tr,true);await L.wait(420)}
 async function depart(tr,ok){lever(true,ok?'cheer':'think');L.sfx('bell');await L.wait(700);
  tr.style.transition='transform .4s ease-out';tr.style.transform='translate(-'+(L.vmin()*1.6)+'px,-100%)';ripple(tr,-1,500);smoke(tr,true);await L.wait(420);tr.style.transition='';tr.style.transform='';
  P.classList.add('run');tr.classList.add('away');L.sfx('whoosh');ramp(1,1900);const stop=chuff(tr);const sv=setInterval(()=>streaks(tr),130);await L.wait(2300);clearInterval(sv);stop();ramp(0,500);P.classList.remove('run');
