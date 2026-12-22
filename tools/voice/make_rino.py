@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 RAW, OUT = os.path.join(HERE, 'raw'), os.path.join(ROOT, 'voice', 'rino')
 MODEL, VOICE, SEMITONES, SR = 'gpt-4o-mini-tts', 'coral', 3, 24000
 TEMPO = .9                         # sentences are read a little faster than the take, to fit the pace of the games
+WORD_TEMPO = 1.15                  # a single word is stretched a little so every sound is heard
 MAX_MIN = 55                       # minutes of audio in one run, about 0.8 USD
 ACT = ('You are Rino, a friendly seven-year-old lion cub who helps young children learn English. Voice: a light, bright, playful little child. '
        'Speak clear American English, a little slowly, and pronounce every sound fully. Warm and cheerful, never shouting. '
@@ -23,9 +24,10 @@ ACT = ('You are Rino, a friendly seven-year-old lion cub who helps young childre
 WORD = ACT + ' This is one vocabulary word or short phrase for a child to learn: say it once, clearly, ending with a calm falling tone.'
 LETTER = ACT + ' This is a letter of the English alphabet: say only the name of the letter, once.'
 PART = ACT + ' This is the beginning or middle of a sentence that goes on: say it once, naturally, without a final falling tone.'
+ARTICLE = ACT + ' This is the short, soft vowel "uh", like the start of "about". Say it once, short and friendly.'
 FIXED = ['Great!', 'Super!', 'Yes!', 'Well done!', 'Brilliant!', 'You got it!', 'Oh no! Try again!', 'Amazing! Three stars!', 'Keep trying!',
          'Well done! You did it!', 'Thank you!', 'Look and remember!', 'What is it?', 'Which sentence is right?', 'Spell the word in the picture.', 'Find the pairs.']
-PARTS = ['Find the', 'Jump to the', 'Pop the', 'Slice the', 'Fly through the', 'Drive to the', 'Kick to the', 'Put the', 'Where is the', 'I want', 'Spell']
+PARTS = ['Find the', 'Jump to the', 'Pop the', 'Slice the', 'Fly through the', 'Drive to the', 'Kick to the', 'Put the', 'Where is the', 'I want', 'I want a', 'I want an', 'and a', 'and an', 'Spell']
 PLACES = [p + ' the ' + t for p, ts in {'in': ['box'], 'on': ['box', 'table'], 'under': ['table'], 'next to': ['box', 'table']}.items() for t in ts]
 SAY = {'PE': 'P.E.', 'TV': 'T V', 'aunt': 'Aunt.', 'gym': 'Gym.', 'plum': 'Plum.', 'six': 'Six.', 'A': 'A.'}   # texts the model leaves silent or drags when bare
 
@@ -42,6 +44,8 @@ def lines():
     def add(t, how, k=None):
         k = k or key(t)
         if k and k not in out: out[k] = (SAY.get(t, t) if t != 'A' or how is LETTER else t, how)
+    add('uh', ARTICLE, 'a')                                   # first: "A bee can fly." would record the letter's name
+    for t in ('The', 'an', 'and'): add(t, PART)
     for t in FIXED: add(t, ACT)
     for t in PARTS: add(t, PART)
     for t in PLACES: add(t, WORD); add('is ' + t, WORD)
@@ -93,7 +97,7 @@ def master(k):
     """Trim, raise, level (same loudness for a word and a sentence) and encode. Returns the seconds of speech."""
     from pylibrb import Option, RubberBandStretcher
     x = np.frombuffer(open(os.path.join(RAW, name(k) + '.pcm'), 'rb').read(), np.int16).astype(np.float32) / 32768
-    rb = RubberBandStretcher(SR, 1, Option.PROCESS_OFFLINE | Option.ENGINE_FINER | Option.FORMANT_SHIFTED, TEMPO if len(k.split()) > 4 else 1.0, 2 ** (SEMITONES / 12))
+    rb = RubberBandStretcher(SR, 1, Option.PROCESS_OFFLINE | Option.ENGINE_FINER | Option.FORMANT_SHIFTED, TEMPO if len(k.split()) > 4 else WORD_TEMPO if len(k.split()) < 3 and not k.startswith('letter ') and LINES[k][1] == WORD else 1.0, 2 ** (SEMITONES / 12))
     x = np.ascontiguousarray(x[None, :]); rb.set_max_process_size(x.shape[1]); rb.study(x, True); rb.process(x, True)
     y = rb.retrieve(rb.available())[0] if rb.available() > 0 else x[0]
     e = np.array([np.sqrt((y[i:i + 240] ** 2).mean()) for i in range(0, max(len(y) - 240, 1), 240)]); on = np.where(e > max(.004, e.max() * .03))[0]
