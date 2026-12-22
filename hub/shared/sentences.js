@@ -20,7 +20,7 @@ const BANK={
 student: He's a boy. He's my student.
 man: He's a man. He's my teacher.
 boy: He's a boy. He's my friend.
-teacher: He's a man. He's a teacher.`),
+man: He's a man. He's a teacher.`),
 "She's a girl. She's my {w}.":own(`
 girl: She's a girl. She's my friend.
 student: She's a girl. She's my student.
