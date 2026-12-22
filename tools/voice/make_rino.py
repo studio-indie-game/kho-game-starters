@@ -29,7 +29,8 @@ FIXED = ['Great!', 'Super!', 'Yes!', 'Well done!', 'Brilliant!', 'You got it!', 
          'Well done! You did it!', 'Thank you!', 'Look and remember!', 'What is it?', 'Which sentence is right?', 'Spell the word in the picture.', 'Find the pairs.']
 PARTS = ['Find the', 'Jump to the', 'Pop the', 'Slice the', 'Fly through the', 'Drive to the', 'Kick to the', 'Put the', 'Where is the', 'I want', 'I want a', 'I want an', 'and a', 'and an', 'Spell']
 PLACES = [p + ' the ' + t for p, ts in {'in': ['box'], 'on': ['box', 'table'], 'under': ['table'], 'next to': ['box', 'table']}.items() for t in ts]
-SAY = {'PE': 'P.E.', 'TV': 'T V', 'aunt': 'Aunt.', 'gym': 'Gym.', 'plum': 'Plum.', 'six': 'Six.', 'A': 'A.'}   # texts the model leaves silent or drags when bare
+SAY = {'PE': 'P.E.', 'TV': 'T V', 'aunt': 'Aunt.', 'gym': 'Gym.', 'plum': 'Plum.', 'six': 'Six.', 'A': 'A.', 'at': 'At.', 'than': 'Than.', 'feet': 'Feet!', 'boats': 'Boats.',
+       'Nick': 'Nick.', "Ben's": "Ben's.", 'slower': 'Slower.', 'arms': 'Arms.', "What time is it? It's six o'clock. I get up.": "What time is it? It's six o'clock. I get up!"}   # texts the model leaves silent or drags when bare
 
 
 def key(t):
