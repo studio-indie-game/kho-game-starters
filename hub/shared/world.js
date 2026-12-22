@@ -89,19 +89,20 @@ W.sbar=()=>{const e=document.createElement('div');e.className='sbar';layer.appen
 /* ---------- shake of the whole view ---------- */
 const shk={x:sp(),y:sp()};W.kick=(a=1,dir)=>{if(RM)return;const m=W.B*.35*a;shk.x.v+=m*(dir!=null?Math.cos(dir):Math.random()-.5);shk.y.v+=m*(dir!=null?Math.sin(dir):.8)};
 /* ---------- Rino: the real rig on its own canvas; a still picture until it has loaded ---------- */
-const R=W.rino={x:0,y:0,h:200,r:0,sx:1,sy:1,on:true,flip:1,rig:null,hop:9,z:null};
-const REND=851/1076;
-R.fire=n=>{if(R.rig)R.rig.fire(n)};
+const R=W.rino={x:0,y:0,h:200,r:0,sx:1,sy:1,on:true,flip:1,rig:null,life:null,hop:9,z:null,gait:null,air:0};
+R.fire=n=>{if(R.life)R.life.react(n==='praise'?'good':n==='wave'?'wave':'bad');else if(R.rig)R.rig.fire(n)};
+/* his eyes follow the child's finger (and the mouse), never the answer */
+for(const k of['pointerdown','pointermove'])addEventListener(k,e=>{if(R.life)R.life.look(e.clientX,e.clientY,k==='pointerdown'?1.4:.8)},{passive:true,capture:true});
 R.jump=()=>{R.hop=0};
 function rinoLoad(){const im=new Image();im.src='../img/lion/idle.webp';im.className='w-rino';root.insertBefore(im,cf);R.el=im;R.ar=474/600;if(/[?&]norig/.test(location.search))return;
- const s=document.createElement('script');s.src='../shared/rino/rino.js?v=36';s.onload=async()=>{try{const c=document.createElement('canvas');const z=Math.min(1,Math.max(.25,R.h*W.dpr/1076));c.width=Math.round(851*z);c.height=Math.round(1076*z);const p=await window.RINO.load(new URL('../shared/rino/rino.json',location.href).href,{canvas:c,resolution:1,autoDensity:false,autoplay:false,width:c.width,height:c.height});p.app.ticker.stop();p.step(.016);p.app.render();c.className='w-rino';R.el.replaceWith(c);R.el=c;R.ar=REND;R.rig=p;R._w=0;p.fire('wave')}catch(e){console.warn('rino rig',e)}};document.head.appendChild(s)}
+ const s=document.createElement('script');s.src='../shared/rino/rino.js?v=38';s.onload=async()=>{try{await new Promise((ok,no)=>{const q=document.createElement('script');q.src='../shared/rino/life.js?v=38';q.onload=ok;q.onerror=no;document.head.appendChild(q)});const c=document.createElement('canvas');const z=Math.min(1,Math.max(.25,R.h*W.dpr/1076));[c.width,c.height]=RINO_CANVAS.size(z);const p=await window.RINO.load(new URL('../shared/rino/rino.json?v=38',location.href).href,{canvas:c,resolution:1,autoDensity:false,autoplay:false,width:c.width,height:c.height});p.app.ticker.stop();RINO_CANVAS.fit(p,z);p.step(.016);p.app.render();c.className='w-rino';R.el.replaceWith(c);R.el=c;R.ar=RINO_CANVAS.w;R.hr=RINO_CANVAS.h;R.rig=p;R._w=0;R.life=window.RINO_LIFE(p,{calm:RM});R.life.react('wave')}catch(e){console.warn('rino rig',e)}};document.head.appendChild(s)}
 function rinoDraw(dt){const e=R.el;if(!e)return;const vis=R.on&&R.x>-R.h&&R.x<W.SW+R.h&&R.y>-R.h&&R.y<W.SH+R.h*1.6;if(R._vis!==vis){R._vis=vis;e.style.visibility=vis?'':'hidden'}if(!vis)return;
- if(R.rig&&(frames&1||R.fast)){R.rig.step(dt+R._dt||dt);R.rig.app.render();R._dt=0}else R._dt=(R._dt||0)+dt;
- const h=R.h,w=h*R.ar;if(R._w!==w){R._w=w;e.style.width=w+'px';e.style.height=h+'px'}if(R.z!=null&&R._z!==R.z){R._z=R.z;e.style.zIndex=R.z}
- R.hop+=dt;const u=R.hop<.55?Math.sin(Math.PI*R.hop/.55):0,q=R.hop<.12?1-.08*Math.sin(Math.PI*R.hop/.12):R.hop<.55?1+.05*u:R.hop<.75?1-.07*Math.sin(Math.PI*(R.hop-.55)/.2):1;
- e.style.transform=`translate(${(R.x-w/2).toFixed(2)}px,${(R.y-h-u*h*.13).toFixed(2)}px) rotate(${R.r.toFixed(4)}rad) scale(${(R.flip*R.sx*(2-q)).toFixed(4)},${(R.sy*q).toFixed(4)})`}
+ if(R.rig&&(frames&1||!Q.slow)){const d=dt+(R._dt||0);R.life.frame(d,R);R.rig.step(d);R.rig.app.render();R._dt=0}else R._dt=(R._dt||0)+dt;
+ const h=R.h,w=h*R.ar;if(R._w!==w){R._w=w;e.style.width=w+'px';e.style.height=h*(R.hr||1)+'px'}if(R.z!=null&&R._z!==R.z){R._z=R.z;e.style.zIndex=R.z}
+ R.hop+=dt;const u=R.hop>.08&&R.hop<.55?Math.sin(Math.PI*(R.hop-.08)/.47):0,q=R.hop<.08?1-.05*Math.sin(Math.PI*R.hop/.08):R.hop<.55?1+.05*u:R.hop<.75?1-.05*Math.sin(Math.PI*(R.hop-.55)/.2):1;
+ e.style.transform=`translate(${(R.x-w/2).toFixed(2)}px,${(R.y-h*(R.hr||1)-u*h*.13).toFixed(2)}px) rotate(${R.r.toFixed(4)}rad) scale(${(R.flip*R.sx*(2-q)).toFixed(4)},${(R.sy*q).toFixed(4)})`}
 /* the frame's calls to the host lion act on this Rino */
-const oLion=L.lion,oHop=L.hop;L.lion=(e,ms)=>{oLion(e,ms);R.fire(e==='think'?'encourage':e==='wave'?'wave':e==='idle'?'talk':'praise')};L.hop=()=>{oHop();R.jump()};
+const oLion=L.lion,oHop=L.hop;L.lion=(e,ms)=>{oLion(e,ms);if(e==='idle')return;if(R.life)R.life.react(e==='think'?'bad':e==='wave'?'wave':'good');else R.fire(e==='think'?'encourage':e==='wave'?'wave':'praise')};L.hop=()=>{oHop();R.jump()};
 /* speech bubble stands at x,y (its lower left corner), or hangs to the left with side:'r' */
 W.bubble=(x,y,side)=>{const s=document.body.style;s.setProperty('--bx',Math.round(x)+'px');s.setProperty('--by',Math.round(y)+'px');document.body.classList.toggle('w-br',side==='r');document.body.classList.toggle('w-bt',side==='t')};
 /* bubble in the free middle of the top bar (under the bar on a phone held upright) */
@@ -109,7 +110,7 @@ W.bubbleTop=()=>W.bubble(W.land?W.SW*.44:W.SW/2,W.land?6:W.TOP+6,'t');
 /* ---------- frame ---------- */
 const Q={k:1,sum:0,n:0};let last=0,frames=0;
 function dims(){W.SW=innerWidth;W.SH=innerHeight;W.land=W.SW>W.SH*1.05;W.dpr=Math.min(Math.min(W.SW,W.SH)>700?1.5:2,devicePixelRatio||1)*Q.k;W.B=W.land?W.SH:Math.min(W.SH*.74,W.SW*1.35);W.TOP=W.SH*.02+Math.max(54,Math.min(80,L.vmin()*10));for(const c of[cb,cf]){c.width=Math.round(W.SW*W.dpr);c.height=Math.round(W.SH*W.dpr)}SPR.clear();G.size&&G.size()}
-function quality(ms){if(ms>120)return;Q.sum+=ms;if(++Q.n<90)return;const a=Q.sum/Q.n;Q.sum=Q.n=0;if(a>24&&Q.k>.55){Q.k=Math.max(.55,Q.k*.8);dims()}}
+function quality(ms){if(ms>120)return;Q.sum+=ms;if(++Q.n<90)return;const a=Q.sum/Q.n;Q.sum=Q.n=0;if(a>19)Q.slow=1;/* a slow machine: Rino moves on every other frame from now on */if(a>24&&Q.k>.55){Q.k=Math.max(.55,Q.k*.8);dims()}}
 function frame(now){requestAnimationFrame(frame);if(document.hidden){last=now;return}const ms=now-last;last=now;if(ms<=0)return;const dt=Math.min(ms/1000,.05);quality(ms);frames++;
  const n=Math.max(1,Math.ceil(dt*120-1e-6)),d=dt/n;for(let i=0;i<n;i++){W.time+=d;stepTw(d);spring(shk.x,0,420,20,d);spring(shk.y,0,420,20,d);G.step&&G.step(d);stepParts(d)}
  G.lay&&G.lay(dt);root.style.transform=Math.abs(shk.x.x)+Math.abs(shk.y.x)>.05?`translate(${shk.x.x.toFixed(2)}px,${shk.y.x.toFixed(2)}px)`:'';

@@ -46,7 +46,11 @@ try{fetch(BASE+'manifest.json',{cache:'no-cache'}).then(function(r){return r.ok?
 function ac(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();}if(AC.state==='suspended')AC.resume();return AC;}
 ['pointerdown','touchend','keydown'].forEach(function(ev){addEventListener(ev,function(){try{ac()}catch(e){}},{capture:true,passive:true});});
 /* tells the engine when the lion is speaking, so effects step back */
-function state(on){var f=window.PetVoice&&window.PetVoice.onstate;if(f)try{f(on)}catch(e){}}
+/* every clip goes through one meter, so Rino's mouth can follow the sound */
+var AN=null,BF=null,TALK=false;
+function out(c){if(!AN){AN=c.createAnalyser();AN.fftSize=1024;BF=new Float32Array(1024);AN.connect(c.destination)}return AN}
+function level(){if(!TALK)return 0;if(!cur||!AN)return .35+.3*Math.sin(performance.now()/70);AN.getFloatTimeDomainData(BF);var q=0;for(var i=0;i<1024;i++)q+=BF[i]*BF[i];return Math.min(1,Math.sqrt(q/1024)*5)}
+function state(on){TALK=on;var f=window.PetVoice&&window.PetVoice.onstate;if(f)try{f(on)}catch(e){}}
 function stopClip(){state(false);playId++;if(cur){try{cur.onended=null;cur.stop()}catch(e){}cur=null;}}
 function getBuf(f){if(bufs[f])return bufs[f];var c=ac();
  var p=fetch(BASE+f+'.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(a){return new Promise(function(ok,no){c.decodeAudioData(a,ok,no)})});
@@ -62,7 +66,7 @@ function playClip(t,o){
  var ps=parts(t);if(!ps)return false;if(!AC&&navigator.userActivation&&!navigator.userActivation.hasBeenActive)return false;var c=ac();if(!c)return false;
  var id=++playId;
  Promise.all(ps.map(function(p){return getBuf(p[0])})).then(function(bs){if(id!==playId)return;var at=c.currentTime+.01,src=[];
-   bs.forEach(function(b,n){var s=c.createBufferSource();s.buffer=b;s.connect(c.destination);if(n)at+=ps[n][1]-(ps[n][1]?0:.05);s.start(at);at+=b.duration;src.push(s)});
+   bs.forEach(function(b,n){var s=c.createBufferSource();s.buffer=b;s.connect(out(c));if(n)at+=ps[n][1]-(ps[n][1]?0:.05);s.start(at);at+=b.duration;src.push(s)});
    var last=src[src.length-1];cur={stop:function(){last.onended=null;src.forEach(function(s){try{s.stop()}catch(e){}})}};var me=cur;state(true);
    last.onended=function(){if(cur===me)cur=null;state(false);o.onend&&o.onend()};})
   .catch(function(){if(id===playId)tts(t,o)});
@@ -91,5 +95,5 @@ function tts(t,o){
   return u;
  }catch(e){return null}
 }
-window.PetVoice={speak:speak,pick:pick,key:vkey,has:function(t){return !!parts(t)},stop:function(){stopClip();try{S&&S.cancel()}catch(e){}},get name(){return voice?voice.name+' ('+voice.lang+')':''}};
+window.PetVoice={speak:speak,level:level,talking:function(){return TALK},pick:pick,key:vkey,has:function(t){return !!parts(t)},stop:function(){stopClip();try{S&&S.cancel()}catch(e){}},get name(){return voice?voice.name+' ('+voice.lang+')':''}};
 })();

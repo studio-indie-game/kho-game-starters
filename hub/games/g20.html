@@ -1,9 +1,9 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Nhảy mây xếp câu</title><link rel="stylesheet" href="../shared/lion.css?v=36"><link rel="stylesheet" href="../shared/world.css?v=36"><style>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Nhảy mây xếp câu</title><link rel="stylesheet" href="../shared/lion.css?v=38"><link rel="stylesheet" href="../shared/world.css?v=38"><style>
 .cl{width:var(--cw2);height:calc(var(--cw2)*.56);cursor:pointer;display:grid;place-items:center}
 .cl canvas{position:absolute;inset:0}
 .cl b{position:relative;font-weight:900;color:#2a2f7a;font-size:min(calc(var(--cw2)*.19),calc(var(--cw2)*1.25/var(--n)));white-space:nowrap;padding-top:.15em}
 .cl.show b{color:#1f9a3a}.cl.show{filter:drop-shadow(0 0 12px #fff36b)}
-</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=36"></script><script src="../shared/sentences.js?v=36"></script><script src="../shared/engine.js?v=36"></script><script src="../shared/lion.js?v=36"></script><script src="../shared/world.js?v=36"></script><script>
+</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=38"></script><script src="../shared/sentences.js?v=38"></script><script src="../shared/engine.js?v=38"></script><script src="../shared/lion.js?v=38"></script><script src="../shared/world.js?v=38"></script><script>
 (function(){
 /*@ {"title":"Nhảy mây xếp câu","scene":"sky"} */
 /* A climb from the meadow to the moon. Every cloud holds a word: jump on the next word of the sentence. */
@@ -16,7 +16,7 @@ function cloudArt(g,w,h,k){g.fillStyle='rgba(60,90,150,.16)';ell(g,w/2,h*.86,w*.
 function mk(w,x,y,o={}){const e=W.item('cl','<b style="--n:'+Math.max(4,w.length)+'">'+w+'</b>');e.prepend(W.toEl(CW,CW*.56,g=>cloudArt(g,CW,CW*.56)));const c={e,w,x0:x,x,y,s:sp(0),to:1,d:sp(),k:Math.random()*9,a:1,vy:0};if(!o.mute)L.tap(e,()=>go(c));rows.push(c);return c}
 function step(dt){spring(cam,camTo,20,8.5,dt);for(const c of rows){c.x=c.x0+Math.sin(W.time*(.7+.25*L.level)+c.k)*W.SW*(W.land?.018:.008)*(1+L.level*.5);spring(c.s,c.to,120,10,dt);spring(c.d,0,130,7,dt);if(c.gone){c.a=Math.max(0,c.a-dt*2.4);c.y-=dt*DY*.5}}
  rows=rows.filter(c=>{if(sy(c.y)>W.SH*1.15||c.a<=0){W.drop(c.e);return false}return true});if(RP.on&&!RP.jump){RP.x=RP.on.x;RP.y=RP.on.y}}
-function lay(){for(const c of rows)place(c.e,c.x,sy(c.y)+c.d.x+Math.sin(W.time*1.3+c.k)*CW*.012,{s:Math.max(0,c.s.x),sx:1+Math.abs(c.d.x)/CW*.7,sy:1-Math.abs(c.d.x)/CW*.7,a:c.a});const R=W.rino;R.x=RP.x;R.y=sy(RP.y)-RP.z-(RP.on||RP.jump?CW*.1:0)+(RP.on?RP.on.d.x:0)+(RP.fall||0);R.r=RP.jump?lean:0;R.sy=1}
+function lay(){for(const c of rows)place(c.e,c.x,sy(c.y)+c.d.x+Math.sin(W.time*1.3+c.k)*CW*.012,{s:Math.max(0,c.s.x),sx:1+Math.abs(c.d.x)/CW*.7,sy:1-Math.abs(c.d.x)/CW*.7,a:c.a});const R=W.rino;R.x=RP.x;R.y=sy(RP.y)-RP.z-(RP.on||RP.jump?CW*.1:0)+(RP.on?RP.on.d.x:0)+(RP.fall||0);R.r=RP.jump?lean:0;R.air=RP.jump||RP.fall?1:0;R.sy=1}
 /* ---------- from the meadow to the moon ---------- */
 const SK=[['#5cc0f2','#d8f4ff'],['#4a9fe8','#bfe6ff'],['#5c7fe0','#ffd2b8'],['#6a55c0','#ff9fae'],['#2c2f86','#8a63c8'],['#14163f','#3a3594']];
 function back(g){const{SW,SH,B,time}=W,H=cam.x/DY,tot=Math.max(18,st?st.total:24),d=clamp(H/tot*5,0,4.999),a=SK[Math.floor(d)],b=SK[Math.floor(d)+1],k=d%1,nt=clamp((d-2.6)/1.6,0,1);W.sky(g,W.mixC(a[0],b[0],k),W.mixC(a[1],b[1],k),SH,{stars:nt,sun:d<3?[.82,.2+H/tot*.55,.07]:0});

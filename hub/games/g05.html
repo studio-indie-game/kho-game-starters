@@ -1,7 +1,7 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Xếp câu</title><link rel="stylesheet" href="../shared/lion.css?v=36"><link rel="stylesheet" href="../shared/world.css?v=36"><style>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Xếp câu</title><link rel="stylesheet" href="../shared/lion.css?v=38"><link rel="stylesheet" href="../shared/world.css?v=38"><style>
 .pk{font-size:var(--pf);border-radius:.25em;background:linear-gradient(180deg,#e9bd80,#c98f4f);color:#3a2110;padding:.42em .5em;box-shadow:0 .2em 0 #8f5f30;cursor:default;pointer-events:none;box-sizing:border-box;text-align:center}
 .pk.ok{background:linear-gradient(180deg,#ffe28c,#f3b548);box-shadow:0 .2em 0 #b57b1c}
-</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=36"></script><script src="../shared/sentences.js?v=36"></script><script src="../shared/engine.js?v=36"></script><script src="../shared/lion.js?v=36"></script><script src="../shared/world.js?v=36"></script><script>
+</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=38"></script><script src="../shared/sentences.js?v=38"></script><script src="../shared/engine.js?v=38"></script><script src="../shared/lion.js?v=38"></script><script src="../shared/world.js?v=38"></script><script>
 (function(){
 /*@ {"title":"Xếp câu","scene":"sky"} */
 /* Rino walks through a mountain land full of canyons. The words of a sentence are the planks of the bridge: laid in order, he walks across. */
@@ -14,7 +14,7 @@ function size(){const{SW,SH,B,land,TOP}=W;F=land?clamp(SW/36,20,40):clamp(SW/15,
 function step(dt){pal+=(palTo-pal)*Math.min(1,dt*.5);spring(cam,camTo,16,8,dt);spring(sway,0,60,3.4,dt);for(const p of planks){if(p.st==='fall'){p.vy+=W.B*3.2*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;p.r+=p.vr*dt;if(p.y>W.SH*1.02&&!p.wet){p.wet=1;W.splash(p.x-cam.x,W.SH*.99,F*1.4,'#dff6ff',18);L.sfx('splash')}}else if(p.st==='set'){spring(p.d,0,170,8,dt)}}planks=planks.filter(p=>p.y<W.SH*1.4&&p.x-cam.x>-W.SW||(W.drop(p.e),false))}
 const sag=(g,x)=>{const u=clamp((x-g.x0)/(g.x1-g.x0),0,1);return Math.sin(u*Math.PI)*F*.75+Math.sin(u*Math.PI*2+W.time*1.4)*F*.05+sway.x*Math.sin(u*Math.PI)*F};
 function lay(){const R=W.rino;for(const p of planks){if(p.st==='set'){const a=Math.cos(clamp((p.x-p.g.x0)/(p.g.x1-p.g.x0),0,1)*Math.PI)*.1;place(p.e,p.x-cam.x,GY+F*.55+sag(p.g,p.x)+p.d.x,{r:a})}else place(p.e,p.x-cam.x,p.y,{r:p.r})}
- const g=gaps.find(g=>RX>g.x0&&RX<g.x1);R.x=RX-cam.x;R.y=GY+(g?sag(g,RX):0)-RZ+(st&&st.walk?-Math.abs(Math.sin(RX/F*1.1))*F*.16:0);R.r=st&&st.walk?Math.sin(RX/F*1.1)*.035:0}
+ const g=gaps.find(g=>RX>g.x0&&RX<g.x1);R.x=RX-cam.x;R.y=GY+(g?sag(g,RX):0)-RZ+(st&&st.walk?-Math.abs(Math.sin(RX/F*1.1))*F*.16:0);R.r=0;R.gait=st&&st.walk?RX/F*1.1:null}
 /* ---------- land ---------- */
 const SK=[['#56b8f0','#e4f7ff'],['#4aa9ec','#ffeccb'],['#ff9f7a','#ffe0a8'],['#7a6bd0','#ffb7a5'],['#33408f','#9a7fd0']];
 const each=(f,cell,fn)=>{const X=cam.x*f;for(let i=Math.floor(X/cell)-1;i<=Math.ceil((X+W.SW)/cell)+1;i++)fn(i,i*cell-X)};

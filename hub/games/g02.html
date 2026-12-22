@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Sư tử qua suối</title><link rel="stylesheet" href="../shared/lion.css?v=36"><link rel="stylesheet" href="../shared/world.css?v=36"><style>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Sư tử qua suối</title><link rel="stylesheet" href="../shared/lion.css?v=38"><link rel="stylesheet" href="../shared/world.css?v=38"><style>
 .pad{width:var(--d);height:var(--d);cursor:pointer}
 .pad canvas{position:absolute;left:0;bottom:0}
 .pad .w-card{position:absolute;left:50%;bottom:26%;translate:-50% 0;--cs:calc(var(--d)*.7);--cw:calc(var(--d)*1.02);transform-origin:50% 100%;transition:opacity .25s}
@@ -6,7 +6,7 @@
 .pad:not(.on) .w-card{opacity:.4}.pad:not(.on){pointer-events:none}
 .pad.gone .w-card{opacity:0}
 .pad.show{filter:drop-shadow(0 0 14px #fff36b) drop-shadow(0 0 5px #ffd23f)}
-</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=36"></script><script src="../shared/sentences.js?v=36"></script><script src="../shared/engine.js?v=36"></script><script src="../shared/lion.js?v=36"></script><script src="../shared/world.js?v=36"></script><script>
+</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=38"></script><script src="../shared/sentences.js?v=38"></script><script src="../shared/engine.js?v=38"></script><script src="../shared/lion.js?v=38"></script><script src="../shared/world.js?v=38"></script><script>
 (function(){
 /*@ {"title":"Sư tử qua suối","scene":"sea"} */
 /* One long walk: stream after stream. Each lane of lily pads asks a new word; the far bank of a stream is the near bank of the next. */
@@ -25,7 +25,7 @@ function padX(p){const{SW}=W,sg=(p.l+p.r.k)%2?1:-1,sp0=[.55,.72,.9,1.05][L.level
 function step(dt){spring(cam,camTo,26,10,dt);for(const r of riv)for(const p of r.p){p.x=padX(p);spring(p.s,p.to,120,11,dt);spring(p.dy,0,110,7,dt);spring(p.rot,0,70,6,dt);if(p.sink)p.sink+=dt}
  if(RP.on&&!RP.jump){RP.x=RP.on.x;RP.y=lyc(RP.on.r.k,RP.on.l)+D*.12+RP.on.dy.x}for(const q of rings)q.t+=dt;rings=rings.filter(q=>q.t<1);if(Math.random()<dt*1.4)rings.push({x:Math.random()*W.SW,y:cam.x-Math.random()*W.SH*.8,t:0,s:.5})}
 function lay(){const R=W.rino,{SH}=W;for(const r of riv)for(const p of r.p){const y=sy(lyc(r.k,p.l));place(p.e,p.x,y-D*.2+p.dy.x+(p.sink?ss(p.sink/1)*D*.3:0)+Math.sin(W.time*1.6+p.j)*D*.012,{s:Math.max(0,p.s.x),r:p.rot.x+Math.sin(W.time*1.2+p.j)*.018,a:p.sink?1-ss(p.sink/.9):1});p.e.style.zIndex=3-p.l}
- riv=riv.filter(r=>{if(sy(-r.k*LEN-LEN)>SH*1.2){r.p.forEach(p=>W.drop(p.e));return false}return true});R.x=RP.x;R.y=sy(RP.y)-RP.z+RP.sw*R.h*.45;R.r=RP.jump?RP.lean:0;R.sy=1}
+ riv=riv.filter(r=>{if(sy(-r.k*LEN-LEN)>SH*1.2){r.p.forEach(p=>W.drop(p.e));return false}return true});R.x=RP.x;R.y=sy(RP.y)-RP.z+RP.sw*R.h*.45;R.r=RP.jump?RP.lean:0;R.air=RP.jump?1:0;R.sy=1}
 /* ---------- water, banks ---------- */
 let tint=0;
 function back(g){const{SW,SH,B,time}=W;tint+=(Math.min(1,(st?st.i:0)*.2)-tint)*.01;g.fillStyle=lg(g,0,SH,W.mixC('#57c8ea','#5a9fe0',tint),W.mixC('#2fa3d6','#3f74c4',tint));g.fillRect(0,0,SW,SH);

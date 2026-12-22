@@ -1,11 +1,11 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Mê cung ăn chấm</title><link rel="stylesheet" href="../shared/lion.css?v=36"><link rel="stylesheet" href="../shared/world.css?v=36"><style>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Mê cung ăn chấm</title><link rel="stylesheet" href="../shared/lion.css?v=38"><link rel="stylesheet" href="../shared/world.css?v=38"><style>
 .mc{cursor:pointer}
 .mc .w-card{--cw:calc(var(--cs)*1.2)}
 .mc .w-card.tx{width:calc(var(--cs)*1.2);height:calc(var(--cs)*.72)}
 .mc.go .w-card{outline:4px solid #ffd23f}.mc.ok .w-card{background:#d9ffd6;outline:5px solid #5cc84a}.mc.no .w-card{background:#ffe0dc;outline:5px solid #ff6b5a}
 .lamp18{position:absolute;z-index:14;display:flex;align-items:center;gap:.4em;background:rgba(18,28,70,.78);color:#fff3b0;font-weight:900;border-radius:999px;padding:.3em .8em;font-size:clamp(14px,2.7vmin,22px);white-space:nowrap;transform:translateX(-50%);pointer-events:none}
 .lamp18.full{background:#ffd23f;color:#4a2c00}
-</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=36"></script><script src="../shared/sentences.js?v=36"></script><script src="../shared/engine.js?v=36"></script><script src="../shared/lion.js?v=36"></script><script src="../shared/world.js?v=36"></script><script>
+</style></head><body><canvas id="fx"></canvas><script src="../shared/voice.js?v=38"></script><script src="../shared/sentences.js?v=38"></script><script src="../shared/engine.js?v=38"></script><script src="../shared/lion.js?v=38"></script><script src="../shared/world.js?v=38"></script><script>
 (function(){
 /*@ {"title":"Mê cung ăn chấm","scene":"studio"} */
 /* A hedge maze at night. Fireflies fill Rino's lantern; a full lantern keeps one rain cloud away. Tap a card and Rino finds his own way. */
@@ -30,7 +30,7 @@ function step(dt){pal+=(palTo-pal)*Math.min(1,dt*.5);safe=Math.max(0,safe-dt);we
   if(safe<=0&&st&&!st.end&&Math.hypot(c.x-me.x,c.y-me.y)<.62)soak(c)}}
 function soak(c){safe=2.6;c.off=5;W.kick(.5);for(let i=0;i<18;i++)W.part({x:px(c.x)+(Math.random()-.5)*C,y:py(c.y)-C*.5,vx:0,vy:C*5,l:.45,r:C*.05,c:'#9fd6ff'});if(shield){shield=false;light=0;meter();L.sfx('star');W.stars(px(me.x),py(me.y)-C*.4,C*.6,12);L.flash('Lồng đèn chắn mưa!',false,true);return}light=0;meter();wet=1;path=[];goal=null;cards.forEach(x=>x.e.classList.remove('go'));L.sfx('splash');L.miss([px(me.x),py(me.y)])}
 function meter(){lamp.classList.toggle('full',shield);lamp.textContent=shield?'Lồng đèn sáng: chắn 1 đám mây':'Đom đóm '+Math.min(light,NEED)+'/'+NEED}
-function lay(){const R=W.rino,h=R.h;R.x=px(me.x);R.y=py(me.y)+C*.42-Math.abs(Math.sin(me.z))*C*.1;R.r=wet>0?Math.sin(W.time*40)*.07:Math.sin(me.z)*.07;for(const c of cards){spring(c.s,c.dead?0:1,120,11,1/60);if(c.dead&&c.s.x<.03){W.drop(c.e);c.gone=1;continue}const near=Math.hypot(c.x-me.x,c.y-me.y)<1?1:0;place(c.e,clamp(px(c.x),CS*.62,W.SW-CS*.62),py(c.y)-C*.1+Math.sin(W.time*2+c.x)*C*.05,{s:Math.max(0,c.s.x)});c.e.style.zIndex=near?2:1}cards=cards.filter(c=>!c.gone)}
+function lay(){const R=W.rino,h=R.h;R.x=px(me.x);R.y=py(me.y)+C*.42-Math.abs(Math.sin(me.z))*C*.1;R.r=wet>0?Math.sin(W.time*40)*.07:0;R.gait=Math.abs(me.z-(R._mz||0))>.001?me.z:null;R._mz=me.z;for(const c of cards){spring(c.s,c.dead?0:1,120,11,1/60);if(c.dead&&c.s.x<.03){W.drop(c.e);c.gone=1;continue}const near=Math.hypot(c.x-me.x,c.y-me.y)<1?1:0;place(c.e,clamp(px(c.x),CS*.62,W.SW-CS*.62),py(c.y)-C*.1+Math.sin(W.time*2+c.x)*C*.05,{s:Math.max(0,c.s.x)});c.e.style.zIndex=near?2:1}cards=cards.filter(c=>!c.gone)}
 /* ---------- the garden ---------- */
 function maze(){return sprite('mz'+tall+Math.round(C*10),C*CL,C*RW,(g,w,h)=>{g.fillStyle='#d9c39a';rr(g,C*.3,C*.3,w-C*.6,h-C*.6,C*.5);g.fill();for(let i=0;i<RW*CL*2;i++){g.fillStyle=i%2?'rgba(255,240,205,.5)':'rgba(150,115,75,.18)';rr(g,hash(i)*w,hash(i+99)*h,C*(.14+.16*hash(i+7)),C*.1,C*.05);g.fill()}
   const seg=(f)=>{for(let r=0;r<RW;r++)for(let c=0;c<CL;c++)if(!open(r,c)){const x=(c+.5)*C,y=(r+.5)*C;f(x,y,x,y);if(c+1<CL&&!open(r,c+1))f(x,y,x+C,y);if(r+1<RW&&!open(r+1,c))f(x,y,x,y+C)}};
