@@ -69,8 +69,8 @@ const L={E,U,$,$$,mk,wait:E.wait,pick:E.pick,shuffle:E.shuffle,STAR};
 /* The rig of Rino, once and after the pictures of the lesson: resolves to the address of rino.json when its scripts are ready.
    The one-file build (play.html) carries the rig itself and gives window.GAME_RIG. */
 L.pic=pic;let rigP=null;L.rig=()=>rigP||(rigP=window.GAME_RIG||(async()=>{if(document.readyState!=='complete')await new Promise(ok=>addEventListener('load',ok,{once:true}));
- const url=new URL('../shared/rino/rino.json?v=46',location.href).href;fetch(url).catch(()=>{});
- await Promise.all(['rino','life'].map(n=>new Promise((ok,no)=>{const q=document.createElement('script');q.async=false;q.src='../shared/rino/'+n+'.js?v=46';q.onload=ok;q.onerror=no;document.head.appendChild(q)})));return url})());
+ const url=new URL('../shared/rino/rino.json?v=47',location.href).href;fetch(url).catch(()=>{});
+ await Promise.all(['rino','life'].map(n=>new Promise((ok,no)=>{const q=document.createElement('script');q.async=false;q.src='../shared/rino/'+n+'.js?v=47';q.onload=ok;q.onerror=no;document.head.appendChild(q)})));return url})());
 L.sfx=(n,a)=>{if(!mute&&E.SFX[n])E.SFX[n](a)};
 L.speak=t=>{const ab=/^([A-Z])([a-z])$/.exec(t);if(ab&&ab[1].toLowerCase()===ab[2]&&E.PRELIT)t='letter '+ab[2];if(!mute)E.speak(t,[])};
 L.art=(o,cls='')=>o.html?o.html.replace('class="art txt"','class="art txt '+cls+'"'):E.art(o.k,cls);
