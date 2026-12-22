@@ -120,7 +120,7 @@ const LBL={};
 /* pictures of the course words: hub/img/words/<slug>.webp (picked from the question bank and checked by eye, one picture = one word).
    A word that is not here and has no drawing above is asked by ear only. */
 const PICS=new Set('apple arm armchair art baby bag balcony ball balloon banana baseball basketball bat bathroom beans bed bedroom bee bike bin bird birthday_cake birthday_party board body book bookcase boots bounce box boy bread bring_an_umbrella bucket bug build builder building_bricks burger bus cabinet cake camera candy car carrot catch chair cheese chicken clean clock cloudy cold come_home computer computers cow crab crayon crocodile cube cup dad dance desk dining_room dinosaur dirty do_homework doctor dog doll donkey door dress drink drive duck ear eat eat_breakfast eat_dinner eat_lunch egg elephant eraser eye face farmer fast fish flag flippers floor flower fly_a_kite food foot fox fries frog game garden get_to_school get_up giraffe girl glass gloves go_to_bed goat grandma grandpa grapes guitar hair hand hat head helicopter hippo hockey hold home homework horse hot house insect jam jeans jellyfish jug juice jump kick kitchen kite kiwi lamp leg lemon lemonade library lion lip listen_to_music living_room loud love lunch make_a_cake man mango map marble markers mask math milk mirror mom money monkey mop motorcycle mouth museum music naughty nod paint_a_picture pants paper park pear pen pencil pencil_case plane play_a_game play_soccer playground plum potato present put_on_a_scarf queen quiet rabbit rainbow raining read_a_book reading rhino rice ride_a_bike robot robots rug ruler run sausage scarecrow scary science score_goals sheep ship shirt shoes shower silly sing sing_a_song sink sit skateboard skirt sky sleep slide snack snake snorkel snowing socks sofa spoon stairs store street student sunny swim swimming_pool swing t_shirt table tablet take_a_bath take_photos teacher teddy_bear tennis throw tiger tomato town_center train tray tree truck tv umbrella violin wall water wear_a_coat window windy woman write_a_story yogurt zebra'.split(' '));
-const PICV='30',picUrl=k=>new URL('../img/words/'+k+'.webp?v='+PICV,location.href).href,PRE={};
+const PICV='31',picUrl=k=>new URL('../img/words/'+k+'.webp?v='+PICV,location.href).href,PRE={};
 const wordPic=w=>{const k=slug(w);return PICS.has(k)?k:null};
 function regWord(o){if(o.art){const k='x_'+slug(o.word);ART[k]=o.art;LBL[k]=o.word;o.k=k;o.drawn=true;return o}
  {const pk=!o.image&&wordPic(o.word);if(pk){const k='p_'+pk;if(!ART[k]){const u=picUrl(pk);PRE[pk]=new Image();PRE[pk].src=u;ART[k]=`<image class="wpic" href="${u}" x="2" y="2" width="96" height="96"/>`}LBL[k]=o.word;o.k=k;o.drawn=true;o.pic=picUrl(pk);return o}}
@@ -239,27 +239,54 @@ function critter(k,cls=''){const c=CRIT[k],o=st(3),b=c.b;let s=`<ellipse cx="60"
  return `<svg class="critter ${cls}" viewBox="0 0 120 152" aria-hidden="true">${s}</g></svg>`}
 $$('.start .who').forEach(w=>w.innerHTML=critter(w.dataset.k,'in'));
 let ac=null,muted=false;
-function A(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{ac=new C()}catch(e){return null}}if(ac.state==='suspended')ac.resume();return ac}
-function note(f,at=0,dur=.15,type='sine',vol=.18,to=0){if(muted)return;const a=A();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.03)}
-function noise(at=0,dur=.3,f1=800,f2=3000,vol=.12){if(muted)return;const a=A();if(!a)return;const t=a.currentTime+at,n=Math.floor(a.sampleRate*dur),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=buf;const bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.3;bp.frequency.setValueAtTime(f1,t);bp.frequency.exponentialRampToValueAtTime(f2,t+dur);const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+dur*.3);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(bp);bp.connect(g);g.connect(a.destination);s.start(t);s.stop(t+dur)}
+/* v31: every effect goes through one bus (soft limiter + a small room), and the bus steps back while the lion speaks */
+let bus=null,room=null,talking=0;
+function A(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{ac=new C()}catch(e){return null}wire(ac)}if(ac.state==='suspended'&&!document.hidden)ac.resume();return ac}
+function wire(a){bus=a.createGain();const c=a.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=5;c.attack.value=.004;c.release.value=.16;bus.connect(c);c.connect(a.destination);
+ const n=Math.floor(a.sampleRate*.5),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2);room=a.createConvolver();room.buffer=b;const w=a.createGain();w.gain.value=.22;room.connect(w);w.connect(bus)}
+function duck(on){talking=on?1:0;if(ac&&bus){const t=ac.currentTime;bus.gain.cancelScheduledValues(t);bus.gain.setTargetAtTime(on?.38:1,t,on?.03:.18)}}
+if(window.PetVoice)PetVoice.onstate=duck;
+document.addEventListener('visibilitychange',()=>{if(ac){document.hidden?ac.suspend():ac.resume()}});
+function note(f,at=0,dur=.15,type='sine',vol=.18,to=0){if(muted)return;const a=A();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(bus);if(vol>.05)g.connect(room);o.start(t);o.stop(t+dur+.03)}
+function noise(at=0,dur=.3,f1=800,f2=3000,vol=.12){if(muted)return;const a=A();if(!a)return;const t=a.currentTime+at,n=Math.floor(a.sampleRate*dur),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=buf;const bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.3;bp.frequency.setValueAtTime(f1,t);bp.frequency.exponentialRampToValueAtTime(f2,t+dur);const g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol*2.6,t+dur*.3);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(bp);bp.connect(g);g.connect(bus);if(vol>.05)g.connect(room);s.start(t);s.stop(t+dur)}
+/* a wooden bar: the note plus a short bright knock, the same instrument for every reward */
+function bar(f,at=0,vol=.17,dur=.42){note(f,at,dur,'sine',vol);note(f*4,at,.09,'sine',vol*.28);note(f*2,at,dur*.5,'triangle',vol*.16)}
+const up=(f,n)=>f*Math.pow(2,n/12);
 const SFX={
- tap:()=>note(720,0,.07,'triangle',.12),
- pick:()=>note(460,0,.13,'sine',.16,860),
- drop:()=>note(300,0,.16,'sine',.2,140),
- good:()=>[523,659,784,1047].forEach((f,i)=>note(f,i*.07,.24,'triangle',.15)),
- bad:()=>{note(320,0,.16,'sine',.13,210);note(250,.15,.26,'sine',.11,160)},
- boing:()=>note(170,0,.38,'sine',.2,640),
- whoosh:()=>noise(0,.35,400,2600,.1),
- pop:()=>note(950,0,.07,'sine',.16,420),
- star:()=>[1319,1760,2093].forEach((f,i)=>note(f,i*.06,.18,'sine',.09)),
- coin:()=>{note(988,0,.09,'square',.05);note(1319,.08,.3,'square',.05)},
- splash:()=>noise(0,.4,2600,500,.15),
- water:()=>{for(let i=0;i<8;i++)note(1100+Math.random()*1000,i*.08,.06,'sine',.05)},
- bloom:()=>[392,523,659,784,1047].forEach((f,i)=>note(f,i*.05,.2,'sine',.1)),
- fanfare:()=>[[523,0],[659,.13],[784,.26],[1047,.42],[784,.62],[1047,.74]].forEach(([f,t])=>note(f,t,.28,'triangle',.17)),
+ tap:()=>bar(740,0,.09,.1),
+ pick:()=>{bar(523,0,.12,.14);bar(784,.05,.1,.16)},
+ drop:()=>{note(260,0,.15,'sine',.2,120);noise(0,.05,900,300,.05)},
+ /* right answers climb with the streak, so a run of them can be heard */
+ good:k=>{const n=[0,2,4,5,7][Math.min(4,k||0)];[523,659,784].forEach((f,i)=>bar(up(f,n),i*.075,.17));bar(up(1047,n),.225,.19,.6)},
+ /* wrong: two soft low notes, never a buzzer */
+ bad:()=>{note(247,0,.2,'sine',.16,220);note(185,.14,.32,'sine',.15,165)},
+ boing:()=>{note(170,0,.32,'sine',.2,620);note(340,.03,.22,'sine',.06,900)},
+ whoosh:()=>noise(0,.38,350,2400,.1),
+ pop:()=>{note(880,0,.07,'sine',.17,380);noise(0,.03,2400,1200,.07)},
+ star:()=>[1047,1319,1568,2093].forEach((f,i)=>bar(f,i*.055,.085,.4)),
+ coin:()=>{bar(988,0,.1,.12);bar(1319,.08,.12,.4)},
+ splash:()=>{noise(0,.45,2400,380,.17);for(let i=0;i<4;i++)note(500+Math.random()*500,.16+i*.07,.07,'sine',.05,900)},
+ water:()=>{for(let i=0;i<8;i++)note(500+Math.random()*700,i*.08,.07,'sine',.05,1300)},
+ bloom:()=>[392,523,659,784,1047].forEach((f,i)=>bar(f,i*.06,.1)),
+ fanfare:()=>{[[523,0],[659,.13],[784,.26],[1047,.42],[784,.62],[1047,.74]].forEach(([f,t])=>{bar(f,t,.17,.5);note(f/2,t,.2,'triangle',.07)});[1319,1568,2093].forEach((f,i)=>bar(f,.9+i*.06,.08,.7))},
  step:()=>note(150,0,.07,'triangle',.12),
- bell:()=>{note(1568,0,.5,'sine',.1);note(2093,.05,.5,'sine',.07)}
+ bell:()=>{note(1568,0,.6,'sine',.1);note(2093,.05,.6,'sine',.07)},
+ cheer:()=>{noise(0,.9,700,1500,.09);noise(.1,1,1100,1900,.06);for(let i=0;i<9;i++)noise(.1+Math.random()*.8,.03,1500,1100,.06)}
 };
+/* the quiet sound of each place, made by code; well under the voice, off with the speaker button */
+const PLACE={g01:'birds',g02:'waves',g03:'birds',g04:'crowd',g05:'waves',g07:'birds',g08:'under',g09:'night',g10:'cave',g12:'wind',g13:'crowd',g14:'wind',g15:'waves',g16:'birds',g18:'night',g19:'space',g20:'wind',g21:'crowd'}[(location.pathname.match(/g\d\d/)||[''])[0]];
+const AIR={waves:[420,.02,.12],under:[190,.022,.1],cave:[230,.018,.08],wind:[520,.02,.1],crowd:[620,.02,.3],space:[110,.024,.06],birds:[900,.008,.1],night:[700,.008,.1]};
+let air=null,airT=0;
+function chirp(){const r=Math.random;if(PLACE==='birds'){const f=2100+r()*900;for(let i=0;i<2+r()*3;i++)note(f*(1+r()*.12),i*.13,.08,'sine',.018,f*1.25)}
+ else if(PLACE==='night'){for(let i=0;i<4;i++)note(3900,i*.07,.04,'sine',.009)}
+ else if(PLACE==='under'){for(let i=0;i<3+r()*4;i++)note(260+r()*260,i*.09,.09,'sine',.028,700+r()*400)}
+ else if(PLACE==='cave'){note(1250+r()*500,0,.12,'sine',.03,800);note(1000,.19,.1,'sine',.012,700)}
+ else if(PLACE==='space'){note(620+r()*500,0,.6,'sine',.012,400)}
+ else if(PLACE==='waves'){noise(0,1.4,300,900,.016)}}
+function ambience(on){clearTimeout(airT);if(!on){if(air){const g=air.g,s=air.s,l=air.l;g.gain.setTargetAtTime(0,ac.currentTime,.15);setTimeout(()=>{try{s.stop();l.stop()}catch(e){}},900);air=null}return}
+ if(!PLACE||air||!A())return;const[f,v,sp]=AIR[PLACE],n=ac.sampleRate*3,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);let y=0;for(let i=0;i<n;i++){y=.97*y+.03*(Math.random()*2-1);d[i]=y*5}for(let i=0;i<4000;i++){const k=i/4000;d[i]=d[i]*k+d[n-4000+i]*(1-k)}
+ const s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopEnd=(n-4000)/ac.sampleRate;const q=ac.createBiquadFilter();q.type='lowpass';q.frequency.value=f;const g=ac.createGain();g.gain.value=0;g.gain.setTargetAtTime(v,ac.currentTime,.8);const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=sp;lg.gain.value=v*.45;l.connect(lg);lg.connect(g.gain);s.connect(q);q.connect(g);g.connect(bus);s.start();l.start();air={g,s,l};
+ const tick=()=>{airT=setTimeout(()=>{if(!document.hidden&&!talking)chirp();tick()},2200+Math.random()*4200)};tick()}
 let speakId=0;
 function setTalk(els,on){els.forEach(el=>{if(!el)return;const c=el.querySelector('.critter');if(c)c.classList.toggle('talk',on)});const sec=els[0]&&els[0].closest('.screen');const ear=sec&&$('.ear',sec);if(ear)ear.classList.toggle('on',on)}
 function speak(t,els=[]){const id=++speakId;try{(window.PetVoice?PetVoice.stop():speechSynthesis.cancel())}catch(e){}$$('.critter.talk').forEach(c=>c.classList.remove('talk'));$$('.ear.on').forEach(e=>e.classList.remove('on'));setTalk(els,true);const stop=()=>{if(id===speakId)setTalk(els,false)};setTimeout(stop,Math.min(9000,700+t.length*72));const tts=()=>{try{if(window.PetVoice)PetVoice.speak(t,{onend:stop})}catch(e){}};
@@ -450,6 +477,6 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const NUM=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
-window.E={CEFR,BSTAT,bakeAll,wcCol,hasArt,core,U,UNITS,normUnit,words,needs,sentence,sents,fillSentence,picUrl,PRE,label,cardArt,regWord,contentNote,COLORS,NUMW,slug,$,$$,mk,RM,OL,SKIN,st,shine,STAR,SPEAKER,CHECK,CROSS,ART,art,CRIT,critter,A,note,noise,SFX,speak,burst,rain,center,flash,G,setWho,say,say0,react,meter,award,cheer,oops,stagePt,toScreen,draggable,ending,sunG,cloud,kid,bird,init,restart,goBack,fitStage,polish,wait,pick,shuffle,NUM,get muted(){return muted}};
+window.E={CEFR,BSTAT,bakeAll,wcCol,hasArt,core,U,UNITS,normUnit,words,needs,sentence,sents,fillSentence,picUrl,PRE,label,cardArt,regWord,contentNote,COLORS,NUMW,slug,$,$$,mk,RM,OL,SKIN,st,shine,STAR,SPEAKER,CHECK,CROSS,ART,art,CRIT,critter,A,note,noise,SFX,ambience,speak,burst,rain,center,flash,G,setWho,say,say0,react,meter,award,cheer,oops,stagePt,toScreen,draggable,ending,sunG,cloud,kid,bird,init,restart,goBack,fitStage,polish,wait,pick,shuffle,NUM,get muted(){return muted}};
 
 }

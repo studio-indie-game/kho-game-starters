@@ -67,7 +67,7 @@ for(const k in E.ART){E.ART[k]=E.ART[k].replace(/stroke-width="([\d.]+)"/g,(m,v)
 if(!U.patterns.some(p=>/\{w\}/.test(p))){U.noPattern=1;U.patterns=["It's {w}.","I've got {w}.","This is my {w}.","Is it {w}? Yes, it is."]}
 let mute=false,cur=null,ask='',busy=false;
 const L={E,U,$,$$,mk,wait:E.wait,pick:E.pick,shuffle:E.shuffle,STAR};
-L.sfx=n=>{if(!mute&&E.SFX[n])E.SFX[n]()};
+L.sfx=(n,a)=>{if(!mute&&E.SFX[n])E.SFX[n](a)};
 L.speak=t=>{if(!mute)E.speak(t,[])};
 L.art=(o,cls='')=>o.html?o.html.replace('class="art txt"','class="art txt '+cls+'"'):E.art(o.k,cls);
 L.label=o=>o.word;
@@ -175,7 +175,7 @@ function lose(el){RUN.lost++;hearts=Math.max(0,hearts-1);missRun++;if(missRun>=2
 L.ring=(x,y,col,big)=>{if(RM19)return;const r=document.createElement('i');const d=L.vmin()*(big?16:10);r.style.cssText=`position:fixed;left:${x-d/2}px;top:${y-d/2}px;width:${d}px;height:${d}px;border-radius:50%;border:${Math.max(3,d*.06)}px solid ${col||'#ffd23f'};pointer-events:none;z-index:60;box-sizing:border-box`;document.body.appendChild(r);r.animate([{transform:'scale(.2)',opacity:1},{transform:'scale(1.15)',opacity:0}],{duration:520,easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>r.remove()};
 L.spokes=(x,y,col)=>{if(RM19)return;for(let k=0;k<8;k++){const a=k/8*Math.PI*2,s=document.createElement('i');const w=L.vmin()*2.6;s.style.cssText=`position:fixed;left:${x}px;top:${y}px;width:${w}px;height:${w*.28}px;border-radius:9px;background:${col||'#fff6c2'};pointer-events:none;z-index:60;transform-origin:0 50%`;document.body.appendChild(s);const d=L.vmin()*(7+Math.random()*3);s.animate([{transform:`rotate(${a}rad) translateX(${d*.35}px) scaleX(.4)`,opacity:1},{transform:`rotate(${a}rad) translateX(${d}px) scaleX(1.2)`,opacity:0}],{duration:480,easing:'ease-out'}).onfinish=()=>s.remove()}};
 L.springy=el=>{if(RM19||!el||!el.animate)return;const t=getComputedStyle(el).transform;const b=t&&t!=='none'?t+' ':'';el.animate([{transform:b+'scale(1)'},{transform:b+'scale(1.28,.78)',offset:.18},{transform:b+'scale(.86,1.22)',offset:.4},{transform:b+'scale(1.08,.95)',offset:.65},{transform:b+'scale(1)'}],{duration:520,easing:'ease-out'})};
-L.hit=(el,word)=>{if(isOver)return;L.sfx('good');streak++;gain(el);if(el){const[x,y]=Array.isArray(el)?el:L.center(el);L.burst(x,y,14);L.ring(x,y,'#ffd23f',streak>=3);L.spokes(x,y);if(!Array.isArray(el))L.springy(el)}hitFx(el);setCombo();L.flash(E.pick(PRAISE),false,true);L.lion(E.pick(['happy','cheer','love']),1500);L.hop()};
+L.hit=(el,word)=>{if(isOver)return;L.sfx('good',streak);if(/g13|g21/.test(location.pathname))L.sfx('cheer');streak++;gain(el);if(el){const[x,y]=Array.isArray(el)?el:L.center(el);L.burst(x,y,14);L.ring(x,y,'#ffd23f',streak>=3);L.spokes(x,y);if(!Array.isArray(el))L.springy(el)}hitFx(el);setCombo();L.flash(E.pick(PRAISE),false,true);L.lion(E.pick(['happy','cheer','love']),1500);L.hop()};
 L.miss=(el,o)=>{if(isOver)return;slip=true;if(el){const[mx,my]=Array.isArray(el)?el:L.center(el);L.ring(mx,my,'#ff6b5a')}if(BN.keep){BN.keep=0;floatPts([innerWidth/2,innerHeight*.3],'Giữ chuỗi!','bd');drawBoon()}else streak=0;setCombo();let soft=o&&o.soft;if(!soft&&BN.shield){BN.shield=0;soft=true;floatPts([innerWidth-80,80],'Khiên chặn!','bd');drawBoon()}if(!soft)lose(el);missFx(el&&el.classList?el:null);L.sfx('bad');if(el&&el.classList){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');setTimeout(()=>el.classList.remove('shake'),500)}L.lion('think',1400);host.classList.remove('jump','shake');void host.offsetWidth;host.classList.add('shake')};
 L.slip=()=>{slip=true};
 function setProg(){prog.innerHTML='';for(let i=0;i<rounds;i++){const b=mk('b');b.innerHTML=STAR;if(i<done.length)b.className=done[i]?'ok':'so';else if(i===done.length)b.className='now';if(i===RUN.lucky)b.classList.add('lk22');prog.appendChild(b)}}
@@ -267,7 +267,7 @@ L.game=function(g){G=g;rounds=g.rounds||8;/* v23 lesson play (unit handed in by 
   sc.querySelectorAll('.bf').forEach((el,i)=>{const w=el.firstElementChild,p=i*2.3;L.calm(el,s=>{el.style.transform=`translate(${(8-8*Math.cos(s*TAU/20+p)).toFixed(2)}vmin,${(-3*L.wave(s,13,p)).toFixed(2)}vmin) rotate(${(5*L.wave(s,8,p)).toFixed(1)}deg)`;if(w)w.style.transform=`scaleX(${(.74+.26*Math.cos(s*TAU/.9+p)).toFixed(3)})`})});
  const top=mk('div','top');top.innerHTML=`<button class="rb" id="back" aria-label="Quay lại">${BACK}</button><div class="title">${g.title}</div><div class="prog" aria-label="Tiến độ"></div><button class="rb" id="snd" aria-label="Bật tắt âm thanh">${SOUND}</button>`;document.body.appendChild(top);prog=$('.prog',top);
  $('#back').onclick=()=>{L.sfx('tap');E.goBack()};
- $('#snd').onclick=()=>{mute=!mute;try{(window.PetVoice?PetVoice.stop():speechSynthesis.cancel())}catch(e){}$('#snd .w').style.display=mute?'none':'';$('#snd .x').style.display=mute?'':'none'};
+ $('#snd').onclick=()=>{mute=!mute;E.ambience&&E.ambience(!mute);try{(window.PetVoice?PetVoice.stop():speechSynthesis.cancel())}catch(e){}$('#snd .w').style.display=mute?'none':'';$('#snd .x').style.display=mute?'':'none'};
  hud=mk('div','hud21','<span class="hs" aria-label="Tim"></span><span class="mx off"></span><span class="pt" aria-label="Điểm">0</span><span class="nx22" aria-label="Huy hiệu tiếp theo"></span>');document.body.appendChild(hud);try{best=+localStorage.getItem('best21_'+location.pathname.split('/').pop())||0}catch(e){}drawHud();drawNext();
  L.stage=mk('div','stage');document.body.appendChild(L.stage);
  host=mk('div','host','<img alt="Sư tử" src="'+IMG+'idle.webp">');img=$('img',host);document.body.appendChild(host);L.calm(img,s=>{const b=.011*L.wave(s,4.4);img.style.transform=`scale(${(1+b).toFixed(4)},${(1-b).toFixed(4)})`});
@@ -277,7 +277,7 @@ L.game=function(g){G=g;rounds=g.rounds||8;/* v23 lesson play (unit handed in by 
  if(g.setup)g.setup(L);
  start();};
 function start(){const ov=mk('div','ov',`<div class="panel"><div class="rays"></div><img class="lionbig" width="474" height="600" src="${IMG}wave.webp" alt=""><h1>${G.title}</h1><div class="chips">${(L.Q?L.Q.chips():['v '+(E.U.titleVi||E.U.title||'Tổng hợp')].concat(G.tags||[])).map(t=>`<span class="chip ${t[0]}">${t.slice(2)}</span>`).join('')}</div><p>${G.how}${L.Q?'<br><b class="skl">'+L.Q.hint()+'</b>':''}</p>${startCard()}<div class="row"><button class="btn">Chơi nào</button></div></div>`);document.body.appendChild(ov);
- $('.btn',ov).onclick=async()=>{E.A&&E.A();L.sfx('pop');ov.remove();await run()}}
+ $('.btn',ov).onclick=async()=>{E.A&&E.A();E.ambience&&E.ambience(true);L.sfx('pop');ov.remove();await run()}}
 async function run(){done=[];rpReset();setProg();const overP=new Promise(r=>{overRes=r});const boonAt=rounds>=5&&!/[?&]noboon/.test(location.search)?Math.floor(rounds/2)-1:-1;
  for(let i=0;i<rounds;i++){roundIx=i;slip=false;busy=false;inRound=true;
   if(i===RUN.lucky){L.flash('Lượt may mắn! Điểm ×3');L.sfx('star');await E.wait(350)}

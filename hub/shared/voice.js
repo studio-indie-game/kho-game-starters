@@ -44,14 +44,16 @@ var MAN=null,AC=null,cur=null,bufs={},bufN=[],playId=0;
 try{fetch(BASE+'manifest.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.files)MAN=j.files;}).catch(function(){});}catch(e){}
 function ac(){if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();}if(AC.state==='suspended')AC.resume();return AC;}
 ['pointerdown','touchend','keydown'].forEach(function(ev){addEventListener(ev,function(){try{ac()}catch(e){}},{capture:true,passive:true});});
-function stopClip(){playId++;if(cur){try{cur.onended=null;cur.stop()}catch(e){}cur=null;}}
+/* tells the engine when the lion is speaking, so effects step back */
+function state(on){var f=window.PetVoice&&window.PetVoice.onstate;if(f)try{f(on)}catch(e){}}
+function stopClip(){state(false);playId++;if(cur){try{cur.onended=null;cur.stop()}catch(e){}cur=null;}}
 function getBuf(f){if(bufs[f])return bufs[f];var c=ac();
  var p=fetch(BASE+f+'.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(a){return new Promise(function(ok,no){c.decodeAudioData(a,ok,no)})});
  bufs[f]=p;bufN.push(f);if(bufN.length>60)delete bufs[bufN.shift()];p.catch(function(){delete bufs[f]});return p;}
 function playClip(t,o){
  if(!MAN)return false;var f=MAN[vkey(t)];if(!f)return false;if(!AC&&navigator.userActivation&&!navigator.userActivation.hasBeenActive)return false;var c=ac();if(!c)return false;
  var id=++playId;
- getBuf(f).then(function(b){if(id!==playId)return;var s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.onended=function(){if(cur===s)cur=null;o.onend&&o.onend()};cur=s;s.start();})
+ getBuf(f).then(function(b){if(id!==playId)return;var s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.onended=function(){if(cur===s)cur=null;state(false);o.onend&&o.onend()};cur=s;state(true);s.start();})
   .catch(function(){if(id===playId)tts(t,o)});
  return true;}
 function speak(t,o){
@@ -71,7 +73,7 @@ function tts(t,o){
   var st=settings(t,o.rate);
   u.lang=voice?voice.lang:'en-US';if(voice)u.voice=voice;
   u.pitch=st.pitch;u.rate=st.rate;u.volume=1;
-  if(o.onend){u.onend=o.onend;u.onerror=o.onend;}
+  u.onstart=function(){state(true)};u.onend=u.onerror=function(){state(false);o.onend&&o.onend()};
   /* iOS sometimes stays paused after cancel() */
   if(S.paused)S.resume();
   S.speak(u);
